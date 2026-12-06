@@ -1,13 +1,12 @@
-const CACHE = 'blinster-v3'; // <-- CAMBIADO A V2
+const CACHE = 'blinster-v3'; // <-- V3
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-512-maskable.png',
-  'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-512-maskable.png'
 ];
 
 self.addEventListener('install', e => {
@@ -33,8 +32,7 @@ self.addEventListener('fetch', e => {
       if (cached) return cached;
       return fetch(e.request).then(res => {
         const sameOrigin = e.request.url.startsWith(self.location.origin);
-        const isPeerjs    = e.request.url.includes('unpkg.com/peerjs');
-        if (res.ok && (sameOrigin || isPeerjs)){
+        if (res.ok && sameOrigin){
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(e.request, copy));
         }
