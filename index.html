@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Blinster Battle</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#070b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blinster">
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  user-select:none;touch-action:manipulation;}
+#app{display:flex;flex-direction:column;height:100%;}
+
+/* ---------- LOBBY ---------- */
+#lobby{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;height:100%;padding:24px;text-align:center;overflow-y:auto;}
+#lobby h1{font-size:26px;margin:0;letter-spacing:1px;
+  background:linear-gradient(90deg,#ffd23f,#ff4d5e,#3fa9ff,#3ddc84,#b06dff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+#lobby .sub{font-size:13px;color:#7d8aa5;margin:0 0 10px;}
+#lobby button{width:min(280px,90%);padding:14px;border:0;border-radius:14px;
+  background:#1d2a45;color:#e8eefc;font-size:16px;font-weight:600;}
+#lobby button:active{background:#26365a;}
+#lobby button.primary{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
+#lobby button.solo{background:linear-gradient(180deg,#b06dff,#7a41c4);color:#fff;}
+#roomCode{font-size:34px;font-weight:800;letter-spacing:8px;color:#ffd23f;
+  background:#111a2e;padding:12px 20px;border-radius:14px;margin-top:6px;}
+#hostBox p{margin:6px 0 0;font-size:12px;color:#7d8aa5;}
+#joinCode{width:min(280px,90%);padding:14px;border-radius:14px;border:2px solid #1d2a45;
+  background:#0d1526;color:#fff;font-size:22px;text-align:center;letter-spacing:8px;
+  text-transform:uppercase;font-weight:700;}
+#joinCode:focus{outline:none;border-color:#3fa9ff;}
+#status{font-size:13px;color:#7d8aa5;min-height:20px;margin:0;}
+.or{font-size:12px;color:#48546b;}
+
+/* ---------- JUEGO ---------- */
+#game{display:flex;flex-direction:column;flex:1;min-height:0;padding:6px 8px 10px;gap:6px;}
+#topbar{display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;color:#6d7a95;padding:0 4px;height:18px;gap:6px;}
+#topbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#chainLabel{color:#ffd23f;font-weight:700;flex:1;text-align:center;}
+#scoreLabel{color:#3ddc84;font-weight:700;}
+#queue{display:flex;gap:4px;padding:0 2px;}
+.qslot{flex:1;aspect-ratio:1;padding:3px;border-radius:12px;
+  border:3px solid transparent;transition:border-color .1s,background .1s;}
+.qslot.sel{border-color:#ffffff;background:#ffffff18;}
+.qcell{width:100%;height:100%;border-radius:8px;background:var(--c);
+  box-shadow:inset 0 -4px 0 #0003, inset 0 3px 0 #fff4;}
+.qcell.dia{clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);border-radius:0;box-shadow:none;
+  background:linear-gradient(135deg,#ffffffaa,transparent 55%),var(--c);}
+#boardWrap{flex:1;min-height:0;position:relative;}
+#board{position:absolute;inset:0;}
+#controls{display:flex;gap:8px;align-items:center;justify-content:center;height:56px;}
+#controls button{border:0;border-radius:14px;background:#1d2a45;color:#e8eefc;
+  font-size:20px;font-weight:700;height:100%;flex:0 0 66px;}
+#controls button:active{background:#2a3c63;}
+#btnSwap{flex:1!important;background:linear-gradient(180deg,#3ddc84,#22a862)!important;
+  color:#04120a!important;font-size:15px!important;letter-spacing:1px;}
+
+/* ---------- OVERLAY ---------- */
+#overlay{position:fixed;inset:0;background:#000a;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:20px;z-index:50;backdrop-filter:blur(4px);}
+#overlay[hidden]{display:none;}
+#overlayTitle{font-size:30px;font-weight:800;text-align:center;padding:0 20px;}
+#overlay button{padding:14px 30px;border:0;border-radius:14px;
+  background:linear-gradient(180deg,#ffd23f,#e0a800);color:#1a1200;font-size:16px;font-weight:700;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="lobby">
+    <h1>BLINSTER BATTLE</h1>
+    <p class="sub">Cuadrados y diamantes · un solo archivo</p>
+
+    <button id="btnHost" class="primary">Crear partida (2 jugadores)</button>
+    <div id="hostBox" hidden>
+      <p>Pásale este código a tu rival</p>
+      <div id="roomCode">----</div>
+    </div>
+
+    <div class="or">— o —</div>
+
+    <input id="joinCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off" inputmode="text">
+    <button id="btnJoin">Unirse a partida</button>
+
+    <div class="or">— o —</div>
+
+    <button id="btnSolo" class="solo">Modo un jugador</button>
+
+    <p id="status"></p>
+  </div>
+
+  <div id="game" hidden>
+    <div id="topbar">
+      <span id="netLabel">conectado</span>
+      <span id="chainLabel"></span>
+      <span id="scoreLabel" hidden>0 pts</span>
+    </div>
+    <div id="queue"></div>
+    <div id="boardWrap"><canvas id="board"></canvas></div>
+    <div id="controls">
+      <button id="btnLeft">◀</button>
+      <button id="btnSwap">INTERCAMBIAR</button>
+      <button id="btnRight">▶</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="overlay" hidden>
+  <div id="overlayTitle">¡Ganaste!</div>
+  <button id="btnRematch">Revancha</button>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+/* =========================================================
+   CONFIG
+   ========================================================= */
+const COLS = 6, ROWS = 12;
+const COLORS = ['#ffd23f','#ff4d5e','#3fa9ff','#3ddc84','#b06dff'];
+const NCOL = COLORS.length;
+const DIA_CHANCE = 0.28;
+const QUEUE_LEN = 6;
+const MAX_GARBAGE = 6;
+const HIGHSCORE_KEY = 'blinster-highscore';
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+let board, queue, sel = 0;
+let playing = false, gameOver = false, busy = false;
+let falling = null;
+let pendingGarbage = [];
+let flash = null;
+let mode = 'vs';          // 'vs' | 'solo'
+let score = 0;
+
+let cv, ctx, cell = 30, offX = 0, offY = 0, boardW = 0, boardH = 0;
+let dpr = 1;
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const inb = (r,c) => r>=0 && r<ROWS && c>=0 && c<COLS;
+
+/* =========================================================
+   TABLERO
+   ========================================================= */
+function emptyBoard(){
+  return Array.from({length:ROWS}, () => Array(COLS).fill(null));
+}
+function rndPiece(){
+  const c = Math.floor(Math.random()*NCOL);
+  const t = Math.random() < DIA_CHANCE ? 'dia' : 'sq';
+  return {c, t};
+}
+function applyGravity(){
+  for (let c=0;c<COLS;c++){
+    const stack = [];
+    for (let r=ROWS-1;r>=0;r--) if (board[r][c]) stack.push(board[r][c]);
+    for (let r=ROWS-1,i=0;r>=0;r--,i++) board[r][c] = stack[i] || null;
+  }
+}
+function checkNoMoves(){
+  for (let c=0;c<COLS;c++) if (!board[0][c]) return false;
+  return true;
+}
+
+/* =========================================================
+   EXPLOSIONES
+   ========================================================= */
+const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+
+function computeWave(){
+  const remove = new Set();
+  const counts = new Array(NCOL).fill(0);
+
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
+    const d = board[r][c];
+    if (!d || d.t !== 'dia') continue;
+
+    const seen = new Set(), stack = [];
+    for (const [dr,dc] of DIRS){
+      const nr=r+dr, nc=c+dc;
+      if (inb(nr,nc) && board[nr][nc] && board[nr][nc].t==='sq' && board[nr][nc].c===d.c)
+        stack.push([nr,nc]);
+    }
+    if (!stack.length) continue;
+
+    const group = [];
+    while (stack.length){
+      const [nr,nc] = stack.pop();
+      const k = nr*COLS+nc;
+      if (seen.has(k)) continue;
+      seen.add(k); group.push([nr,nc]);
+      for (const [dr,dc] of DIRS){
+        const ar=nr+dr, ac=nc+dc;
+        if (inb(ar,ac) && board[ar][ac] && board[ar][ac].t==='sq' && board[ar][ac].c===d.c)
+          stack.push([ar,ac]);
+      }
+    }
+    remove.add(r*COLS+c);
+    for (const [gr,gc] of group){
+      const k = gr*COLS+gc;
+      if (!remove.has(k)){ remove.add(k); counts[d.c]++; }
+    }
+  }
+
+  if (!remove.size) return null;
+
+  const garbage = [];
+  for (let i=0;i<NCOL;i++)
+    if (counts[i] > 0) garbage.push([i, Math.min(MAX_GARBAGE, counts[i])]);
+
+  return { remove, garbage };
+}
+
+async function resolveChains(){
+  let chain = 0;
+  while (true){
+    const wave = computeWave();
+    if (!wave) break;
+    chain++;
+    const chainLabel = document.getElementById('chainLabel');
+    if (chainLabel) chainLabel.textContent = chain > 1 ? ('CADENA x'+chain) : '';
+
+    flash = { cells: wave.remove, t0: performance.now() };
+    await sleep(190);
+    flash = null;
+
+    for (const k of wave.remove){
+      board[Math.floor(k/COLS)][k%COLS] = null;
+    }
+
+    if (mode === 'solo'){
+      score += wave.remove.size * 10 * chain;
+      updateScoreUI();
+    } else if (wave.garbage.length){
+      send({t:'garbage', list: wave.garbage});
+    }
+
+    applyGravity();
+    await sleep(110);
+  }
+  const chainLabel = document.getElementById('chainLabel');
+  if (chainLabel) chainLabel.textContent = '';
+}
+
+/* =========================================================
+   BASURA ENTRANTE (cae desde arriba, de izquierda a derecha)
+   ========================================================= */
+async function drainGarbage(){
+  if (!pendingGarbage.length) return;
+  const list = pendingGarbage.splice(0);
+
+  let colCursor = 0;
+
+  for (const [color, n] of list){
+    for (let i=0;i<n;i++){
+      let placed = false;
+
+      for (let tries=0; tries<COLS; tries++){
+        const c = colCursor % COLS;
+        colCursor++;
+        if (board[0][c]) continue;
+
+        let target = -1;
+        for (let r=ROWS-1;r>=0;r--) if (!board[r][c]){ target = r; break; }
+        if (target < 0) continue;
+
+        falling = { p: {c:color, t:'sq'}, col: c, y: -1, target };
+        await animateFall();
+        falling = null;
+        board[target][c] = {c:color, t:'sq'};
+        navigator.vibrate?.(6);
+        placed = true;
+        break;
+      }
+
+      if (!placed){ doLose(); return; }
+      await sleep(50);
+    }
+  }
+  await resolveChains();
+}
+
+/* =========================================================
+   DROP
+   ========================================================= */
+async function doDrop(col){
+  if (busy || !playing || gameOver) return;
+  if (board[0][col]) return;
+  busy = true;
+
+  const p = queue.shift();
+  queue.push(rndPiece());
+  if (sel > QUEUE_LEN-2) sel = QUEUE_LEN-2;
+  renderQueue();
+
+  let target = -1;
+  for (let r=ROWS-1;r>=0;r--) if (!board[r][col]){ target = r; break; }
+  if (target < 0){ busy = false; return; }
+
+  falling = { p, col, y: -1, target };
+  await animateFall();
+  falling = null;
+
+  board[target][col] = p;
+  navigator.vibrate?.(10);
+
+  await resolveChains();
+  await drainGarbage();
+
+  if (checkNoMoves()){ doLose(); busy = false; return; }
+
+  busy = false;
+}
+
+function animateFall(){
+  return new Promise(resolve => {
+    const start = performance.now();
+    const dist  = falling.target + 1;
+    const dur   = Math.max(110, dist * 26);
+    function step(t){
+      const k = Math.min(1, (t-start)/dur);
+      falling.y = -1 + dist * (k*k);
+      if (k < 1) requestAnimationFrame(step); else resolve();
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function resize(){
+  const wrap = document.getElementById('boardWrap');
+  if (!wrap || !cv) return;
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  if (w < 10 || h < 10) return;
+  dpr = window.devicePixelRatio || 1;
+  cv.width  = Math.round(w*dpr);
+  cv.height = Math.round(h*dpr);
+  cv.style.width  = w+'px';
+  cv.style.height = h+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  cell   = Math.floor(Math.min(w/COLS, h/ROWS));
+  boardW = cell*COLS; boardH = cell*ROWS;
+  offX   = Math.floor((w-boardW)/2);
+  offY   = Math.floor((h-boardH)/2);
+}
+
+function roundRect(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y);
+  c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);
+  c.arcTo(x,y,x+w,y,r);
+  c.closePath();
+}
+
+function drawPiece(x, y, s, p, alpha){
+  ctx.globalAlpha = alpha;
+  const pad = s*0.08;
+  if (p.t === 'sq'){
+    const w = s-pad*2;
+    ctx.fillStyle = COLORS[p.c];
+    roundRect(ctx, x+pad, y+pad, w, w, s*0.17); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.30)';
+    roundRect(ctx, x+pad+w*0.15, y+pad+w*0.12, w*0.7, w*0.22, s*0.09); ctx.fill();
+  } else {
+    ctx.save();
+    ctx.translate(x+s/2, y+s/2);
+    ctx.rotate(Math.PI/4);
+    const d = s*0.60;
+    ctx.fillStyle = COLORS[p.c];
+    roundRect(ctx, -d/2, -d/2, d, d, s*0.10); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.lineWidth = Math.max(1.5, s*0.05);
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.beginPath();
+    ctx.arc(x+s/2, y+s/2, s*0.07, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function draw(t){
+  if (!ctx || !board) return;
+  const W = cv.width/dpr, H = cv.height/dpr;
+  ctx.clearRect(0,0,W,H);
+
+  ctx.fillStyle = '#0d1526';
+  roundRect(ctx, offX-3, offY-3, boardW+6, boardH+6, 10); ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,.045)';
+  ctx.lineWidth = 1;
+  for (let c=1;c<COLS;c++){
+    ctx.beginPath();
+    ctx.moveTo(offX+c*cell, offY);
+    ctx.lineTo(offX+c*cell, offY+boardH);
+    ctx.stroke();
+  }
+  for (let r=1;r<ROWS;r++){
+    ctx.beginPath();
+    ctx.moveTo(offX, offY+r*cell);
+    ctx.lineTo(offX+boardW, offY+r*cell);
+    ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(offX, offY, boardW, boardH);
+  ctx.clip();
+
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
+    const p = board[r][c];
+    if (!p) continue;
+    let a = 1;
+    if (flash && flash.cells.has(r*COLS+c)){
+      a = 1 - Math.min(1,(t-flash.t0)/190)*0.92;
+    }
+    drawPiece(offX+c*cell, offY+r*cell, cell, p, a);
+  }
+
+  if (falling){
+    drawPiece(offX+falling.col*cell, offY+falling.y*cell, cell, falling.p, 1);
+  }
+
+  ctx.restore();
+}
+
+function loop(t){
+  draw(t);
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   COLA / SELECTOR
+   ========================================================= */
+function renderQueue(){
+  const q = document.getElementById('queue');
+  if (!q || !queue) return;
+  q.innerHTML = '';
+  for (let i=0;i<QUEUE_LEN;i++){
+    const p = queue[i];
+    const slot = document.createElement('div');
+    slot.className = 'qslot' + ((i===sel || i===sel+1) ? ' sel' : '');
+    slot.dataset.i = i;
+    const cellEl = document.createElement('div');
+    cellEl.className = 'qcell' + (p.t==='dia' ? ' dia' : '');
+    cellEl.style.setProperty('--c', COLORS[p.c]);
+    slot.appendChild(cellEl);
+    q.appendChild(slot);
+  }
+}
+
+function doSwap(){
+  if (!playing || gameOver || !queue) return;
+  const tmp = queue[sel];
+  queue[sel] = queue[sel+1];
+  queue[sel+1] = tmp;
+  renderQueue();
+  navigator.vibrate?.(8);
+}
+
+function moveSel(d){
+  sel = Math.max(0, Math.min(QUEUE_LEN-2, sel+d));
+  renderQueue();
+}
+
+function updateScoreUI(){
+  const el = document.getElementById('scoreLabel');
+  if (!el) return;
+  if (mode === 'solo'){ el.hidden = false; el.textContent = score + ' pts'; }
+  else { el.hidden = true; }
+}
+
+/* =========================================================
+   RED
+   ========================================================= */
+let peer = null, conn = null;
+
+function send(msg){
+  if (conn && conn.open) conn.send(msg);
+}
+function setStatus(s){ document.getElementById('status').textContent = s; }
+
+function makeCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i=0;i<4;i++) s += chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+
+function hostGame(){
+  if (peer) return;
+  setStatus('Creando sala…');
+  const code = makeCode();
+  peer = new Peer('blinster-battle-'+code, {debug:1});
+
+  peer.on('open', () => {
+    document.getElementById('roomCode').textContent = code;
+    document.getElementById('hostBox').hidden = false;
+    setStatus('Esperando al rival…');
+  });
+  peer.on('connection', c => {
+    if (conn) { try { c.close(); } catch(e){} return; }
+    conn = c;
+    attachConn();
+  });
+  peer.on('error', e => setStatus('Error de red: ' + e.type));
+}
+
+function joinGame(){
+  if (peer) return;
+  const code = document.getElementById('joinCode').value.trim().toUpperCase();
+  if (code.length !== 4) return setStatus('El código debe tener 4 caracteres');
+
+  setStatus('Conectando…');
+  peer = new Peer({debug:1});
+  peer.on('open', () => {
+    conn = peer.connect('blinster-battle-'+code, {reliable:true});
+    attachConn();
+  });
+  peer.on('error', e => setStatus('Error: ' + e.type + ' (¿código correcto?)'));
+}
+
+function attachConn(){
+  conn.on('data', onData);
+  conn.on('close', () => {
+    document.getElementById('netLabel').textContent = 'desconectado';
+    if (playing) showOverlay('Rival desconectado');
+  });
+  conn.on('error', e => console.log('conn error', e));
+  if (conn.open) startGame('vs');
+  else conn.on('open', () => startGame('vs'));
+}
+
+function onData(d){
+  if (!d || !d.t) return;
+  if (d.t === 'garbage')   pendingGarbage.push(...d.list);
+  else if (d.t === 'lose') onWin();
+  else if (d.t === 'rematch') resetGame();
+}
+
+/* =========================================================
+   PARTIDA
+   ========================================================= */
+function startGame(newMode){
+  if (playing) return;
+  mode = newMode || 'vs';
+  document.getElementById('lobby').hidden = true;
+  document.getElementById('game').hidden  = false;
+  document.getElementById('netLabel').textContent =
+    mode === 'solo' ? 'un jugador' : 'conectado';
+  updateScoreUI();
+  resetGame();
+  requestAnimationFrame(loop);
+}
+
+function resetGame(){
+  document.getElementById('overlay').hidden = true;
+  board = emptyBoard();
+  queue = Array.from({length:QUEUE_LEN}, rndPiece);
+  sel = 0; busy = false; gameOver = false; playing = true;
+  falling = null; pendingGarbage = []; flash = null;
+  score = 0;
+  updateScoreUI();
+  renderQueue();
+  setTimeout(resize, 20);
+}
+
+function doLose(){
+  if (gameOver) return;
+  gameOver = true; playing = false;
+
+  if (mode === 'solo'){
+    const high = parseInt(localStorage.getItem(HIGHSCORE_KEY) || '0', 10);
+    if (score > high){
+      localStorage.setItem(HIGHSCORE_KEY, String(score));
+      showOverlay('¡Récord! ' + score + ' pts');
+    } else {
+      showOverlay('Fin · ' + score + ' pts');
+    }
+  } else {
+    send({t:'lose'});
+    showOverlay('¡Perdiste!');
+  }
+}
+
+function onWin(){
+  if (gameOver) return;
+  gameOver = true; playing = false;
+  showOverlay('¡Ganaste! 🎉');
+}
+
+function showOverlay(msg){
+  document.getElementById('overlayTitle').textContent = msg;
+  document.getElementById('overlay').hidden = false;
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+window.addEventListener('load', () => {
+  cv  = document.getElementById('board');
+  ctx = cv.getContext('2d');
+
+  document.getElementById('btnHost').addEventListener('click', hostGame);
+  document.getElementById('btnJoin').addEventListener('click', joinGame);
+  document.getElementById('btnSolo').addEventListener('click', () => startGame('solo'));
+
+  document.getElementById('btnLeft').addEventListener('click', () => moveSel(-1));
+  document.getElementById('btnRight').addEventListener('click', () => moveSel(1));
+  document.getElementById('btnSwap').addEventListener('click', doSwap);
+
+  document.getElementById('queue').addEventListener('pointerdown', e => {
+    const slot = e.target.closest('.qslot');
+    if (!slot) return;
+    sel = Math.max(0, Math.min(QUEUE_LEN-2, +slot.dataset.i));
+    renderQueue();
+  });
+
+  cv.addEventListener('pointerdown', e => {
+    if (!playing || gameOver || busy) return;
+    const rect = cv.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const col = Math.floor((x - offX) / cell);
+    if (col >= 0 && col < COLS) doDrop(col);
+  });
+
+  document.getElementById('btnRematch').addEventListener('click', () => {
+    if (mode === 'solo'){ resetGame(); return; }
+    send({t:'rematch'});
+    resetGame();
+  });
+
+  window.addEventListener('keydown', e => {
+    if (!playing) return;
+    if (e.key === 'ArrowLeft')  moveSel(-1);
+    if (e.key === 'ArrowRight') moveSel(1);
+    if (e.key === ' ')          { e.preventDefault(); doSwap(); }
+    if (e.key >= '1' && e.key <= '6') doDrop(+e.key - 1);
+  });
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 200));
+
+  // Service Worker
+  if ('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(console.warn);
+  }
+});
+</script>
+</body>
+</html>
