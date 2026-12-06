@@ -1,4 +1,4 @@
-const CACHE = 'blinster-v1';
+const CACHE = 'blinster-v2'; // <-- CAMBIADO A V2
 
 const ASSETS = [
   './',
@@ -32,7 +32,6 @@ self.addEventListener('fetch', e => {
     caches.match(e.request).then(cached => {
       if (cached) return cached;
       return fetch(e.request).then(res => {
-        // cachea respuestas OK del propio sitio o del CDN de PeerJS
         const sameOrigin = e.request.url.startsWith(self.location.origin);
         const isPeerjs    = e.request.url.includes('unpkg.com/peerjs');
         if (res.ok && (sameOrigin || isPeerjs)){
