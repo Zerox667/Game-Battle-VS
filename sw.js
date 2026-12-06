@@ -4,9 +4,9 @@ const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-512-maskable.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-512-maskable.png',
   'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
 ];
 
