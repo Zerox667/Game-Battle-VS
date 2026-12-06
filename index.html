@@ -20,7 +20,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
   user-select:none;touch-action:manipulation;}
 #app{display:flex;flex-direction:column;height:100%;}
 
-/* ---------- LOBBY ---------- */
 #lobby{display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:14px;height:100%;padding:24px;text-align:center;overflow-y:auto;}
 #lobby h1{font-size:26px;margin:0;letter-spacing:1px;
@@ -42,7 +41,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 #status{font-size:13px;color:#7d8aa5;min-height:20px;margin:0;}
 .or{font-size:12px;color:#48546b;}
 
-/* ---------- JUEGO ---------- */
 #game{display:flex;flex-direction:column;flex:1;min-height:0;padding:6px 8px 10px;gap:6px;}
 #topbar{display:flex;justify-content:space-between;align-items:center;
   font-size:11px;color:#6d7a95;padding:0 4px;height:18px;gap:6px;}
@@ -66,13 +64,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 #btnSwap{flex:1!important;background:linear-gradient(180deg,#3ddc84,#22a862)!important;
   color:#04120a!important;font-size:15px!important;letter-spacing:1px;}
 
-/* ---------- OVERLAY ---------- */
 #overlay{position:fixed;inset:0;background:#000a;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:20px;z-index:50;backdrop-filter:blur(4px);}
 #overlay[hidden]{display:none;}
 #overlayTitle{font-size:30px;font-weight:800;text-align:center;padding:0 20px;}
+#overlay .btns{display:flex;gap:10px;}
 #overlay button{padding:14px 30px;border:0;border-radius:14px;
   background:linear-gradient(180deg,#ffd23f,#e0a800);color:#1a1200;font-size:16px;font-weight:700;}
+#overlay #btnMenu{background:#1d2a45;color:#e8eefc;}
 </style>
 </head>
 <body>
@@ -119,7 +118,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 
 <div id="overlay" hidden>
   <div id="overlayTitle">¡Ganaste!</div>
-  <button id="btnRematch">Revancha</button>
+  <div class="btns">
+    <button id="btnRematch">Revancha</button>
+    <button id="btnMenu">Menú</button>
+  </div>
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -256,7 +258,7 @@ async function resolveChains(){
 }
 
 /* =========================================================
-   BASURA ENTRANTE (cae desde arriba, de izquierda a derecha)
+   BASURA ENTRANTE
    ========================================================= */
 async function drainGarbage(){
   if (!pendingGarbage.length) return;
@@ -281,7 +283,7 @@ async function drainGarbage(){
         await animateFall();
         falling = null;
         board[target][c] = {c:color, t:'sq'};
-        navigator.vibrate?.(6);
+        if (navigator.vibrate) navigator.vibrate(6);
         placed = true;
         break;
       }
@@ -315,7 +317,7 @@ async function doDrop(col){
   falling = null;
 
   board[target][col] = p;
-  navigator.vibrate?.(10);
+  if (navigator.vibrate) navigator.vibrate(10);
 
   await resolveChains();
   await drainGarbage();
@@ -472,7 +474,7 @@ function doSwap(){
   queue[sel] = queue[sel+1];
   queue[sel+1] = tmp;
   renderQueue();
-  navigator.vibrate?.(8);
+  if (navigator.vibrate) navigator.vibrate(8);
 }
 
 function moveSel(d){
@@ -506,6 +508,10 @@ function makeCode(){
 
 function hostGame(){
   if (peer) return;
+  if (typeof Peer === 'undefined') {
+    setStatus('Error: No se pudo cargar la red (revisa tu internet).');
+    return;
+  }
   setStatus('Creando sala…');
   const code = makeCode();
   peer = new Peer('blinster-battle-'+code, {debug:1});
@@ -525,6 +531,10 @@ function hostGame(){
 
 function joinGame(){
   if (peer) return;
+  if (typeof Peer === 'undefined') {
+    setStatus('Error: No se pudo cargar la red (revisa tu internet).');
+    return;
+  }
   const code = document.getElementById('joinCode').value.trim().toUpperCase();
   if (code.length !== 4) return setStatus('El código debe tener 4 caracteres');
 
@@ -645,6 +655,18 @@ window.addEventListener('load', () => {
     if (mode === 'solo'){ resetGame(); return; }
     send({t:'rematch'});
     resetGame();
+  });
+
+  document.getElementById('btnMenu').addEventListener('click', () => {
+    document.getElementById('overlay').hidden = true;
+    document.getElementById('game').hidden = true;
+    document.getElementById('lobby').hidden = false;
+    playing = false; gameOver = false; busy = false;
+    if (conn) { try { conn.close(); } catch(e){} conn = null; }
+    if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
+    document.getElementById('hostBox').hidden = true;
+    document.getElementById('status').textContent = '';
+    document.getElementById('joinCode').value = '';
   });
 
   window.addEventListener('keydown', e => {
