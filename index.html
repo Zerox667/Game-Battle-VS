@@ -38,7 +38,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
   background:#0d1526;color:#fff;font-size:22px;text-align:center;letter-spacing:8px;
   text-transform:uppercase;font-weight:700;}
 #joinCode:focus{outline:none;border-color:#3fa9ff;}
-#status{font-size:13px;color:#7d8aa5;min-height:20px;margin:0;}
+#status{font-size:13px;color:#ff4d5e;min-height:20px;margin:0;font-weight:bold;}
 .or{font-size:12px;color:#48546b;}
 
 #game{display:flex;flex-direction:column;flex:1;min-height:0;padding:6px 8px 10px;gap:6px;}
@@ -79,7 +79,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 
   <div id="lobby">
     <h1>BLINSTER BATTLE</h1>
-    <p class="sub">Cuadrados y diamantes · un solo archivo</p>
+    <p class="sub">Cuadrados y diamantes</p>
 
     <button id="btnHost" class="primary">Crear partida (2 jugadores)</button>
     <div id="hostBox" hidden>
@@ -124,7 +124,6 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
   </div>
 </div>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 /* =========================================================
    CONFIG
@@ -145,17 +144,40 @@ let playing = false, gameOver = false, busy = false;
 let falling = null;
 let pendingGarbage = [];
 let flash = null;
-let mode = 'vs';          // 'vs' | 'solo'
+let mode = 'vs';
 let score = 0;
 
 let cv, ctx, cell = 30, offX = 0, offY = 0, boardW = 0, boardH = 0;
 let dpr = 1;
 
+let peer = null, conn = null;
+let isPeerLoaded = false;
+
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const inb = (r,c) => r>=0 && r<ROWS && c>=0 && c<COLS;
 
+// Atrapa errores para mostrarlos en pantalla
+window.onerror = function(msg, url, line) {
+  document.getElementById('status').textContent = "Error: " + msg;
+  return false;
+};
+
 /* =========================================================
-   TABLERO
+   CARGA DINÁMICA DE PEERJS (Solo si se juega online)
+   ========================================================= */
+function loadPeerJS() {
+  return new Promise((resolve, reject) => {
+    if (isPeerLoaded) return resolve();
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    script.onload = () => { isPeerLoaded = true; resolve(); };
+    script.onerror = () => reject(new Error('No se pudo cargar la red. Revisa tu internet.'));
+    document.head.appendChild(script);
+  });
+}
+
+/* =========================================================
+   TABLERO Y LÓGICA
    ========================================================= */
 function emptyBoard(){
   return Array.from({length:ROWS}, () => Array(COLS).fill(null));
@@ -177,9 +199,6 @@ function checkNoMoves(){
   return true;
 }
 
-/* =========================================================
-   EXPLOSIONES
-   ========================================================= */
 const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
 
 function computeWave(){
@@ -247,7 +266,7 @@ async function resolveChains(){
       score += wave.remove.size * 10 * chain;
       updateScoreUI();
     } else if (wave.garbage.length){
-      send({t:'garbage', list: wave.garbage});
+      if(conn && conn.open) conn.send({t:'garbage', list: wave.garbage});
     }
 
     applyGravity();
@@ -257,19 +276,14 @@ async function resolveChains(){
   if (chainLabel) chainLabel.textContent = '';
 }
 
-/* =========================================================
-   BASURA ENTRANTE
-   ========================================================= */
 async function drainGarbage(){
   if (!pendingGarbage.length) return;
   const list = pendingGarbage.splice(0);
-
   let colCursor = 0;
 
   for (const [color, n] of list){
     for (let i=0;i<n;i++){
       let placed = false;
-
       for (let tries=0; tries<COLS; tries++){
         const c = colCursor % COLS;
         colCursor++;
@@ -287,7 +301,6 @@ async function drainGarbage(){
         placed = true;
         break;
       }
-
       if (!placed){ doLose(); return; }
       await sleep(50);
     }
@@ -295,9 +308,6 @@ async function drainGarbage(){
   await resolveChains();
 }
 
-/* =========================================================
-   DROP
-   ========================================================= */
 async function doDrop(col){
   if (busy || !playing || gameOver) return;
   if (board[0][col]) return;
@@ -323,7 +333,6 @@ async function doDrop(col){
   await drainGarbage();
 
   if (checkNoMoves()){ doLose(); busy = false; return; }
-
   busy = false;
 }
 
@@ -409,37 +418,24 @@ function draw(t){
   ctx.strokeStyle = 'rgba(255,255,255,.045)';
   ctx.lineWidth = 1;
   for (let c=1;c<COLS;c++){
-    ctx.beginPath();
-    ctx.moveTo(offX+c*cell, offY);
-    ctx.lineTo(offX+c*cell, offY+boardH);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(offX+c*cell, offY); ctx.lineTo(offX+c*cell, offY+boardH); ctx.stroke();
   }
   for (let r=1;r<ROWS;r++){
-    ctx.beginPath();
-    ctx.moveTo(offX, offY+r*cell);
-    ctx.lineTo(offX+boardW, offY+r*cell);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(offX, offY+r*cell); ctx.lineTo(offX+boardW, offY+r*cell); ctx.stroke();
   }
 
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(offX, offY, boardW, boardH);
-  ctx.clip();
+  ctx.beginPath(); ctx.rect(offX, offY, boardW, boardH); ctx.clip();
 
   for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
     const p = board[r][c];
     if (!p) continue;
     let a = 1;
-    if (flash && flash.cells.has(r*COLS+c)){
-      a = 1 - Math.min(1,(t-flash.t0)/190)*0.92;
-    }
+    if (flash && flash.cells.has(r*COLS+c)) a = 1 - Math.min(1,(t-flash.t0)/190)*0.92;
     drawPiece(offX+c*cell, offY+r*cell, cell, p, a);
   }
 
-  if (falling){
-    drawPiece(offX+falling.col*cell, offY+falling.y*cell, cell, falling.p, 1);
-  }
-
+  if (falling) drawPiece(offX+falling.col*cell, offY+falling.y*cell, cell, falling.p, 1);
   ctx.restore();
 }
 
@@ -490,15 +486,8 @@ function updateScoreUI(){
 }
 
 /* =========================================================
-   RED
+   RED (Online)
    ========================================================= */
-let peer = null, conn = null;
-
-function send(msg){
-  if (conn && conn.open) conn.send(msg);
-}
-function setStatus(s){ document.getElementById('status').textContent = s; }
-
 function makeCode(){
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let s = '';
@@ -506,49 +495,53 @@ function makeCode(){
   return s;
 }
 
-function hostGame(){
+async function hostGame(){
   if (peer) return;
-  if (typeof Peer === 'undefined') {
-    setStatus('Error: No se pudo cargar la red (revisa tu internet).');
-    return;
-  }
-  setStatus('Creando sala…');
+  document.getElementById('status').textContent = 'Cargando red...';
+  
+  try { await loadPeerJS(); } catch (err) { return document.getElementById('status').textContent = err.message; }
+
+  document.getElementById('status').textContent = 'Creando sala…';
   const code = makeCode();
   peer = new Peer('blinster-battle-'+code, {debug:1});
 
   peer.on('open', () => {
     document.getElementById('roomCode').textContent = code;
     document.getElementById('hostBox').hidden = false;
-    setStatus('Esperando al rival…');
+    document.getElementById('status').textContent = 'Esperando al rival…';
   });
   peer.on('connection', c => {
     if (conn) { try { c.close(); } catch(e){} return; }
     conn = c;
     attachConn();
   });
-  peer.on('error', e => setStatus('Error de red: ' + e.type));
+  peer.on('error', e => document.getElementById('status').textContent = 'Error de red: ' + e.type);
 }
 
-function joinGame(){
+async function joinGame(){
   if (peer) return;
-  if (typeof Peer === 'undefined') {
-    setStatus('Error: No se pudo cargar la red (revisa tu internet).');
-    return;
-  }
   const code = document.getElementById('joinCode').value.trim().toUpperCase();
-  if (code.length !== 4) return setStatus('El código debe tener 4 caracteres');
+  if (code.length !== 4) return document.getElementById('status').textContent = 'El código debe tener 4 caracteres';
 
-  setStatus('Conectando…');
+  document.getElementById('status').textContent = 'Cargando red...';
+  try { await loadPeerJS(); } catch (err) { return document.getElementById('status').textContent = err.message; }
+
+  document.getElementById('status').textContent = 'Conectando…';
   peer = new Peer({debug:1});
   peer.on('open', () => {
     conn = peer.connect('blinster-battle-'+code, {reliable:true});
     attachConn();
   });
-  peer.on('error', e => setStatus('Error: ' + e.type + ' (¿código correcto?)'));
+  peer.on('error', e => document.getElementById('status').textContent = 'Error: ' + e.type + ' (¿Código correcto?)');
 }
 
 function attachConn(){
-  conn.on('data', onData);
+  conn.on('data', d => {
+    if (!d || !d.t) return;
+    if (d.t === 'garbage') pendingGarbage.push(...d.list);
+    else if (d.t === 'lose') onWin();
+    else if (d.t === 'rematch') resetGame();
+  });
   conn.on('close', () => {
     document.getElementById('netLabel').textContent = 'desconectado';
     if (playing) showOverlay('Rival desconectado');
@@ -556,13 +549,6 @@ function attachConn(){
   conn.on('error', e => console.log('conn error', e));
   if (conn.open) startGame('vs');
   else conn.on('open', () => startGame('vs'));
-}
-
-function onData(d){
-  if (!d || !d.t) return;
-  if (d.t === 'garbage')   pendingGarbage.push(...d.list);
-  else if (d.t === 'lose') onWin();
-  else if (d.t === 'rematch') resetGame();
 }
 
 /* =========================================================
@@ -573,10 +559,13 @@ function startGame(newMode){
   mode = newMode || 'vs';
   document.getElementById('lobby').hidden = true;
   document.getElementById('game').hidden  = false;
-  document.getElementById('netLabel').textContent =
-    mode === 'solo' ? 'un jugador' : 'conectado';
+  document.getElementById('netLabel').textContent = mode === 'solo' ? 'un jugador' : 'conectado';
   updateScoreUI();
   resetGame();
+  
+  // Doble llamada a resize para asegurar que el canvas tome el tamaño en móvil
+  setTimeout(resize, 50);
+  setTimeout(resize, 300);
   requestAnimationFrame(loop);
 }
 
@@ -589,13 +578,11 @@ function resetGame(){
   score = 0;
   updateScoreUI();
   renderQueue();
-  setTimeout(resize, 20);
 }
 
 function doLose(){
   if (gameOver) return;
   gameOver = true; playing = false;
-
   if (mode === 'solo'){
     const high = parseInt(localStorage.getItem(HIGHSCORE_KEY) || '0', 10);
     if (score > high){
@@ -605,7 +592,7 @@ function doLose(){
       showOverlay('Fin · ' + score + ' pts');
     }
   } else {
-    send({t:'lose'});
+    if(conn && conn.open) conn.send({t:'lose'});
     showOverlay('¡Perdiste!');
   }
 }
@@ -653,7 +640,7 @@ window.addEventListener('load', () => {
 
   document.getElementById('btnRematch').addEventListener('click', () => {
     if (mode === 'solo'){ resetGame(); return; }
-    send({t:'rematch'});
+    if(conn && conn.open) conn.send({t:'rematch'});
     resetGame();
   });
 
@@ -669,16 +656,8 @@ window.addEventListener('load', () => {
     document.getElementById('joinCode').value = '';
   });
 
-  window.addEventListener('keydown', e => {
-    if (!playing) return;
-    if (e.key === 'ArrowLeft')  moveSel(-1);
-    if (e.key === 'ArrowRight') moveSel(1);
-    if (e.key === ' ')          { e.preventDefault(); doSwap(); }
-    if (e.key >= '1' && e.key <= '6') doDrop(+e.key - 1);
-  });
-
   window.addEventListener('resize', resize);
-  window.addEventListener('orientationchange', () => setTimeout(resize, 200));
+  window.addEventListener('orientationchange', () => setTimeout(resize, 300));
 
   // Service Worker
   if ('serviceWorker' in navigator){
