@@ -7,7 +7,7 @@
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="theme-color" content="#070b14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -50,22 +50,31 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 .back-btn{border:0;background:#1d2a45;color:#e8eefc;width:36px;height:28px;
   border-radius:10px;font-size:18px;font-weight:700;flex-shrink:0;line-height:1;}
 .back-btn:active{background:#2a3c63;}
-#queue{display:flex;gap:2px;padding:0;justify-content:center;height:48px;flex-shrink:0;width:100%;}
-.qslot{flex:1;max-width:48px;aspect-ratio:1;padding:2px;border-radius:8px;
-  border:2.5px solid transparent;transition:border-color .1s,background .1s;}
+
+/* Fila alineada al ras con el tablero */
+#queueRow{display:flex;align-items:center;flex-shrink:0;min-height:46px;}
+#queue{display:grid;grid-template-columns:repeat(6,1fr);gap:0;flex-shrink:0;}
+.qslot{display:flex;align-items:center;justify-content:center;padding:3px;border-radius:8px;
+  border:2px solid transparent;transition:border-color .1s,background .1s;}
 .qslot.sel{border-color:#ffffff;background:#ffffff18;}
 .qcell{width:100%;height:100%;border-radius:6px;background:var(--c);
   box-shadow:inset 0 -3px 0 #0003, inset 0 2px 0 #fff4;}
 .qcell.dia{clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);border-radius:0;box-shadow:none;
   background:linear-gradient(135deg,#ffffffaa,transparent 55%),var(--c);}
+
 #playArea{flex:1;min-height:0;display:flex;gap:6px;position:relative;}
 #boardWrap{flex:1;min-height:0;position:relative;}
 #board{position:absolute;inset:0;}
-#oppPanel{width:110px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;
-  background:#0d1526;border-radius:12px;padding:6px 4px;gap:4px;}
+
+/* Mini tablero minimalista abajo a la derecha en modo 2 jugadores */
+#oppPanel{position:absolute;right:2px;bottom:2px;width:82px;
+  display:flex;flex-direction:column;align-items:center;
+  background:#0d1526d9;border:1px solid #243454;border-radius:10px;
+  padding:4px;gap:2px;z-index:10;pointer-events:none;}
 #oppPanel[hidden]{display:none !important;}
-.opp-title{font-size:11px;color:#7d8aa5;font-weight:600;}
-#oppBoard{width:100%;aspect-ratio:6/12;border-radius:6px;background:#070b14;}
+.opp-title{font-size:9px;color:#8fa0c2;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;}
+#oppBoard{width:100%;aspect-ratio:6/12;border-radius:5px;background:#070b14;display:block;}
+
 #controls{display:flex;gap:6px;align-items:center;justify-content:center;height:56px;flex-shrink:0;}
 #controls button{border:0;border-radius:14px;background:#1d2a45;color:#e8eefc;
   font-size:18px;font-weight:700;height:100%;flex:0 0 52px;}
@@ -123,7 +132,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
       <span id="chainLabel"></span>
       <span id="scoreLabel" hidden>0 pts</span>
     </div>
-    <div id="queue"></div>
+    <div id="queueRow">
+      <div id="queue"></div>
+    </div>
     <div id="playArea">
       <div id="boardWrap"><canvas id="board"></canvas></div>
       <div id="oppPanel" hidden>
@@ -159,6 +170,7 @@ const NCOL = COLORS.length;
 const DIA_CHANCE = 0.28;
 const QUEUE_LEN = 6;
 const MAX_GARBAGE = 6;
+const GARBAGE_DELAY_MS = 1000;
 const HIGHSCORE_KEY = 'blinster-highscore';
 
 /* =========================================================
@@ -166,8 +178,10 @@ const HIGHSCORE_KEY = 'blinster-highscore';
    ========================================================= */
 let board, queue, sel = 0;
 let playing = false, gameOver = false, busy = false;
-let falling = null;
+let fallingPieces = [];
 let pendingGarbage = [];
+let garbageTimer = null;
+let drainingGarbage = false;
 let flash = null;
 let mode = 'vs';
 let score = 0;
@@ -181,7 +195,6 @@ let isPeerLoaded = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const inb = (r,c) => r>=0 && r<ROWS && c>=0 && c<COLS;
 
-// Atrapa errores para mostrarlos en pantalla
 window.onerror = function(msg, url, line) {
   document.getElementById('status').textContent = "Error: " + msg;
   return false;
@@ -286,6 +299,7 @@ async function resolveChains(){
     for (const k of wave.remove){
       board[Math.floor(k/COLS)][k%COLS] = null;
     }
+    sendBoardState();
 
     if (mode === 'solo'){
       score += wave.remove.size * 10 * chain;
@@ -295,19 +309,37 @@ async function resolveChains(){
     }
 
     applyGravity();
+    sendBoardState();
     await sleep(110);
   }
   const chainLabel = document.getElementById('chainLabel');
   if (chainLabel) chainLabel.textContent = '';
 }
 
+function scheduleGarbageDrop(){
+  if (!playing || gameOver || mode !== 'vs') return;
+  if (garbageTimer) clearTimeout(garbageTimer);
+  garbageTimer = setTimeout(() => {
+    garbageTimer = null;
+    drainGarbage();
+  }, GARBAGE_DELAY_MS);
+}
+
 async function drainGarbage(){
+  if (!playing || gameOver || mode !== 'vs') return;
   if (!pendingGarbage.length) return;
+  if (busy || drainingGarbage) {
+    scheduleGarbageDrop();
+    return;
+  }
+
+  drainingGarbage = true;
   const list = pendingGarbage.splice(0);
   let colCursor = 0;
 
   for (const [color, n] of list){
     for (let i=0;i<n;i++){
+      if (!playing || gameOver) { drainingGarbage = false; return; }
       let placed = false;
       for (let tries=0; tries<COLS; tries++){
         const c = colCursor % COLS;
@@ -318,31 +350,35 @@ async function drainGarbage(){
         for (let r=ROWS-1;r>=0;r--) if (!board[r][c]){ target = r; break; }
         if (target < 0) continue;
 
-        falling = { p: {c:color, t:'sq'}, col: c, y: -1, target };
-        await animateFall();
-        falling = null;
+        const item = { p: {c:color, t:'sq'}, col: c, y: -1, target };
+        fallingPieces = [item];
+        await animateFallItems([item]);
+        fallingPieces = [];
         board[target][c] = {c:color, t:'sq'};
+        sendBoardState();
         if (navigator.vibrate) navigator.vibrate(6);
         placed = true;
         break;
       }
-      if (!placed){ doLose(); return; }
+      if (!placed){ drainingGarbage = false; doLose(); return; }
       await sleep(50);
     }
   }
+
   await resolveChains();
+  sendBoardState();
+  if (checkNoMoves()) { drainingGarbage = false; doLose(); return; }
+  drainingGarbage = false;
+
+  if (pendingGarbage.length) scheduleGarbageDrop();
 }
 
 async function doDrop(){
-  // Drop the selected PAIR horizontally into the columns that match their position in the queue
-  // Example: if sel=0 → pieces fall into columns 0 and 1
-  //          if sel=2 → pieces fall into columns 2 and 3
-  if (busy || !playing || gameOver) return;
+  if (busy || drainingGarbage || !playing || gameOver) return;
 
   const col1 = sel;
   const col2 = sel + 1;
 
-  // Both target columns must have space at the top
   if (board[0][col1] || board[0][col2]) return;
 
   busy = true;
@@ -350,41 +386,42 @@ async function doDrop(){
   const p1 = queue[sel];
   const p2 = queue[sel + 1];
 
-  // Remove the pair and refill
   queue.splice(sel, 2);
   queue.push(rndPiece(), rndPiece());
   if (sel > QUEUE_LEN - 2) sel = Math.max(0, QUEUE_LEN - 2);
   renderQueue();
 
-  // Helper to find landing row in a column
-  function findTarget(c) {
-    for (let r = ROWS - 1; r >= 0; r--) if (!board[r][c]) return r;
+  function findTarget(c, reservedRow = -1) {
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (r !== reservedRow && !board[r][c]) return r;
+    }
     return -1;
   }
 
-  // Drop first piece into its column
-  let target1 = findTarget(col1);
+  const target1 = findTarget(col1);
   if (target1 < 0) { busy = false; return; }
+  const target2 = findTarget(col2, col1 === col2 ? target1 : -1);
 
-  falling = { p: p1, col: col1, y: -1, target: target1 };
-  await animateFall();
-  falling = null;
-  board[target1][col1] = p1;
-  if (navigator.vibrate) navigator.vibrate(6);
+  const items = [{ p: p1, col: col1, y: -1, target: target1 }];
+  if (target2 >= 0) items.push({ p: p2, col: col2, y: -1, target: target2 });
 
-  // Drop second piece into the adjacent column (side by side)
-  let target2 = findTarget(col2);
-  if (target2 >= 0) {
-    falling = { p: p2, col: col2, y: -1, target: target2 };
-    await animateFall();
-    falling = null;
-    board[target2][col2] = p2;
-    if (navigator.vibrate) navigator.vibrate(6);
+  fallingPieces = items;
+  await animateFallItems(items);
+  fallingPieces = [];
+
+  for (const it of items) {
+    board[it.target][it.col] = it.p;
   }
+  if (navigator.vibrate) navigator.vibrate(6);
+  sendBoardState();
 
   await resolveChains();
-  await drainGarbage();
   sendBoardState();
+
+  if (pendingGarbage.length) {
+    if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
+    await drainGarbage();
+  }
 
   if (checkNoMoves()) { doLose(); busy = false; return; }
   busy = false;
@@ -394,15 +431,23 @@ async function doDropBtn() {
   await doDrop();
 }
 
-function animateFall(){
+function animateFallItems(items){
   return new Promise(resolve => {
     const start = performance.now();
-    const dist  = falling.target + 1;
-    const dur   = Math.max(110, dist * 26);
+    const maxDist = Math.max(...items.map(it => it.target + 1));
+    const dur = Math.max(120, maxDist * 26);
     function step(t){
       const k = Math.min(1, (t-start)/dur);
-      falling.y = -1 + dist * (k*k);
-      if (k < 1) requestAnimationFrame(step); else resolve();
+      const ease = k * k;
+      for (const it of items) {
+        const dist = it.target + 1;
+        it.y = -1 + dist * ease;
+      }
+      if (k < 1) requestAnimationFrame(step);
+      else {
+        for (const it of items) it.y = it.target;
+        resolve();
+      }
     }
     requestAnimationFrame(step);
   });
@@ -413,7 +458,8 @@ function animateFall(){
    ========================================================= */
 function resize(){
   const wrap = document.getElementById('boardWrap');
-  if (!wrap || !cv) return;
+  const gameEl = document.getElementById('game');
+  if (!wrap || !cv || !gameEl) return;
   const w = wrap.clientWidth, h = wrap.clientHeight;
   if (w < 10 || h < 10) return;
   dpr = window.devicePixelRatio || 1;
@@ -427,11 +473,16 @@ function resize(){
   offX   = Math.floor((w-boardW)/2);
   offY   = Math.floor((h-boardH)/2);
 
-  // Make the queue bar exactly the same width as the board
+  // Alinear la cola exactamente con las columnas del tablero
   const q = document.getElementById('queue');
-  if (q) {
+  const qRow = document.getElementById('queueRow');
+  if (q && qRow) {
+    const gameRect = gameEl.getBoundingClientRect();
+    const wrapRect = wrap.getBoundingClientRect();
+    const boardLeftInGame = (wrapRect.left - gameRect.left) + offX;
     q.style.width = boardW + 'px';
-    q.style.margin = '0 auto';
+    q.style.height = Math.max(36, cell) + 'px';
+    q.style.marginLeft = Math.max(0, boardLeftInGame - 8) + 'px';
   }
 }
 
@@ -500,7 +551,9 @@ function draw(t){
     drawPiece(offX+c*cell, offY+r*cell, cell, p, a);
   }
 
-  if (falling) drawPiece(offX+falling.col*cell, offY+falling.y*cell, cell, falling.p, 1);
+  for (const it of fallingPieces) {
+    drawPiece(offX+it.col*cell, offY+it.y*cell, cell, it.p, 1);
+  }
   ctx.restore();
 }
 
@@ -568,7 +621,6 @@ async function hostGame(){
 
   document.getElementById('status').textContent = 'Creando sala…';
   const code = makeCode();
-  // More reliable PeerJS config
   peer = new Peer('blinster-'+code, {
     debug: 1,
     config: {
@@ -621,7 +673,6 @@ async function joinGame(){
     document.getElementById('status').textContent = 'Conectando con el host…';
     conn = peer.connect('blinster-'+code, {reliable: true});
     attachConn();
-    // Timeout if not open in 12s
     setTimeout(() => {
       if (conn && !conn.open) {
         document.getElementById('status').textContent = 'No se pudo conectar. ¿Código correcto y host activo?';
@@ -634,11 +685,13 @@ async function joinGame(){
 function attachConn(){
   conn.on('data', d => {
     if (!d || !d.t) return;
-    if (d.t === 'garbage') pendingGarbage.push(...d.list);
+    if (d.t === 'garbage') {
+      pendingGarbage.push(...d.list);
+      scheduleGarbageDrop();
+    }
     else if (d.t === 'lose') onWin();
     else if (d.t === 'rematch') resetGame();
     else if (d.t === 'board') {
-      // Live opponent board update
       oppBoardData = d.board;
       drawOppBoard();
     }
@@ -660,10 +713,14 @@ function attachConn(){
 
 let oppBoardData = null;
 let oppCv = null, oppCtx = null;
+let lastBoardSend = 0;
 
-function sendBoardState() {
+function sendBoardState(force = false) {
   if (mode !== 'vs' || !conn || !conn.open || !board) return;
-  // Compact serialization
+  const now = performance.now();
+  if (!force && now - lastBoardSend < 90) return;
+  lastBoardSend = now;
+
   const data = [];
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -675,11 +732,21 @@ function sendBoardState() {
 }
 
 function drawOppBoard() {
-  if (!oppCtx || !oppBoardData) return;
-  const w = oppCv.width, h = oppCv.height;
+  if (!oppCtx || !oppCv) return;
+  const w = oppCv.clientWidth || 74;
+  const h = oppCv.clientHeight || 148;
+  const ratio = window.devicePixelRatio || 1;
+  if (oppCv.width !== Math.round(w * ratio) || oppCv.height !== Math.round(h * ratio)) {
+    oppCv.width = Math.round(w * ratio);
+    oppCv.height = Math.round(h * ratio);
+    oppCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
   oppCtx.clearRect(0, 0, w, h);
-  oppCtx.fillStyle = '#0d1526';
+  oppCtx.fillStyle = '#070b14';
   oppCtx.fillRect(0, 0, w, h);
+
+  if (!oppBoardData) return;
   const cellW = w / COLS, cellH = h / ROWS;
   for (const [r, c, col, isDia] of oppBoardData) {
     const x = c * cellW, y = r * cellH;
@@ -688,19 +755,12 @@ function drawOppBoard() {
       oppCtx.save();
       oppCtx.translate(x + cellW/2, y + cellH/2);
       oppCtx.rotate(Math.PI/4);
-      const d = Math.min(cellW, cellH) * 0.55;
+      const d = Math.min(cellW, cellH) * 0.52;
       oppCtx.fillRect(-d/2, -d/2, d, d);
       oppCtx.restore();
     } else {
-      const pad = cellW * 0.12;
-      oppCtx.beginPath();
-      const rr = cellW * 0.15;
-      oppCtx.moveTo(x+pad+rr, y+pad);
-      oppCtx.arcTo(x+cellW-pad, y+pad, x+cellW-pad, y+cellH-pad, rr);
-      oppCtx.arcTo(x+cellW-pad, y+cellH-pad, x+pad, y+cellH-pad, rr);
-      oppCtx.arcTo(x+pad, y+cellH-pad, x+pad, y+pad, rr);
-      oppCtx.arcTo(x+pad, y+pad, x+cellW-pad, y+pad, rr);
-      oppCtx.fill();
+      const pad = Math.max(0.5, cellW * 0.12);
+      oppCtx.fillRect(x + pad, y + pad, Math.max(1, cellW - pad*2), Math.max(1, cellH - pad*2));
     }
   }
 }
@@ -718,39 +778,36 @@ function startGame(newMode){
   updateScoreUI();
   resetGame();
   
-  // Init opponent mini canvas
   if (mode === 'vs') {
     oppCv = document.getElementById('oppBoard');
     if (oppCv) {
       oppCtx = oppCv.getContext('2d');
-      const dpr = window.devicePixelRatio || 1;
-      const rect = oppCv.getBoundingClientRect();
-      oppCv.width = Math.round((rect.width || 100) * dpr);
-      oppCv.height = Math.round((rect.height || 200) * dpr);
-      oppCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     oppBoardData = null;
+    drawOppBoard();
   }
   
-  // Doble llamada a resize para asegurar que el canvas tome el tamaño en móvil
   setTimeout(resize, 50);
   setTimeout(resize, 300);
   requestAnimationFrame(loop);
 }
 
 function resetGame(){
+  if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
   document.getElementById('overlay').hidden = true;
   board = emptyBoard();
   queue = Array.from({length:QUEUE_LEN}, rndPiece);
-  sel = 0; busy = false; gameOver = false; playing = true;
-  falling = null; pendingGarbage = []; flash = null;
+  sel = 0; busy = false; drainingGarbage = false; gameOver = false; playing = true;
+  fallingPieces = []; pendingGarbage = []; flash = null;
   score = 0;
   updateScoreUI();
   renderQueue();
+  sendBoardState(true);
 }
 
 function doLose(){
   if (gameOver) return;
+  if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
   gameOver = true; playing = false;
   if (mode === 'solo'){
     const high = parseInt(localStorage.getItem(HIGHSCORE_KEY) || '0', 10);
@@ -768,6 +825,7 @@ function doLose(){
 
 function onWin(){
   if (gameOver) return;
+  if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
   gameOver = true; playing = false;
   showOverlay('¡Ganaste! 🎉');
 }
@@ -800,10 +858,6 @@ window.addEventListener('load', () => {
     renderQueue();
   });
 
-  // Board tap is no longer used for column selection.
-  // The pair always falls into the columns matching the selected positions in the queue.
-
-  // Back button with confirmation
   document.getElementById('btnBack').addEventListener('click', () => {
     if (!playing && !gameOver) return;
     if (confirm('¿Abandonar la partida y volver al menú?')) {
@@ -828,18 +882,18 @@ window.addEventListener('load', () => {
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 300));
 
-  // Service Worker
   if ('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(console.warn);
   }
 });
 
 function goToMenu(){
+  if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
   document.getElementById('overlay').hidden = true;
   document.getElementById('game').hidden = true;
   document.getElementById('lobby').hidden = false;
   document.getElementById('oppPanel').hidden = true;
-  playing = false; gameOver = false; busy = false;
+  playing = false; gameOver = false; busy = false; drainingGarbage = false;
   if (conn) { try { conn.close(); } catch(e){} conn = null; }
   if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
   document.getElementById('hostBox').hidden = true;
