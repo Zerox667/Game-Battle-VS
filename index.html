@@ -21,22 +21,29 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 #app{display:flex;flex-direction:column;height:100%;}
 
 #lobby{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-  gap:10px;height:100%;padding:16px 20px 20px;text-align:center;overflow-y:auto;}
-#lobby h1{font-size:24px;margin:0;letter-spacing:1px;
+  gap:12px;height:100%;padding:18px 20px 24px;text-align:center;overflow-y:auto;}
+#lobby h1{font-size:25px;margin:0;letter-spacing:1px;
   background:linear-gradient(90deg,#ffd23f,#ff4d5e,#3fa9ff,#3ddc84,#b06dff);
   -webkit-background-clip:text;background-clip:text;color:transparent;}
-#lobby .sub{font-size:12px;color:#7d8aa5;margin:0 0 4px;}
-#lobby button{width:min(300px,92%);padding:12px 14px;border:0;border-radius:14px;
-  background:#1d2a45;color:#e8eefc;font-size:15px;font-weight:600;}
+#lobby .sub{font-size:12px;color:#7d8aa5;margin:0 0 2px;}
+#lobby button{width:min(310px,92%);padding:13px 16px;border:0;border-radius:14px;
+  background:#1d2a45;color:#e8eefc;font-size:15px;font-weight:700;}
 #lobby button:active{background:#26365a;}
 #lobby button.primary{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
 #lobby button.solo{background:linear-gradient(180deg,#b06dff,#7a41c4);color:#fff;}
-#lobby button.ghost{background:#121b2e;border:1px solid #243454;font-size:13px;padding:10px;}
+#lobby button.start-btn{background:linear-gradient(180deg,#3ddc84,#22a862);color:#04120a;}
+#lobby button.ghost{background:#121b2e;border:1px solid #243454;font-size:13px;padding:10px 12px;}
 
-.panel-card{width:min(300px,92%);background:#0d1526;border:1px solid #1e2d4a;
+.panel-card{width:min(310px,92%);background:#0d1526;border:1px solid #1e2d4a;
   border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left;}
+.subview-card{width:min(310px,92%);background:#0d1526;border:1px solid #243454;
+  border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:center;}
+.subview-header{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.subview-title{font-size:15px;font-weight:800;color:#e8eefc;}
+.mini-back{width:auto!important;padding:6px 12px!important;font-size:12px!important;border-radius:10px!important;}
+
 .panel-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#9fb0cf;}
-.panel-title{font-size:13px;font-weight:700;color:#e8eefc;}
+.panel-title{font-size:13px;font-weight:700;color:#e8eefc;text-align:left;}
 .badge-title{font-size:11px;font-weight:700;color:#ffd23f;background:#261f09;
   border:1px solid #5c4914;padding:2px 8px;border-radius:999px;}
 .stats-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;}
@@ -45,7 +52,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 .stat-lbl{font-size:10px;color:#7d8aa5;}
 
 .diff-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
-.diff-btn{padding:8px 6px!important;font-size:12px!important;border-radius:10px!important;
+.diff-btn{width:100%!important;padding:9px 8px!important;font-size:12px!important;border-radius:10px!important;
   background:#131d33!important;border:1px solid #243454!important;color:#b8c7e4!important;}
 .diff-btn.active{background:#1f3b66!important;border-color:#3fa9ff!important;color:#fff!important;}
 .diff-info{font-size:11px;color:#7d8aa5;text-align:center;}
@@ -57,12 +64,13 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 #roomCode{font-size:32px;font-weight:800;letter-spacing:8px;color:#ffd23f;
   background:#111a2e;padding:10px 18px;border-radius:14px;margin-top:4px;text-align:center;}
 #hostBox p{margin:4px 0 0;font-size:12px;color:#7d8aa5;text-align:center;}
-#joinCode{width:min(300px,92%);padding:12px;border-radius:14px;border:2px solid #1d2a45;
-  background:#0d1526;color:#fff;font-size:20px;text-align:center;letter-spacing:8px;
+
+#joinBox{display:flex;flex-direction:column;gap:8px;align-items:center;}
+#joinCode{width:100%;padding:12px;border-radius:12px;border:2px solid #243454;
+  background:#070b14;color:#fff;font-size:20px;text-align:center;letter-spacing:8px;
   text-transform:uppercase;font-weight:700;}
 #joinCode:focus{outline:none;border-color:#3fa9ff;}
 #status{font-size:13px;color:#ff4d5e;min-height:18px;margin:0;font-weight:bold;}
-.or{font-size:11px;color:#48546b;}
 
 #game{display:flex;flex-direction:column;flex:1;min-height:0;padding:6px 8px 10px;gap:6px;}
 #topbar{display:flex;justify-content:space-between;align-items:center;
@@ -75,6 +83,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 .back-btn:active{background:#2a3c63;}
 
 #queueRow{display:flex;align-items:center;justify-content:flex-start;flex-shrink:0;min-height:44px;}
+#queueRow.centered{justify-content:center;}
 #queue{display:grid;grid-template-columns:repeat(6,1fr);gap:0;flex-shrink:0;}
 .qslot{display:flex;align-items:center;justify-content:center;padding:3px;border-radius:8px;
   border:2px solid transparent;transition:border-color .1s,background .1s;}
@@ -123,7 +132,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 .vs-record{font-size:12px;color:#9fb0cf;}
 .vs-mid{font-size:15px;font-weight:900;color:#3fa9ff;letter-spacing:2px;}
 
-#lobby[hidden], #game[hidden], #hostBox[hidden], #scoreLabel[hidden], #profileCard[hidden] {
+#lobby[hidden], #game[hidden], #hostBox[hidden], #scoreLabel[hidden],
+#profileCard[hidden], #mainMenuBox[hidden], #soloSetupBox[hidden],
+#vsSetupBox[hidden], #joinBox[hidden] {
   display: none !important;
 }
 </style>
@@ -135,7 +146,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
     <h1>BLINSTER BATTLE</h1>
     <p class="sub">Cuadrados y diamantes</p>
 
-    <div class="panel-card">
+    <!-- Perfil fijo arriba -->
+    <div class="panel-card" id="profilePanel">
       <div class="panel-row">
         <span class="panel-title" id="lobbyPlayerName">JUGADOR</span>
         <span class="badge-title" id="lobbyPlayerTitle">Novato del Cristal</span>
@@ -145,46 +157,71 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
         <div class="stat-box"><div class="stat-num" id="statLosses">0</div><div class="stat-lbl">Derrotas</div></div>
         <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Total</div></div>
       </div>
-      <button id="btnToggleProfile" class="ghost" style="width:100%;">Perfil y nombre (máx. 8 letras)</button>
+      <button type="button" id="btnToggleProfile" class="ghost" style="width:100%;">Perfil y nombre (máx. 8 letras)</button>
       <div id="profileCard" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
         <input id="playerNameInput" class="name-input" maxlength="8" placeholder="TU NOMBRE" autocomplete="off">
-        <button id="btnSaveName" class="primary" style="width:100%;padding:9px;font-size:13px;">Guardar nombre</button>
+        <button type="button" id="btnSaveName" class="primary" style="width:100%;padding:9px;font-size:13px;">Guardar nombre</button>
       </div>
     </div>
 
-    <div class="panel-card">
-      <div class="panel-title">Dificultad</div>
-      <div class="diff-grid">
+    <!-- Menú principal de modos -->
+    <div id="mainMenuBox" style="display:flex;flex-direction:column;gap:10px;width:100%;align-items:center;">
+      <button type="button" id="btnOpenSolo" class="solo">Modo un jugador</button>
+      <button type="button" id="btnOpenVs" class="primary">Modo multijugador (1v1)</button>
+    </div>
+
+    <!-- Submenú Modo Un Jugador -->
+    <div id="soloSetupBox" class="subview-card" hidden>
+      <div class="subview-header">
+        <span class="subview-title">Modo un jugador</span>
+        <button type="button" id="btnBackFromSolo" class="ghost mini-back">← Volver</button>
+      </div>
+      <div class="panel-title">Elige la dificultad</div>
+      <div class="diff-grid" data-diff-group="solo">
         <button type="button" class="diff-btn" data-diff="easy">Fácil</button>
         <button type="button" class="diff-btn active" data-diff="normal">Moderado</button>
         <button type="button" class="diff-btn" data-diff="hard">Difícil</button>
         <button type="button" class="diff-btn" data-diff="extreme">Extremo</button>
       </div>
-      <div class="diff-info" id="diffInfo">5 colores · Diamantes 28%</div>
+      <div class="diff-info" id="diffInfoSolo">5 colores · Diamantes 28%</div>
+      <button type="button" id="btnStartSolo" class="start-btn" style="width:100%;">Iniciar partida</button>
     </div>
 
-    <button id="btnHost" class="primary">Crear partida (2 jugadores)</button>
-    <div id="hostBox" hidden>
-      <p>Pásale este código a tu rival</p>
-      <div id="roomCode">----</div>
-      <button id="btnCancelHost" style="margin-top:8px;background:#1d2a45;width:min(200px,80%);padding:10px;font-size:13px;">Cancelar sala</button>
+    <!-- Submenú Modo Multijugador (1v1) -->
+    <div id="vsSetupBox" class="subview-card" hidden>
+      <div class="subview-header">
+        <span class="subview-title">Modo multijugador (1v1)</span>
+        <button type="button" id="btnBackFromVs" class="ghost mini-back">← Volver</button>
+      </div>
+      <div class="panel-title">Dificultad de la sala</div>
+      <div class="diff-grid" data-diff-group="vs">
+        <button type="button" class="diff-btn" data-diff="easy">Fácil</button>
+        <button type="button" class="diff-btn active" data-diff="normal">Moderado</button>
+        <button type="button" class="diff-btn" data-diff="hard">Difícil</button>
+        <button type="button" class="diff-btn" data-diff="extreme">Extremo</button>
+      </div>
+      <div class="diff-info" id="diffInfoVs">5 colores · Diamantes 28%</div>
+
+      <button type="button" id="btnHost" class="primary" style="width:100%;">Crear sala</button>
+      <div id="hostBox" hidden>
+        <p>Código de sala (compártelo con tu rival)</p>
+        <div id="roomCode">----</div>
+        <button type="button" id="btnCancelHost" style="margin-top:8px;background:#1d2a45;width:100%;padding:10px;font-size:13px;">Cancelar sala</button>
+      </div>
+
+      <button type="button" id="btnToggleJoin" style="width:100%;">Unirse a sala</button>
+      <div id="joinBox" hidden style="width:100%;">
+        <input id="joinCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off" inputmode="text">
+        <button type="button" id="btnJoin" class="primary" style="width:100%;">Conectar a sala</button>
+      </div>
     </div>
-
-    <div class="or">— o —</div>
-
-    <input id="joinCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off" inputmode="text">
-    <button id="btnJoin">Unirse a partida</button>
-
-    <div class="or">— o —</div>
-
-    <button id="btnSolo" class="solo">Modo un jugador</button>
 
     <p id="status"></p>
   </div>
 
   <div id="game" hidden>
     <div id="topbar">
-      <button id="btnBack" class="back-btn" title="Abandonar">←</button>
+      <button type="button" id="btnBack" class="back-btn" title="Abandonar">←</button>
       <span id="netLabel">conectado</span>
       <span id="chainLabel"></span>
       <span id="scoreLabel" hidden>0 pts</span>
@@ -200,10 +237,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
       </div>
     </div>
     <div id="controls">
-      <button id="btnLeft">◀</button>
-      <button id="btnSwap">INTERCAMBIAR</button>
-      <button id="btnDrop">BAJAR ▼</button>
-      <button id="btnRight">▶</button>
+      <button type="button" id="btnLeft">◀</button>
+      <button type="button" id="btnSwap">INTERCAMBIAR</button>
+      <button type="button" id="btnDrop">BAJAR ▼</button>
+      <button type="button" id="btnRight">▶</button>
     </div>
   </div>
 
@@ -226,8 +263,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 <div id="overlay" hidden>
   <div id="overlayTitle">¡Ganaste!</div>
   <div class="btns">
-    <button id="btnRematch">Revancha</button>
-    <button id="btnMenu">Menú</button>
+    <button type="button" id="btnRematch">Revancha</button>
+    <button type="button" id="btnMenu">Menú</button>
   </div>
 </div>
 
@@ -319,8 +356,19 @@ function applyDifficulty(diffKey){
   document.querySelectorAll('.diff-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.diff === diffKey);
   });
-  document.getElementById('diffInfo').textContent =
-    `${colorCount} colores · Diamantes ${Math.round(diaChance * 100)}%`;
+  const infoText = `${colorCount} colores · Diamantes ${Math.round(diaChance * 100)}%`;
+  document.getElementById('diffInfoSolo').textContent = infoText;
+  document.getElementById('diffInfoVs').textContent = infoText;
+}
+
+function showLobbySubmenu(view){
+  document.getElementById('mainMenuBox').hidden = (view !== 'main');
+  document.getElementById('soloSetupBox').hidden = (view !== 'solo');
+  document.getElementById('vsSetupBox').hidden = (view !== 'vs');
+  if (view !== 'vs') {
+    document.getElementById('joinBox').hidden = true;
+  }
+  document.getElementById('status').textContent = '';
 }
 
 /* =========================================================
@@ -387,7 +435,6 @@ function applyGravity(){
   }
 }
 
-// Pierde si no queda espacio para bajar un par de 2 figuras (columnas adyacentes libres arriba)
 function checkNoMoves(){
   for (let c = 0; c < COLS - 1; c++){
     if (!board[0][c] && !board[0][c + 1]) return false;
@@ -613,12 +660,13 @@ function animateFallItems(items){
 }
 
 /* =========================================================
-   RENDER (Alineado a la izquierda para no tapar el mini rival)
+   RENDER (Centrado en 1 jugador, a la izquierda en 1v1)
    ========================================================= */
 function resize(){
   const wrap = document.getElementById('boardWrap');
-  const gameEl = document.getElementById('game');
-  if (!wrap || !cv || !gameEl) return;
+  const qRow = document.getElementById('queueRow');
+  const q = document.getElementById('queue');
+  if (!wrap || !cv || !qRow || !q) return;
   const w = wrap.clientWidth, h = wrap.clientHeight;
   if (w < 10 || h < 10) return;
   dpr = window.devicePixelRatio || 1;
@@ -628,20 +676,19 @@ function resize(){
   cv.style.height = h+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
 
-  const oppWidth = mode === 'vs' ? 92 : 0;
-  const usableW = Math.max(120, w - oppWidth);
+  const isVs = mode === 'vs';
+  const oppWidth = isVs ? 92 : 0;
+  const usableW = Math.max(120, w - oppWidth - (isVs ? 8 : 16));
   cell   = Math.floor(Math.min(usableW / COLS, h / ROWS));
   boardW = cell * COLS;
   boardH = cell * ROWS;
-  offX   = 4;
+  offX   = isVs ? 4 : Math.floor((w - boardW) / 2);
   offY   = Math.floor((h - boardH) / 2);
 
-  const q = document.getElementById('queue');
-  if (q) {
-    q.style.width = boardW + 'px';
-    q.style.height = Math.max(36, cell) + 'px';
-    q.style.marginLeft = '4px';
-  }
+  qRow.classList.toggle('centered', !isVs);
+  q.style.width = boardW + 'px';
+  q.style.height = Math.max(36, cell) + 'px';
+  q.style.marginLeft = isVs ? '4px' : '0px';
 }
 
 function roundRect(c,x,y,w,h,r){
@@ -1073,6 +1120,7 @@ window.addEventListener('load', () => {
 
   renderProfileUI();
   applyDifficulty(currentDiff);
+  showLobbySubmenu('main');
 
   document.getElementById('btnToggleProfile').addEventListener('click', () => {
     const card = document.getElementById('profileCard');
@@ -1088,13 +1136,29 @@ window.addEventListener('load', () => {
     document.getElementById('profileCard').hidden = true;
   });
 
+  document.getElementById('btnOpenSolo').addEventListener('click', () => showLobbySubmenu('solo'));
+  document.getElementById('btnOpenVs').addEventListener('click', () => showLobbySubmenu('vs'));
+  document.getElementById('btnBackFromSolo').addEventListener('click', () => showLobbySubmenu('main'));
+  document.getElementById('btnBackFromVs').addEventListener('click', () => {
+    if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
+    document.getElementById('hostBox').hidden = true;
+    showLobbySubmenu('main');
+  });
+
+  document.getElementById('btnStartSolo').addEventListener('click', () => startGame('solo'));
+
+  document.getElementById('btnToggleJoin').addEventListener('click', () => {
+    const jBox = document.getElementById('joinBox');
+    jBox.hidden = !jBox.hidden;
+    if (!jBox.hidden) document.getElementById('joinCode').focus();
+  });
+
   document.querySelectorAll('.diff-btn').forEach(btn => {
     btn.addEventListener('click', () => applyDifficulty(btn.dataset.diff));
   });
 
   document.getElementById('btnHost').addEventListener('click', hostGame);
   document.getElementById('btnJoin').addEventListener('click', joinGame);
-  document.getElementById('btnSolo').addEventListener('click', () => startGame('solo'));
 
   document.getElementById('btnLeft').addEventListener('click', () => moveSel(-1));
   document.getElementById('btnRight').addEventListener('click', () => moveSel(1));
@@ -1150,6 +1214,7 @@ function goToMenu(){
   document.getElementById('hostBox').hidden = true;
   document.getElementById('status').textContent = '';
   document.getElementById('joinCode').value = '';
+  showLobbySubmenu('main');
   renderProfileUI();
 }
 </script>
