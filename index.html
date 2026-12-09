@@ -43,26 +43,37 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 
 #game{display:flex;flex-direction:column;flex:1;min-height:0;padding:6px 8px 10px;gap:6px;}
 #topbar{display:flex;justify-content:space-between;align-items:center;
-  font-size:11px;color:#6d7a95;padding:0 4px;height:18px;gap:6px;}
+  font-size:11px;color:#6d7a95;padding:0 4px;height:28px;gap:6px;}
 #topbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #chainLabel{color:#ffd23f;font-weight:700;flex:1;text-align:center;}
 #scoreLabel{color:#3ddc84;font-weight:700;}
-#queue{display:flex;gap:4px;padding:0 2px;justify-content:center;max-height:90px;}
-.qslot{flex:0 1 70px;aspect-ratio:1;padding:3px;border-radius:12px;
-  border:3px solid transparent;transition:border-color .1s,background .1s;max-width:70px;}
+.back-btn{border:0;background:#1d2a45;color:#e8eefc;width:36px;height:28px;
+  border-radius:10px;font-size:18px;font-weight:700;flex-shrink:0;line-height:1;}
+.back-btn:active{background:#2a3c63;}
+#queue{display:flex;gap:2px;padding:0;justify-content:center;height:48px;flex-shrink:0;width:100%;}
+.qslot{flex:1;max-width:48px;aspect-ratio:1;padding:2px;border-radius:8px;
+  border:2.5px solid transparent;transition:border-color .1s,background .1s;}
 .qslot.sel{border-color:#ffffff;background:#ffffff18;}
-.qcell{width:100%;height:100%;border-radius:8px;background:var(--c);
-  box-shadow:inset 0 -4px 0 #0003, inset 0 3px 0 #fff4;}
+.qcell{width:100%;height:100%;border-radius:6px;background:var(--c);
+  box-shadow:inset 0 -3px 0 #0003, inset 0 2px 0 #fff4;}
 .qcell.dia{clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);border-radius:0;box-shadow:none;
   background:linear-gradient(135deg,#ffffffaa,transparent 55%),var(--c);}
+#playArea{flex:1;min-height:0;display:flex;gap:6px;position:relative;}
 #boardWrap{flex:1;min-height:0;position:relative;}
 #board{position:absolute;inset:0;}
-#controls{display:flex;gap:8px;align-items:center;justify-content:center;height:56px;flex-shrink:0;}
+#oppPanel{width:110px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;
+  background:#0d1526;border-radius:12px;padding:6px 4px;gap:4px;}
+#oppPanel[hidden]{display:none !important;}
+.opp-title{font-size:11px;color:#7d8aa5;font-weight:600;}
+#oppBoard{width:100%;aspect-ratio:6/12;border-radius:6px;background:#070b14;}
+#controls{display:flex;gap:6px;align-items:center;justify-content:center;height:56px;flex-shrink:0;}
 #controls button{border:0;border-radius:14px;background:#1d2a45;color:#e8eefc;
-  font-size:20px;font-weight:700;height:100%;flex:0 0 66px;}
+  font-size:18px;font-weight:700;height:100%;flex:0 0 52px;}
 #controls button:active{background:#2a3c63;}
 #btnSwap{flex:1!important;background:linear-gradient(180deg,#3ddc84,#22a862)!important;
-  color:#04120a!important;font-size:15px!important;letter-spacing:1px;}
+  color:#04120a!important;font-size:13px!important;letter-spacing:0.5px;}
+#btnDrop{flex:1!important;background:linear-gradient(180deg,#3fa9ff,#2a7fd4)!important;
+  color:#04101f!important;font-size:13px!important;letter-spacing:0.5px;}
 
 #overlay{position:fixed;inset:0;background:#000a;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:20px;z-index:50;backdrop-filter:blur(4px);}
@@ -90,6 +101,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
     <div id="hostBox" hidden>
       <p>Pásale este código a tu rival</p>
       <div id="roomCode">----</div>
+      <button id="btnCancelHost" style="margin-top:10px;background:#1d2a45;width:min(200px,80%);padding:10px;font-size:14px;">Cancelar sala</button>
     </div>
 
     <div class="or">— o —</div>
@@ -106,15 +118,23 @@ html,body{height:100%;margin:0;overflow:hidden;background:#070b14;color:#e8eefc;
 
   <div id="game" hidden>
     <div id="topbar">
+      <button id="btnBack" class="back-btn" title="Abandonar">←</button>
       <span id="netLabel">conectado</span>
       <span id="chainLabel"></span>
       <span id="scoreLabel" hidden>0 pts</span>
     </div>
     <div id="queue"></div>
-    <div id="boardWrap"><canvas id="board"></canvas></div>
+    <div id="playArea">
+      <div id="boardWrap"><canvas id="board"></canvas></div>
+      <div id="oppPanel" hidden>
+        <div class="opp-title">Rival</div>
+        <canvas id="oppBoard"></canvas>
+      </div>
+    </div>
     <div id="controls">
       <button id="btnLeft">◀</button>
       <button id="btnSwap">INTERCAMBIAR</button>
+      <button id="btnDrop">BAJAR ▼</button>
       <button id="btnRight">▶</button>
     </div>
   </div>
@@ -313,32 +333,65 @@ async function drainGarbage(){
   await resolveChains();
 }
 
-async function doDrop(col){
+async function doDrop(){
+  // Drop the selected PAIR horizontally into the columns that match their position in the queue
+  // Example: if sel=0 → pieces fall into columns 0 and 1
+  //          if sel=2 → pieces fall into columns 2 and 3
   if (busy || !playing || gameOver) return;
-  if (board[0][col]) return;
+
+  const col1 = sel;
+  const col2 = sel + 1;
+
+  // Both target columns must have space at the top
+  if (board[0][col1] || board[0][col2]) return;
+
   busy = true;
 
-  const p = queue.shift();
-  queue.push(rndPiece());
-  if (sel > QUEUE_LEN-2) sel = QUEUE_LEN-2;
+  const p1 = queue[sel];
+  const p2 = queue[sel + 1];
+
+  // Remove the pair and refill
+  queue.splice(sel, 2);
+  queue.push(rndPiece(), rndPiece());
+  if (sel > QUEUE_LEN - 2) sel = Math.max(0, QUEUE_LEN - 2);
   renderQueue();
 
-  let target = -1;
-  for (let r=ROWS-1;r>=0;r--) if (!board[r][col]){ target = r; break; }
-  if (target < 0){ busy = false; return; }
+  // Helper to find landing row in a column
+  function findTarget(c) {
+    for (let r = ROWS - 1; r >= 0; r--) if (!board[r][c]) return r;
+    return -1;
+  }
 
-  falling = { p, col, y: -1, target };
+  // Drop first piece into its column
+  let target1 = findTarget(col1);
+  if (target1 < 0) { busy = false; return; }
+
+  falling = { p: p1, col: col1, y: -1, target: target1 };
   await animateFall();
   falling = null;
+  board[target1][col1] = p1;
+  if (navigator.vibrate) navigator.vibrate(6);
 
-  board[target][col] = p;
-  if (navigator.vibrate) navigator.vibrate(10);
+  // Drop second piece into the adjacent column (side by side)
+  let target2 = findTarget(col2);
+  if (target2 >= 0) {
+    falling = { p: p2, col: col2, y: -1, target: target2 };
+    await animateFall();
+    falling = null;
+    board[target2][col2] = p2;
+    if (navigator.vibrate) navigator.vibrate(6);
+  }
 
   await resolveChains();
   await drainGarbage();
+  sendBoardState();
 
-  if (checkNoMoves()){ doLose(); busy = false; return; }
+  if (checkNoMoves()) { doLose(); busy = false; return; }
   busy = false;
+}
+
+async function doDropBtn() {
+  await doDrop();
 }
 
 function animateFall(){
@@ -373,6 +426,13 @@ function resize(){
   boardW = cell*COLS; boardH = cell*ROWS;
   offX   = Math.floor((w-boardW)/2);
   offY   = Math.floor((h-boardH)/2);
+
+  // Make the queue bar exactly the same width as the board
+  const q = document.getElementById('queue');
+  if (q) {
+    q.style.width = boardW + 'px';
+    q.style.margin = '0 auto';
+  }
 }
 
 function roundRect(c,x,y,w,h,r){
@@ -508,19 +568,35 @@ async function hostGame(){
 
   document.getElementById('status').textContent = 'Creando sala…';
   const code = makeCode();
-  peer = new Peer('blinster-battle-'+code, {debug:1});
+  // More reliable PeerJS config
+  peer = new Peer('blinster-'+code, {
+    debug: 1,
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:global.stun.twilio.com:3478' }
+      ]
+    }
+  });
 
   peer.on('open', () => {
     document.getElementById('roomCode').textContent = code;
     document.getElementById('hostBox').hidden = false;
-    document.getElementById('status').textContent = 'Esperando al rival…';
+    document.getElementById('status').textContent = 'Esperando al rival… (código: ' + code + ')';
   });
   peer.on('connection', c => {
     if (conn) { try { c.close(); } catch(e){} return; }
     conn = c;
+    document.getElementById('status').textContent = '¡Rival conectado!';
     attachConn();
   });
-  peer.on('error', e => document.getElementById('status').textContent = 'Error de red: ' + e.type);
+  peer.on('error', e => {
+    document.getElementById('status').textContent = 'Error de red: ' + e.type + (e.type === 'unavailable-id' ? ' (reintenta)' : '');
+    if (e.type === 'unavailable-id') {
+      try { peer.destroy(); } catch(ex){}
+      peer = null;
+    }
+  });
 }
 
 async function joinGame(){
@@ -531,13 +607,28 @@ async function joinGame(){
   document.getElementById('status').textContent = 'Cargando red...';
   try { await loadPeerJS(); } catch (err) { return document.getElementById('status').textContent = err.message; }
 
-  document.getElementById('status').textContent = 'Conectando…';
-  peer = new Peer({debug:1});
-  peer.on('open', () => {
-    conn = peer.connect('blinster-battle-'+code, {reliable:true});
-    attachConn();
+  document.getElementById('status').textContent = 'Conectando a ' + code + '…';
+  peer = new Peer({
+    debug: 1,
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:global.stun.twilio.com:3478' }
+      ]
+    }
   });
-  peer.on('error', e => document.getElementById('status').textContent = 'Error: ' + e.type + ' (¿Código correcto?)');
+  peer.on('open', () => {
+    document.getElementById('status').textContent = 'Conectando con el host…';
+    conn = peer.connect('blinster-'+code, {reliable: true});
+    attachConn();
+    // Timeout if not open in 12s
+    setTimeout(() => {
+      if (conn && !conn.open) {
+        document.getElementById('status').textContent = 'No se pudo conectar. ¿Código correcto y host activo?';
+      }
+    }, 12000);
+  });
+  peer.on('error', e => document.getElementById('status').textContent = 'Error: ' + e.type + ' (¿Código correcto y host esperando?)');
 }
 
 function attachConn(){
@@ -546,14 +637,72 @@ function attachConn(){
     if (d.t === 'garbage') pendingGarbage.push(...d.list);
     else if (d.t === 'lose') onWin();
     else if (d.t === 'rematch') resetGame();
+    else if (d.t === 'board') {
+      // Live opponent board update
+      oppBoardData = d.board;
+      drawOppBoard();
+    }
+  });
+  conn.on('open', () => {
+    document.getElementById('status').textContent = '¡Conectado!';
+    startGame('vs');
   });
   conn.on('close', () => {
     document.getElementById('netLabel').textContent = 'desconectado';
     if (playing) showOverlay('Rival desconectado');
   });
   conn.on('error', e => console.log('conn error', e));
-  if (conn.open) startGame('vs');
-  else conn.on('open', () => startGame('vs'));
+  if (conn.open) {
+    document.getElementById('status').textContent = '¡Conectado!';
+    startGame('vs');
+  }
+}
+
+let oppBoardData = null;
+let oppCv = null, oppCtx = null;
+
+function sendBoardState() {
+  if (mode !== 'vs' || !conn || !conn.open || !board) return;
+  // Compact serialization
+  const data = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const p = board[r][c];
+      if (p) data.push([r, c, p.c, p.t === 'dia' ? 1 : 0]);
+    }
+  }
+  try { conn.send({ t: 'board', board: data }); } catch(e) {}
+}
+
+function drawOppBoard() {
+  if (!oppCtx || !oppBoardData) return;
+  const w = oppCv.width, h = oppCv.height;
+  oppCtx.clearRect(0, 0, w, h);
+  oppCtx.fillStyle = '#0d1526';
+  oppCtx.fillRect(0, 0, w, h);
+  const cellW = w / COLS, cellH = h / ROWS;
+  for (const [r, c, col, isDia] of oppBoardData) {
+    const x = c * cellW, y = r * cellH;
+    oppCtx.fillStyle = COLORS[col];
+    if (isDia) {
+      oppCtx.save();
+      oppCtx.translate(x + cellW/2, y + cellH/2);
+      oppCtx.rotate(Math.PI/4);
+      const d = Math.min(cellW, cellH) * 0.55;
+      oppCtx.fillRect(-d/2, -d/2, d, d);
+      oppCtx.restore();
+    } else {
+      const pad = cellW * 0.12;
+      oppCtx.beginPath();
+      const rr = cellW * 0.15;
+      oppCtx.moveTo(x+pad+rr, y+pad);
+      oppCtx.arcTo(x+cellW-pad, y+pad, x+cellW-pad, y+cellH-pad, rr);
+      oppCtx.arcTo(x+cellW-pad, y+cellH-pad, x+pad, y+cellH-pad, rr);
+      oppCtx.arcTo(x+pad, y+cellH-pad, x+pad, y+pad, rr);
+      oppCtx.arcTo(x+pad, y+pad, x+cellW-pad, y+pad, rr);
+      oppCtx.fill();
+    }
+  }
 }
 
 /* =========================================================
@@ -565,8 +714,23 @@ function startGame(newMode){
   document.getElementById('lobby').hidden = true;
   document.getElementById('game').hidden  = false;
   document.getElementById('netLabel').textContent = mode === 'solo' ? 'un jugador' : 'conectado';
+  document.getElementById('oppPanel').hidden = (mode !== 'vs');
   updateScoreUI();
   resetGame();
+  
+  // Init opponent mini canvas
+  if (mode === 'vs') {
+    oppCv = document.getElementById('oppBoard');
+    if (oppCv) {
+      oppCtx = oppCv.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = oppCv.getBoundingClientRect();
+      oppCv.width = Math.round((rect.width || 100) * dpr);
+      oppCv.height = Math.round((rect.height || 200) * dpr);
+      oppCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    oppBoardData = null;
+  }
   
   // Doble llamada a resize para asegurar que el canvas tome el tamaño en móvil
   setTimeout(resize, 50);
@@ -627,6 +791,7 @@ window.addEventListener('load', () => {
   document.getElementById('btnLeft').addEventListener('click', () => moveSel(-1));
   document.getElementById('btnRight').addEventListener('click', () => moveSel(1));
   document.getElementById('btnSwap').addEventListener('click', doSwap);
+  document.getElementById('btnDrop').addEventListener('click', () => doDropBtn());
 
   document.getElementById('queue').addEventListener('pointerdown', e => {
     const slot = e.target.closest('.qslot');
@@ -635,12 +800,21 @@ window.addEventListener('load', () => {
     renderQueue();
   });
 
-  cv.addEventListener('pointerdown', e => {
-    if (!playing || gameOver || busy) return;
-    const rect = cv.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const col = Math.floor((x - offX) / cell);
-    if (col >= 0 && col < COLS) doDrop(col);
+  // Board tap is no longer used for column selection.
+  // The pair always falls into the columns matching the selected positions in the queue.
+
+  // Back button with confirmation
+  document.getElementById('btnBack').addEventListener('click', () => {
+    if (!playing && !gameOver) return;
+    if (confirm('¿Abandonar la partida y volver al menú?')) {
+      goToMenu();
+    }
+  });
+
+  document.getElementById('btnCancelHost')?.addEventListener('click', () => {
+    if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
+    document.getElementById('hostBox').hidden = true;
+    document.getElementById('status').textContent = '';
   });
 
   document.getElementById('btnRematch').addEventListener('click', () => {
@@ -649,17 +823,7 @@ window.addEventListener('load', () => {
     resetGame();
   });
 
-  document.getElementById('btnMenu').addEventListener('click', () => {
-    document.getElementById('overlay').hidden = true;
-    document.getElementById('game').hidden = true;
-    document.getElementById('lobby').hidden = false;
-    playing = false; gameOver = false; busy = false;
-    if (conn) { try { conn.close(); } catch(e){} conn = null; }
-    if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
-    document.getElementById('hostBox').hidden = true;
-    document.getElementById('status').textContent = '';
-    document.getElementById('joinCode').value = '';
-  });
+  document.getElementById('btnMenu').addEventListener('click', goToMenu);
 
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 300));
@@ -669,6 +833,19 @@ window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(console.warn);
   }
 });
+
+function goToMenu(){
+  document.getElementById('overlay').hidden = true;
+  document.getElementById('game').hidden = true;
+  document.getElementById('lobby').hidden = false;
+  document.getElementById('oppPanel').hidden = true;
+  playing = false; gameOver = false; busy = false;
+  if (conn) { try { conn.close(); } catch(e){} conn = null; }
+  if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
+  document.getElementById('hostBox').hidden = true;
+  document.getElementById('status').textContent = '';
+  document.getElementById('joinCode').value = '';
+}
 </script>
 </body>
 </html>
