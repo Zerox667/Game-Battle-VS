@@ -72,7 +72,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 #joinCode:focus{outline:none;border-color:#3fa9ff;}
 #status{font-size:13px;color:#ff4d5e;min-height:18px;margin:0;font-weight:bold;}
 
-#game{display:flex;flex-direction:column;flex:1;min-height:0;height:100%;padding:4px 8px 8px;gap:2px;}
+#game{display:flex;flex-direction:column;flex:1;min-height:0;height:100%;padding:4px 8px 8px;gap:4px;}
 #topbar{display:flex;justify-content:space-between;align-items:center;
   font-size:11px;color:#6d7a95;padding:0 2px;height:28px;flex-shrink:0;gap:6px;}
 #topbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -82,8 +82,12 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   border-radius:10px;font-size:18px;font-weight:700;flex-shrink:0;line-height:1;}
 .back-btn:active{background:#2a3c63;}
 
-#queueRow{display:flex;align-items:center;justify-content:flex-start;flex-shrink:0;transition:margin-top .12s ease;}
-#queueRow.centered{justify-content:center;}
+/* Área única posicionada para anclar cola + tablero + rival abajo sin desfases */
+#playArea{flex:1;min-height:0;position:relative;width:100%;}
+#boardWrap{position:absolute;inset:0;}
+#board{position:absolute;inset:0;}
+
+#queueRow{position:absolute;left:0;display:flex;align-items:center;z-index:12;}
 #queue{display:grid;grid-template-columns:repeat(6,1fr);gap:0;flex-shrink:0;}
 .qslot{display:flex;align-items:center;justify-content:center;padding:2px;border-radius:8px;
   border:2px solid transparent;transition:border-color .1s,background .1s;}
@@ -93,14 +97,10 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .qcell.dia{clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);border-radius:0;box-shadow:none;
   background:linear-gradient(135deg,#ffffffaa,transparent 55%),var(--c);}
 
-#playArea{flex:1;min-height:0;display:flex;position:relative;}
-#boardWrap{flex:1;min-height:0;height:100%;position:relative;}
-#board{position:absolute;inset:0;}
-
-/* Columna derecha alineada con la cola y el tablero en 1v1 */
+/* Columna derecha alineada abajo y al ras superior con la cola */
 #oppSideBox{position:absolute;right:0;width:90px;
   display:flex;flex-direction:column;justify-content:space-between;align-items:center;
-  z-index:10;pointer-events:none;gap:6px;transition:top .12s ease,bottom .12s ease;}
+  z-index:10;pointer-events:none;gap:6px;}
 #oppSideBox[hidden]{display:none !important;}
 
 #oppMetaCard{width:100%;background:#0d1526e6;border:1px solid #243454;border-radius:10px;
@@ -137,9 +137,12 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   gap:14px;z-index:50;backdrop-filter:blur(6px);padding:20px;}
 #overlay[hidden], #matchupOverlay[hidden]{display:none;}
 #overlayTitle{font-size:28px;font-weight:800;text-align:center;}
+#overlaySub{font-size:13px;color:#9fb2d4;text-align:center;min-height:18px;margin-top:-6px;}
+#overlaySub[hidden]{display:none;}
 #overlay .btns{display:flex;gap:10px;}
 #overlay button{padding:14px 26px;border:0;border-radius:14px;
   background:linear-gradient(180deg,#ffd23f,#e0a800);color:#1a1200;font-size:15px;font-weight:700;}
+#overlay button:disabled{opacity:0.55;}
 #overlay button[hidden]{display:none!important;}
 #overlay #btnMenu{background:#1d2a45;color:#e8eefc;}
 
@@ -269,10 +272,10 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       <span id="chainLabel"></span>
       <span id="scoreLabel" hidden>0 pts</span>
     </div>
-    <div id="queueRow">
-      <div id="queue"></div>
-    </div>
     <div id="playArea">
+      <div id="queueRow">
+        <div id="queue"></div>
+      </div>
       <div id="boardWrap"><canvas id="board"></canvas></div>
       <div id="oppSideBox" hidden>
         <div id="oppMetaCard">
@@ -336,6 +339,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
 <div id="overlay" hidden>
   <div id="overlayTitle">¡Ganaste!</div>
+  <div id="overlaySub" hidden></div>
   <div class="btns">
     <button type="button" id="btnRematch">Revancha</button>
     <button type="button" id="btnMenu">Menú</button>
@@ -467,6 +471,7 @@ let pendingGarbage = [];
 let garbageTimer = null;
 let countdownInterval = null;
 let pingInterval = null;
+let rematchTimeout = null;
 let lastPingMs = null;
 let drainingGarbage = false;
 let flash = null;
@@ -474,6 +479,8 @@ let mode = 'vs';
 let score = 0;
 let resultRecorded = false;
 let oppConnected = false;
+let myRematchWanted = false;
+let oppRematchWanted = false;
 
 let cv, ctx, cell = 30, offX = 0, offY = 4, boardW = 0, boardH = 0;
 let dpr = 1;
@@ -758,15 +765,15 @@ function animateFallItems(items){
 }
 
 /* =========================================================
-   RENDER (Centrado vertical y ajuste proporcional a pantalla)
+   RENDER (Todo anclado hacia abajo con cola y rival al ras)
    ========================================================= */
 function resize(){
-  const wrap = document.getElementById('boardWrap');
+  const area = document.getElementById('playArea');
   const qRow = document.getElementById('queueRow');
   const q = document.getElementById('queue');
   const oppSide = document.getElementById('oppSideBox');
-  if (!wrap || !cv || !qRow || !q) return;
-  const w = wrap.clientWidth, h = wrap.clientHeight;
+  if (!area || !cv || !qRow || !q) return;
+  const w = area.clientWidth, h = area.clientHeight;
   if (w < 10 || h < 10) return;
   dpr = window.devicePixelRatio || 1;
   cv.width  = Math.round(w*dpr);
@@ -777,30 +784,28 @@ function resize(){
 
   const isVs = mode === 'vs';
   const oppWidth = isVs ? 96 : 0;
-  const qHeight = Math.max(36, Math.min(52, Math.floor((h - 12) / (ROWS + 1.2))));
   const usableW = Math.max(120, w - oppWidth - (isVs ? 8 : 16));
-  const usableH = Math.max(160, h - qHeight - 10);
+  const usableH = Math.max(180, h - 46);
   cell   = Math.floor(Math.min(usableW / COLS, usableH / ROWS));
   boardW = cell * COLS;
   boardH = cell * ROWS;
 
-  const totalBlockH = qHeight + 4 + boardH;
-  const topSpace = Math.max(4, Math.floor((h - totalBlockH) / 2));
-
+  const qHeight = Math.max(36, Math.min(50, cell));
+  const bottomPad = 4;
   offX = isVs ? 4 : Math.floor((w - boardW) / 2);
-  offY = topSpace + qHeight + 4;
+  offY = Math.max(qHeight + 6, h - boardH - bottomPad);
+  const topLine = offY - qHeight - 3;
 
-  qRow.classList.toggle('centered', !isVs);
+  qRow.style.top = topLine + 'px';
+  qRow.style.left = offX + 'px';
+  qRow.style.width = boardW + 'px';
   qRow.style.height = qHeight + 'px';
-  qRow.style.marginTop = topSpace + 'px';
-  qRow.style.marginBottom = '0px';
   q.style.width = boardW + 'px';
   q.style.height = qHeight + 'px';
-  q.style.marginLeft = isVs ? '4px' : '0px';
 
   if (isVs && oppSide) {
-    oppSide.style.top = topSpace + 'px';
-    oppSide.style.bottom = Math.max(4, h - (offY + boardH)) + 'px';
+    oppSide.style.top = topLine + 'px';
+    oppSide.style.bottom = bottomPad + 'px';
   }
 }
 
@@ -1030,6 +1035,7 @@ function startPingLoop(){
 function clearMatchTimers(){
   if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
   if (pingInterval) { clearInterval(pingInterval); pingInterval = null; }
+  if (rematchTimeout) { clearTimeout(rematchTimeout); rematchTimeout = null; }
 }
 
 function setCountdownNumber(val){
@@ -1078,11 +1084,20 @@ function showMatchupAndStart(){
 }
 
 function handleOpponentDisconnected(){
+  const wasWaitingRematch = myRematchWanted;
   oppConnected = false;
+  myRematchWanted = false;
+  oppRematchWanted = false;
   if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
   clearMatchTimers();
   document.getElementById('netLabel').textContent = 'desconectado';
   document.getElementById('matchupOverlay').hidden = true;
+
+  if (wasWaitingRematch) {
+    returnToMultiplayerLobby('El rival ya no está en la sala.');
+    return;
+  }
+
   if (mode === 'vs' && (playing || gameOver)) {
     playing = false;
     showOverlay('Rival desconectado', false);
@@ -1093,6 +1108,8 @@ function attachConn(isHost){
   sentHello = false;
   lastPingMs = null;
   oppConnected = false;
+  myRematchWanted = false;
+  oppRematchWanted = false;
   oppProfile = { name: 'RIVAL', wins: 0, losses: 0 };
 
   conn.on('data', d => {
@@ -1132,7 +1149,29 @@ function attachConn(isHost){
       scheduleGarbageDrop();
     }
     else if (d.t === 'lose') onWin();
-    else if (d.t === 'rematch') resetGame();
+    else if (d.t === 'leave') {
+      handleOpponentDisconnected();
+    }
+    else if (d.t === 'rematch_req') {
+      oppRematchWanted = true;
+      if (myRematchWanted) {
+        if (rematchTimeout) { clearTimeout(rematchTimeout); rematchTimeout = null; }
+        try { conn.send({ t: 'rematch_start' }); } catch (e) {}
+        resetGame();
+      } else if (gameOver && !document.getElementById('overlay').hidden) {
+        const sub = document.getElementById('overlaySub');
+        sub.textContent = `${oppProfile.name} quiere la revancha`;
+        sub.hidden = false;
+      }
+    }
+    else if (d.t === 'rematch_start') {
+      if (rematchTimeout) { clearTimeout(rematchTimeout); rematchTimeout = null; }
+      if (oppConnected && conn && conn.open) {
+        resetGame();
+      } else {
+        returnToMultiplayerLobby('El rival ya no está en la sala.');
+      }
+    }
     else if (d.t === 'board') {
       oppBoardData = d.board;
       drawOppBoard();
@@ -1246,11 +1285,14 @@ function startGame(newMode){
 
 function resetGame(){
   if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
+  if (rematchTimeout) { clearTimeout(rematchTimeout); rematchTimeout = null; }
   document.getElementById('overlay').hidden = true;
   board = emptyBoard();
   queue = Array.from({length:QUEUE_LEN}, rndPiece);
   sel = 0; busy = false; drainingGarbage = false; gameOver = false; playing = true;
   resultRecorded = false;
+  myRematchWanted = false;
+  oppRematchWanted = false;
   fallingPieces = []; pendingGarbage = []; flash = null;
   score = 0;
   updateScoreUI();
@@ -1296,9 +1338,21 @@ function onWin(){
   showOverlay('¡Ganaste! 🎉', canRematch);
 }
 
-function showOverlay(msg, allowRematch = true){
+function showOverlay(msg, allowRematch = true, subMsg = ''){
   document.getElementById('overlayTitle').textContent = msg;
-  document.getElementById('btnRematch').hidden = !allowRematch;
+  const btnRem = document.getElementById('btnRematch');
+  btnRem.hidden = !allowRematch;
+  btnRem.disabled = false;
+  btnRem.textContent = 'Revancha';
+
+  const sub = document.getElementById('overlaySub');
+  if (subMsg) {
+    sub.textContent = subMsg;
+    sub.hidden = false;
+  } else {
+    sub.textContent = '';
+    sub.hidden = true;
+  }
   document.getElementById('overlay').hidden = false;
 }
 
@@ -1386,14 +1440,33 @@ window.addEventListener('load', () => {
   document.getElementById('btnRematch').addEventListener('click', () => {
     if (mode === 'solo'){ resetGame(); return; }
     if (!oppConnected || !conn || !conn.open) {
-      returnToMultiplayerLobby('El rival se desconectó.');
+      returnToMultiplayerLobby('El rival ya no está en la sala.');
       return;
     }
+
+    myRematchWanted = true;
+    const btnRem = document.getElementById('btnRematch');
+    const sub = document.getElementById('overlaySub');
+    btnRem.disabled = true;
+    btnRem.textContent = 'Esperando…';
+    sub.textContent = 'Esperando respuesta del rival…';
+    sub.hidden = false;
+
     try {
-      conn.send({t:'rematch'});
-      resetGame();
+      conn.send({ t: 'rematch_req' });
+      if (oppRematchWanted) {
+        conn.send({ t: 'rematch_start' });
+        resetGame();
+        return;
+      }
+      if (rematchTimeout) clearTimeout(rematchTimeout);
+      rematchTimeout = setTimeout(() => {
+        if (myRematchWanted && (!oppConnected || !conn || !conn.open)) {
+          returnToMultiplayerLobby('El rival ya no está en la sala.');
+        }
+      }, 4500);
     } catch (e) {
-      returnToMultiplayerLobby('El rival se desconectó.');
+      returnToMultiplayerLobby('El rival ya no está en la sala.');
     }
   });
 
@@ -1410,6 +1483,9 @@ window.addEventListener('load', () => {
 function goToMenu(targetView = 'main'){
   if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
   clearMatchTimers();
+  if (conn && conn.open) {
+    try { conn.send({ t: 'leave' }); } catch (e) {}
+  }
   document.getElementById('overlay').hidden = true;
   document.getElementById('matchupOverlay').hidden = true;
   document.getElementById('game').hidden = true;
@@ -1417,6 +1493,7 @@ function goToMenu(targetView = 'main'){
   document.getElementById('oppSideBox').hidden = true;
   playing = false; gameOver = false; busy = false; drainingGarbage = false;
   sentHello = false; lastPingMs = null; oppConnected = false;
+  myRematchWanted = false; oppRematchWanted = false;
   if (conn) { try { conn.close(); } catch(e){} conn = null; }
   if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
   document.getElementById('hostBox').hidden = true;
