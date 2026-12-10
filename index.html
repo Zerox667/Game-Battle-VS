@@ -72,7 +72,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 #joinCode:focus{outline:none;border-color:#3fa9ff;}
 #status{font-size:13px;color:#ff4d5e;min-height:18px;margin:0;font-weight:bold;}
 
-#game{display:flex;flex-direction:column;flex:1;min-height:0;height:100%;padding:6px 8px 10px;gap:6px;}
+#game{display:flex;flex-direction:column;flex:1;min-height:0;height:100%;padding:4px 8px 8px;gap:2px;}
 #topbar{display:flex;justify-content:space-between;align-items:center;
   font-size:11px;color:#6d7a95;padding:0 2px;height:28px;flex-shrink:0;gap:6px;}
 #topbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -85,7 +85,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 #queueRow{display:flex;align-items:center;justify-content:flex-start;flex-shrink:0;}
 #queueRow.centered{justify-content:center;}
 #queue{display:grid;grid-template-columns:repeat(6,1fr);gap:0;flex-shrink:0;}
-.qslot{display:flex;align-items:center;justify-content:center;padding:3px;border-radius:8px;
+.qslot{display:flex;align-items:center;justify-content:center;padding:2px;border-radius:8px;
   border:2px solid transparent;transition:border-color .1s,background .1s;}
 .qslot.sel{border-color:#ffffff;background:#ffffff18;}
 .qcell{width:100%;height:100%;border-radius:6px;background:var(--c);
@@ -97,18 +97,24 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 #boardWrap{flex:1;min-height:0;height:100%;position:relative;}
 #board{position:absolute;inset:0;}
 
-/* Info compacta arriba a la derecha + mini tablero abajo a la derecha en 1v1 */
-#oppSideBox{position:absolute;right:0;top:4px;bottom:4px;width:88px;
+/* Columna derecha alineada con la cola y el tablero en 1v1 */
+#oppSideBox{position:absolute;right:0;top:-42px;bottom:0;width:90px;
   display:flex;flex-direction:column;justify-content:space-between;align-items:center;
-  z-index:10;pointer-events:none;}
+  z-index:10;pointer-events:none;gap:6px;}
 #oppSideBox[hidden]{display:none !important;}
 
 #oppMetaCard{width:100%;background:#0d1526e6;border:1px solid #243454;border-radius:10px;
-  padding:6px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;}
-.opp-meta-title{width:100%;font-size:9px;font-weight:700;color:#ffd23f;
+  padding:6px 5px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;}
+.opp-meta-title{width:100%;font-size:9.5px;font-weight:800;color:#ffd23f;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.opp-meta-sub{width:100%;font-size:9px;font-weight:700;color:#8fa3c8;
+.opp-meta-sub{width:100%;font-size:9px;font-weight:700;color:#9fb2d4;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.opp-meta-rec{width:100%;font-size:9px;font-weight:700;color:#3ddc84;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.opp-garbage-pill{width:100%;font-size:9px;font-weight:800;color:#ff6b7a;
+  background:#2a1118;border:1px solid #692430;border-radius:6px;padding:2px 4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.opp-garbage-pill[hidden]{display:none !important;}
 
 #oppPanel{width:100%;display:flex;flex-direction:column;align-items:center;
   background:#0d1526e6;border:1px solid #26385c;border-radius:10px;
@@ -117,7 +123,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #oppBoard{width:100%;aspect-ratio:6/12;border-radius:5px;background:#070b14;display:block;}
 
-#controls{display:flex;gap:6px;align-items:center;justify-content:center;height:56px;flex-shrink:0;}
+#controls{display:flex;gap:6px;align-items:center;justify-content:center;height:54px;flex-shrink:0;}
 #controls button{border:0;border-radius:14px;background:#1d2a45;color:#e8eefc;
   font-size:18px;font-weight:700;height:100%;flex:0 0 52px;}
 #controls button:active{background:#2a3c63;}
@@ -167,7 +173,6 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
     <h1>BLINSTER BATTLE</h1>
     <p class="sub">Cuadrados y diamantes</p>
 
-    <!-- Perfil fijo arriba -->
     <div class="panel-card" id="profilePanel">
       <div class="panel-row">
         <span class="panel-title" id="lobbyPlayerName">JUGADOR</span>
@@ -185,13 +190,11 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       </div>
     </div>
 
-    <!-- Menú principal de modos -->
     <div id="mainMenuBox" style="display:flex;flex-direction:column;gap:10px;width:100%;align-items:center;">
       <button type="button" id="btnOpenSolo" class="solo">Modo un jugador</button>
       <button type="button" id="btnOpenVs" class="primary">Modo multijugador (1v1)</button>
     </div>
 
-    <!-- Submenú Modo Un Jugador -->
     <div id="soloSetupBox" class="subview-card" hidden>
       <div class="subview-header">
         <span class="subview-title">Modo un jugador</span>
@@ -208,7 +211,6 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       <button type="button" id="btnStartSolo" class="start-btn" style="width:100%;">Iniciar partida</button>
     </div>
 
-    <!-- Submenú Modo Multijugador (1v1) -->
     <div id="vsSetupBox" class="subview-card" hidden>
       <div class="subview-header">
         <span class="subview-title">Modo multijugador (1v1)</span>
@@ -255,8 +257,10 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       <div id="oppSideBox" hidden>
         <div id="oppMetaCard">
           <div class="opp-meta-title" id="oppSideTitle">Novato</div>
+          <div class="opp-meta-rec" id="oppSideRecord">0V · 0D</div>
           <div class="opp-meta-sub" id="oppSideDiff">MOD · 5 col</div>
           <div class="opp-meta-sub" id="oppSidePing">PING --</div>
+          <div class="opp-garbage-pill" id="oppGarbagePill" hidden>+0 BLOQUES</div>
         </div>
         <div id="oppPanel">
           <div class="opp-title" id="oppNameLabel">Rival</div>
@@ -314,14 +318,8 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
    ========================================================= */
 const COLS = 6, ROWS = 12;
 const ALL_COLORS = [
-  '#ffd23f', // amarillo
-  '#ff4d5e', // rojo
-  '#3fa9ff', // azul
-  '#3ddc84', // verde
-  '#b06dff', // morado
-  '#ff8a2b', // naranja
-  '#22d3ee', // cian
-  '#f472b6'  // rosa
+  '#ffd23f', '#ff4d5e', '#3fa9ff', '#3ddc84',
+  '#b06dff', '#ff8a2b', '#22d3ee', '#f472b6'
 ];
 
 const DIFFICULTIES = {
@@ -385,11 +383,21 @@ function renderProfileUI(){
   document.getElementById('playerNameInput').value = profile.name;
 }
 
+function getPendingGarbageCount(){
+  return pendingGarbage.reduce((acc, [, n]) => acc + n, 0);
+}
+
 function updateOppSideMeta(){
   const cfg = DIFFICULTIES[currentDiff] || DIFFICULTIES.normal;
   document.getElementById('oppSideTitle').textContent = getTitleForStats(oppProfile.wins, oppProfile.losses);
+  document.getElementById('oppSideRecord').textContent = `${oppProfile.wins}V · ${oppProfile.losses}D`;
   document.getElementById('oppSideDiff').textContent = `${cfg.short} · ${activeColors.length} col`;
   document.getElementById('oppSidePing').textContent = lastPingMs != null ? `PING ${lastPingMs}ms` : 'PING --';
+
+  const gCount = getPendingGarbageCount();
+  const gPill = document.getElementById('oppGarbagePill');
+  gPill.hidden = gCount <= 0;
+  if (gCount > 0) gPill.textContent = `+${gCount} BLOQUE${gCount === 1 ? '' : 'S'}`;
 }
 
 function applyDifficulty(diffKey){
@@ -436,7 +444,7 @@ let mode = 'vs';
 let score = 0;
 let resultRecorded = false;
 
-let cv, ctx, cell = 30, offX = 0, offY = 0, boardW = 0, boardH = 0;
+let cv, ctx, cell = 30, offX = 0, offY = 4, boardW = 0, boardH = 0;
 let dpr = 1;
 
 let peer = null, conn = null;
@@ -573,6 +581,7 @@ async function resolveChains(){
 }
 
 function scheduleGarbageDrop(){
+  updateOppSideMeta();
   if (!playing || gameOver || mode !== 'vs') return;
   if (garbageTimer) clearTimeout(garbageTimer);
   garbageTimer = setTimeout(() => {
@@ -581,7 +590,6 @@ function scheduleGarbageDrop(){
   }, GARBAGE_DELAY_MS);
 }
 
-// Encuentra la columna con hueco más abajo (mayor fila r); si empatan en fila, elige la más a la izquierda (menor c)
 function pickLowestGarbageSlot(){
   let bestCol = -1;
   let bestRow = -1;
@@ -601,7 +609,7 @@ function pickLowestGarbageSlot(){
 
 async function drainGarbage(){
   if (!playing || gameOver || mode !== 'vs') return;
-  if (!pendingGarbage.length) return;
+  if (!pendingGarbage.length) { updateOppSideMeta(); return; }
   if (busy || drainingGarbage) {
     scheduleGarbageDrop();
     return;
@@ -609,13 +617,14 @@ async function drainGarbage(){
 
   drainingGarbage = true;
   const list = pendingGarbage.splice(0);
+  updateOppSideMeta();
 
   for (const [colorIdx, n] of list){
     const safeColor = colorIdx % activeColors.length;
     for (let i = 0; i < n; i++){
-      if (!playing || gameOver) { drainingGarbage = false; return; }
+      if (!playing || gameOver) { drainingGarbage = false; updateOppSideMeta(); return; }
       const { col, row } = pickLowestGarbageSlot();
-      if (col < 0 || row < 0){ drainingGarbage = false; doLose(); return; }
+      if (col < 0 || row < 0){ drainingGarbage = false; updateOppSideMeta(); doLose(); return; }
 
       const item = { p: { c: safeColor, t: 'sq' }, col, y: -1, target: row };
       fallingPieces = [item];
@@ -630,8 +639,9 @@ async function drainGarbage(){
 
   await resolveChains();
   sendBoardState(true);
-  if (checkNoMoves()) { drainingGarbage = false; doLose(); return; }
+  if (checkNoMoves()) { drainingGarbage = false; updateOppSideMeta(); doLose(); return; }
   drainingGarbage = false;
+  updateOppSideMeta();
 
   if (pendingGarbage.length) scheduleGarbageDrop();
 }
@@ -717,12 +727,13 @@ function animateFallItems(items){
 }
 
 /* =========================================================
-   RENDER (Estable en navegador y PWA)
+   RENDER (Cola pegada al tablero y alineación consistente)
    ========================================================= */
 function resize(){
   const wrap = document.getElementById('boardWrap');
   const qRow = document.getElementById('queueRow');
   const q = document.getElementById('queue');
+  const oppSide = document.getElementById('oppSideBox');
   if (!wrap || !cv || !qRow || !q) return;
   const w = wrap.clientWidth, h = wrap.clientHeight;
   if (w < 10 || h < 10) return;
@@ -741,14 +752,20 @@ function resize(){
   boardW = cell * COLS;
   boardH = cell * ROWS;
   offX   = isVs ? 4 : Math.floor((w - boardW) / 2);
-  offY   = Math.max(4, Math.floor((h - boardH) / 2));
+  offY   = 4;
 
+  const qHeight = Math.max(36, Math.min(52, cell));
   qRow.classList.toggle('centered', !isVs);
-  const qHeight = Math.max(36, Math.min(54, cell));
   qRow.style.height = qHeight + 'px';
+  qRow.style.marginBottom = '2px';
   q.style.width = boardW + 'px';
   q.style.height = qHeight + 'px';
   q.style.marginLeft = isVs ? '4px' : '0px';
+
+  if (isVs && oppSide) {
+    oppSide.style.top = (-qHeight - 2) + 'px';
+    oppSide.style.bottom = Math.max(0, h - (offY + boardH)) + 'px';
+  }
 }
 
 function roundRect(c,x,y,w,h,r){
@@ -1109,8 +1126,8 @@ function sendBoardState(force = false) {
 
 function drawOppBoard() {
   if (!oppCtx || !oppCv) return;
-  const w = oppCv.clientWidth || 78;
-  const h = oppCv.clientHeight || 156;
+  const w = oppCv.clientWidth || 82;
+  const h = oppCv.clientHeight || 164;
   const ratio = window.devicePixelRatio || 1;
   if (oppCv.width !== Math.round(w * ratio) || oppCv.height !== Math.round(h * ratio)) {
     oppCv.width = Math.round(w * ratio);
@@ -1181,6 +1198,7 @@ function resetGame(){
   fallingPieces = []; pendingGarbage = []; flash = null;
   score = 0;
   updateScoreUI();
+  updateOppSideMeta();
   renderQueue();
   sendBoardState(true);
 }
