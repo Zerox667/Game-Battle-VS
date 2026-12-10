@@ -82,12 +82,11 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   border-radius:10px;font-size:18px;font-weight:700;flex-shrink:0;line-height:1;}
 .back-btn:active{background:#2a3c63;}
 
-/* Área única posicionada para anclar cola + tablero + rival abajo sin desfases */
 #playArea{flex:1;min-height:0;position:relative;width:100%;}
 #boardWrap{position:absolute;inset:0;}
 #board{position:absolute;inset:0;}
 
-#queueRow{position:absolute;left:0;display:flex;align-items:center;z-index:12;}
+#queueRow{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;z-index:12;margin:0;padding:0;}
 #queue{display:grid;grid-template-columns:repeat(6,1fr);gap:0;flex-shrink:0;}
 .qslot{display:flex;align-items:center;justify-content:center;padding:2px;border-radius:8px;
   border:2px solid transparent;transition:border-color .1s,background .1s;}
@@ -765,7 +764,7 @@ function animateFallItems(items){
 }
 
 /* =========================================================
-   RENDER (Todo anclado hacia abajo con cola y rival al ras)
+   RENDER (Barra siempre pegada arriba del tablero, todo abajo)
    ========================================================= */
 function resize(){
   const area = document.getElementById('playArea');
@@ -784,17 +783,19 @@ function resize(){
 
   const isVs = mode === 'vs';
   const oppWidth = isVs ? 96 : 0;
+  const bottomPad = 4;
+  const qHeight = 44;
+  const gapBetween = 3;
+
   const usableW = Math.max(120, w - oppWidth - (isVs ? 8 : 16));
-  const usableH = Math.max(180, h - 46);
+  const usableH = Math.max(160, h - qHeight - gapBetween - bottomPad - 4);
   cell   = Math.floor(Math.min(usableW / COLS, usableH / ROWS));
   boardW = cell * COLS;
   boardH = cell * ROWS;
 
-  const qHeight = Math.max(36, Math.min(50, cell));
-  const bottomPad = 4;
   offX = isVs ? 4 : Math.floor((w - boardW) / 2);
-  offY = Math.max(qHeight + 6, h - boardH - bottomPad);
-  const topLine = offY - qHeight - 3;
+  offY = h - boardH - bottomPad;
+  const topLine = offY - qHeight - gapBetween;
 
   qRow.style.top = topLine + 'px';
   qRow.style.left = offX + 'px';
