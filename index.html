@@ -82,6 +82,14 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   border-radius:10px;font-size:18px;font-weight:700;flex-shrink:0;line-height:1;}
 .back-btn:active{background:#2a3c63;}
 
+/* Aviso sutil al pulsar el botón Atrás durante la partida */
+#backGuardToast{position:fixed;top:40px;left:50%;transform:translateX(-50%) translateY(-6px);
+  background:#132038f2;color:#dce8ff;border:1px solid #355285;border-radius:999px;
+  padding:6px 14px;font-size:11.5px;font-weight:700;z-index:70;pointer-events:none;
+  opacity:0;transition:opacity .18s ease,transform .18s ease;white-space:nowrap;
+  box-shadow:0 6px 18px #00000080;}
+#backGuardToast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
 #playArea{flex:1;min-height:0;position:relative;width:100%;}
 #boardWrap{position:absolute;inset:0;}
 #board{position:absolute;inset:0;}
@@ -300,6 +308,8 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
 </div>
 
+<div id="backGuardToast" role="status" aria-live="polite">Usa ← junto a conectado para salir de la partida</div>
+
 <div id="matchupOverlay" hidden>
   <div class="match-banner">Duelo 1v1 · Emparejamiento</div>
   <div class="vs-card">
@@ -459,6 +469,43 @@ function showLobbySubmenu(view){
   }
   document.getElementById('status').textContent = '';
 }
+
+/* =========================================================
+   GUARDIA DEL BOTÓN ATRÁS EN PARTIDA
+   ========================================================= */
+let inMatchScreen = false;
+let backToastTimer = null;
+
+function armBackGuard(){
+  inMatchScreen = true;
+  try {
+    history.pushState({ blinsterMatch: true }, '', window.location.href);
+  } catch (e) {}
+}
+
+function disarmBackGuard(){
+  inMatchScreen = false;
+}
+
+function showBackGuardToast(msg = 'Usa ← junto a conectado para salir de la partida'){
+  const el = document.getElementById('backGuardToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (backToastTimer) clearTimeout(backToastTimer);
+  backToastTimer = setTimeout(() => {
+    el.classList.remove('show');
+  }, 1900);
+}
+
+window.addEventListener('popstate', () => {
+  if (inMatchScreen || playing || gameOver) {
+    try {
+      history.pushState({ blinsterMatch: true }, '', window.location.href);
+    } catch (e) {}
+    showBackGuardToast('Usa ← junto a conectado para salir de la partida');
+  }
+});
 
 /* =========================================================
    ESTADO DEL JUEGO
@@ -1051,6 +1098,7 @@ function showMatchupAndStart(){
   const myTotal = profile.wins + profile.losses;
   const oppTotal = oppProfile.wins + oppProfile.losses;
 
+  armBackGuard();
   document.getElementById('matchMeName').textContent = profile.name;
   document.getElementById('matchMeTitle').textContent = getTitleForStats(profile.wins, profile.losses);
   document.getElementById('matchMeW').textContent = profile.wins;
@@ -1260,6 +1308,7 @@ function drawOppBoard() {
 function startGame(newMode){
   if (playing) return;
   mode = newMode || 'vs';
+  armBackGuard();
   document.getElementById('lobby').hidden = true;
   document.getElementById('game').hidden  = false;
   document.getElementById('netLabel').textContent = mode === 'solo' ? 'un jugador' : 'conectado';
@@ -1482,6 +1531,7 @@ window.addEventListener('load', () => {
 });
 
 function goToMenu(targetView = 'main'){
+  disarmBackGuard();
   if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
   clearMatchTimers();
   if (conn && conn.open) {
