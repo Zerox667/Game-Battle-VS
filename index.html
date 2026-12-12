@@ -136,7 +136,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .qcell.dia{clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);border-radius:0;box-shadow:none;
   background:linear-gradient(135deg,#ffffffaa,transparent 55%),var(--c);}
 
-/* Columna lateral de rivales: mini-tableros apilados verticalmente */
+/* Columna lateral de rivales */
 #oppSideBox{position:absolute;right:0;width:96px;
   display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;
   z-index:10;pointer-events:none;gap:4px;}
@@ -155,10 +155,10 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .opp-garbage-pill[hidden]{display:none !important;}
 
-#oppBoardsGrid{width:100%;flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:4px;align-content:stretch;}
-#oppBoardsGrid.count-1{grid-template-rows:1fr;}
-#oppBoardsGrid.count-2{grid-template-rows:1fr 1fr;}
-#oppBoardsGrid.count-3{grid-template-rows:1fr 1fr 1fr;}
+#oppBoardsGrid{width:100%;flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:4px;align-content:end;}
+#oppBoardsGrid.count-1{grid-template-rows:minmax(0, 128px);align-content:end;}
+#oppBoardsGrid.count-2{grid-template-rows:1fr 1fr;align-content:stretch;}
+#oppBoardsGrid.count-3{grid-template-rows:1fr 1fr 1fr;align-content:stretch;}
 
 .opp-card{background:#0d1526e6;border:1px solid #26385c;border-radius:8px;padding:3px;
   display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden;}
@@ -181,9 +181,9 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   gap:11px;z-index:50;backdrop-filter:blur(6px);padding:16px;overflow-y:auto;}
 #overlay[hidden], #matchupOverlay[hidden]{display:none;}
 #overlayTitle{font-size:26px;font-weight:800;text-align:center;}
-#overlaySub{font-size:13px;color:#9fb2d4;text-align:center;min-height:18px;margin-top:-4px;}
+#overlaySub{font-size:13px;color:#ffd23f;font-weight:700;text-align:center;min-height:18px;margin-top:-2px;}
 #overlaySub[hidden]{display:none;}
-#overlay .btns{display:flex;gap:10px;}
+#overlay .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
 #overlay button{padding:13px 22px;border:0;border-radius:14px;
   background:linear-gradient(180deg,#ffd23f,#e0a800);color:#1a1200;font-size:14px;font-weight:700;cursor:pointer;}
 #overlay button:disabled{opacity:0.55;}
@@ -192,7 +192,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
 .match-banner{font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;
   color:#8fb3ff;background:#121e36;border:1px solid #263c66;padding:4px 12px;border-radius:999px;}
-.match-players-wrap{display:flex;flex-direction:column;gap:7px;width:min(340px,95%);}
+.match-players-wrap{display:flex;flex-direction:column;gap:7px;width:min(350px,95%);}
 .match-p-card{background:linear-gradient(180deg,#101a30,#0b1222);border:1px solid #2b3f66;
   border-radius:14px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .match-p-card.me-card{border-color:#3ddc84;}
@@ -201,6 +201,11 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .match-p-left{display:flex;flex-direction:column;gap:2px;min-width:0;}
 .match-p-name{font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .match-p-sub{font-size:10.5px;color:#9fb2d4;}
+.match-p-stats{display:flex;gap:6px;flex-shrink:0;}
+.match-mini-pill{background:#070b14;border:1px solid #1e2e4d;border-radius:8px;padding:4px 6px;
+  text-align:center;min-width:44px;}
+.match-mini-val{font-size:12px;font-weight:800;color:#e8eefc;line-height:1.1;}
+.match-mini-lbl{font-size:8.5px;color:#7d8aa5;}
 
 @keyframes vsPulse {
   0%, 100% { opacity: 1; transform: scale(1.04); }
@@ -373,7 +378,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   <div class="match-players-wrap" id="matchPlayersList"></div>
   <div class="countdown-wrap">
     <span class="countdown-lbl">La batalla comienza en</span>
-    <div class="countdown-box" id="matchCountdown">5</div>
+    <div class="countdown-box" id="matchCountdown">7</div>
   </div>
 </div>
 
@@ -394,6 +399,7 @@ const DB_URL = 'https://prism-clash-default-rtdb.firebaseio.com';
 const ROOM_HEARTBEAT_MS = 5000;
 const ROOM_STALE_MS = 13000;
 const ROOM_LIST_POLL_MS = 3500;
+const MATCHUP_SECONDS = 7;
 
 const COLS = 6, ROWS = 12;
 const ALL_COLORS = [
@@ -566,6 +572,7 @@ let score = 0;
 let resultRecorded = false;
 let myRematchWanted = false;
 let rematchVotes = new Set();
+let lastOverlayBaseSub = '';
 
 let isRoomHost = false;
 let activeRoomCode = '';
@@ -912,6 +919,13 @@ function evaluateMatchEndCondition(){
   }
 }
 
+function hasActiveOpponentCounterpart(){
+  if (isRoomHost){
+    return Object.values(guestConns).some(c => c && c.open);
+  }
+  return Boolean(hostConn && hostConn.open);
+}
+
 function concludeLocalVsMatch(won){
   if (gameOver) return;
   if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
@@ -919,13 +933,11 @@ function concludeLocalVsMatch(won){
   playing = false;
   recordMatchOutcome(won);
 
-  const activeCount = roomPlayers.filter(p => p.id !== myClientId && p.connOpen !== false).length;
-  const canRematch = activeCount > 0;
-  if (won){
-    showOverlay('¡Ganaste! 🎉', canRematch, activeRoomMaxPlayers === 4 ? 'Victoria de equipo (2v2)' : '');
-  } else {
-    showOverlay('¡Perdiste!', canRematch, activeRoomMaxPlayers === 4 ? 'Tu equipo cayó' : '');
-  }
+  const canRematch = hasActiveOpponentCounterpart();
+  const extra = activeRoomMaxPlayers === 4
+    ? (won ? 'Victoria de equipo (2v2)' : 'Tu equipo cayó')
+    : '';
+  showOverlay(won ? '¡Ganaste! 🎉' : '¡Perdiste!', canRematch, extra);
 }
 
 /* =========================================================
@@ -946,9 +958,17 @@ function applyGravity(){
     for (let r=ROWS-1,i=0;r>=0;r--,i++) board[r][c] = stack[i] || null;
   }
 }
+
+/* Pierde cuando ya no caben 2 piezas en ninguna parte del tablero */
 function checkNoMoves(){
-  for (let c = 0; c < COLS - 1; c++){
-    if (!board[0][c] && !board[0][c + 1]) return false;
+  let emptyCells = 0;
+  for (let r = 0; r < ROWS; r++){
+    for (let c = 0; c < COLS; c++){
+      if (!board[r][c]){
+        emptyCells++;
+        if (emptyCells >= 2) return false;
+      }
+    }
   }
   return true;
 }
@@ -1045,6 +1065,7 @@ async function resolveChains(){
 
     applyGravity();
     sendBoardState(true);
+    if (checkNoMoves()) { doLose(); return; }
     await sleep(110);
   }
   const chainLabel = document.getElementById('chainLabel');
@@ -1074,7 +1095,6 @@ function pickLowestGarbageSlot(){
   let bestCol = -1;
   let bestRow = -1;
   for (let c = 0; c < COLS; c++){
-    if (board[0][c]) continue;
     let target = -1;
     for (let r = ROWS - 1; r >= 0; r--){
       if (!board[r][c]){ target = r; break; }
@@ -1090,7 +1110,7 @@ function pickLowestGarbageSlot(){
 async function drainGarbage(){
   if (!playing || gameOver || mode !== 'vs') return;
   if (!pendingGarbage.length) { updateOppSideMeta(); return; }
-  if (busy || drainingGarbage) {
+  if (drainingGarbage) {
     scheduleGarbageDrop();
     return;
   }
@@ -1107,13 +1127,18 @@ async function drainGarbage(){
       if (col < 0 || row < 0){ drainingGarbage = false; updateOppSideMeta(); doLose(); return; }
 
       const item = { p: { c: safeColor, t: 'sq' }, col, y: -1, target: row };
-      fallingPieces = [item];
-      await animateFallItems([item]);
-      fallingPieces = [];
-      board[row][col] = { c: safeColor, t: 'sq' };
-      sendBoardState(true);
+      fallingPieces.push(item);
+      animateFallItems([item]).then(() => {
+        const idx = fallingPieces.indexOf(item);
+        if (idx >= 0) fallingPieces.splice(idx, 1);
+        if (!board[row][col]){
+          board[row][col] = { c: safeColor, t: 'sq' };
+          sendBoardState(true);
+          if (checkNoMoves()) doLose();
+        }
+      });
       if (navigator.vibrate) navigator.vibrate(6);
-      await sleep(50);
+      await sleep(55);
     }
   }
 
@@ -1126,14 +1151,38 @@ async function drainGarbage(){
   if (pendingGarbage.length) scheduleGarbageDrop();
 }
 
+function findFreeColumnPair(){
+  for (let c = 0; c < COLS - 1; c++){
+    if (!board[0][c] && !board[0][c + 1]) return [c, c + 1];
+  }
+  const freeCols = [];
+  for (let c = 0; c < COLS; c++){
+    for (let r = 0; r < ROWS; r++){
+      if (!board[r][c]) { freeCols.push(c); break; }
+    }
+  }
+  if (freeCols.length >= 2) return [freeCols[0], freeCols[1]];
+  return null;
+}
+
 async function doDrop(){
-  if (busy || drainingGarbage || !playing || gameOver) return;
+  if (!playing || gameOver) return;
+  if (checkNoMoves()) { doLose(); return; }
 
-  const col1 = sel;
-  const col2 = sel + 1;
-  if (board[0][col1] || board[0][col2]) return;
+  let col1 = sel;
+  let col2 = sel + 1;
 
-  busy = true;
+  const hasRow0Slot = (c) => {
+    for (let r = 0; r < ROWS; r++) if (!board[r][c]) return true;
+    return false;
+  };
+
+  if (!hasRow0Slot(col1) || !hasRow0Slot(col2)){
+    const fallback = findFreeColumnPair();
+    if (!fallback) { doLose(); return; }
+    [col1, col2] = fallback;
+  }
+
   const p1 = queue[sel];
   const p2 = queue[sel + 1];
 
@@ -1150,30 +1199,31 @@ async function doDrop(){
   }
 
   const target1 = findTarget(col1);
-  if (target1 < 0) { busy = false; return; }
+  if (target1 < 0) { if (checkNoMoves()) doLose(); return; }
   const target2 = findTarget(col2, col1 === col2 ? target1 : -1);
 
   const items = [{ p: p1, col: col1, y: -1, target: target1 }];
   if (target2 >= 0) items.push({ p: p2, col: col2, y: -1, target: target2 });
 
-  fallingPieces = items;
+  fallingPieces.push(...items);
   await animateFallItems(items);
-  fallingPieces = [];
-
-  for (const it of items) board[it.target][it.col] = it.p;
+  for (const it of items){
+    const idx = fallingPieces.indexOf(it);
+    if (idx >= 0) fallingPieces.splice(idx, 1);
+    board[it.target][it.col] = it.p;
+  }
   if (navigator.vibrate) navigator.vibrate(6);
   sendBoardState(true);
 
+  if (checkNoMoves()) { doLose(); return; }
   await resolveChains();
   sendBoardState(true);
 
-  if (pendingGarbage.length) {
+  if (checkNoMoves()) { doLose(); return; }
+  if (pendingGarbage.length && !drainingGarbage) {
     if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
-    await drainGarbage();
+    drainGarbage();
   }
-
-  if (checkNoMoves()) { doLose(); busy = false; return; }
-  busy = false;
 }
 
 async function doDropBtn() { await doDrop(); }
@@ -1182,7 +1232,7 @@ function animateFallItems(items){
   return new Promise(resolve => {
     const start = performance.now();
     const maxDist = Math.max(...items.map(it => it.target + 1));
-    const dur = Math.max(120, maxDist * 26);
+    const dur = Math.max(120, maxDist * 24);
     function step(t){
       const k = Math.min(1, (t-start)/dur);
       const ease = k * k;
@@ -1642,6 +1692,11 @@ function attachGuestConnToHost(c){
     }
     else if (d.t === 'rematch_req' && boundClientId){
       rematchVotes.add(boundClientId);
+      const requester = roomPlayers.find(p => p.id === boundClientId);
+      if (gameOver && !document.getElementById('overlay').hidden){
+        const reqName = requester ? requester.name : 'Un rival';
+        setOverlayRematchNotice(`${reqName} pidió revancha`);
+      }
       checkHostRematchReady();
     }
     else if (d.t === 'leave_room' && boundClientId){
@@ -1661,6 +1716,10 @@ function removeGuestFromHost(cid){
   broadcastRoomState();
   if (roomVisibility === 'public' && !playing) publishPublicRoom('waiting');
   if (playing) evaluateMatchEndCondition();
+  if (gameOver && !document.getElementById('overlay').hidden){
+    const canRem = hasActiveOpponentCounterpart();
+    document.getElementById('btnRematch').hidden = !canRem;
+  }
 }
 
 function relayBoardToAll(sourceId, boardData){
@@ -1780,6 +1839,12 @@ function attachHostConnOnGuest(c){
     else if (d.t === 'match_end'){
       concludeLocalVsMatch(Boolean(d.won));
     }
+    else if (d.t === 'rematch_req'){
+      const who = String(d.requesterName || 'El rival');
+      if (gameOver && !document.getElementById('overlay').hidden){
+        setOverlayRematchNotice(`${who} pidió revancha`);
+      }
+    }
     else if (d.t === 'rematch_start'){
       resetGame();
     }
@@ -1874,14 +1939,23 @@ function showMatchupAndStart(){
   const appendPlayerRow = (p) => {
     const card = document.createElement('div');
     const isMe = p.id === myClientId;
+    const w = Math.max(0, parseInt(p.wins || 0, 10) || 0);
+    const l = Math.max(0, parseInt(p.losses || 0, 10) || 0);
+    const tot = w + l;
+
     card.className = 'match-p-card' +
       (isMe ? ' me-card' : '') +
       (activeRoomMaxPlayers === 4 ? (p.team === 'B' ? ' team-b-border' : ' team-a-border') : '');
-    const tLabel = activeRoomMaxPlayers === 4 ? ` · Equipo ${p.team}` : '';
+    const tLabel = activeRoomMaxPlayers === 4 ? ` · Eq ${p.team}` : '';
     card.innerHTML = `
       <div class="match-p-left">
         <div class="match-p-name">${escapeHtml(p.name)}${isMe ? ' (Tú)' : ''}${tLabel}</div>
-        <div class="match-p-sub">${escapeHtml(getTitleForStats(p.wins, p.losses))} · ${p.wins}V / ${p.losses}D</div>
+        <div class="match-p-sub">${escapeHtml(getTitleForStats(w, l))}</div>
+      </div>
+      <div class="match-p-stats">
+        <div class="match-mini-pill"><div class="match-mini-val">${w}</div><div class="match-mini-lbl">Victorias</div></div>
+        <div class="match-mini-pill"><div class="match-mini-val">${l}</div><div class="match-mini-lbl">Derrotas</div></div>
+        <div class="match-mini-pill"><div class="match-mini-val">${tot}</div><div class="match-mini-lbl">Totales</div></div>
       </div>
     `;
     wrap.appendChild(card);
@@ -1906,7 +1980,7 @@ function showMatchupAndStart(){
     });
   }
 
-  let count = 5;
+  let count = MATCHUP_SECONDS;
   setCountdownNumber(count);
   document.getElementById('matchupOverlay').hidden = false;
 
@@ -1987,6 +2061,7 @@ function resetGame(){
   sel = 0; busy = false; drainingGarbage = false; gameOver = false; playing = true;
   resultRecorded = false;
   myRematchWanted = false;
+  lastOverlayBaseSub = '';
   rematchVotes.clear();
   fallingPieces = []; pendingGarbage = []; flash = null;
   score = 0;
@@ -2033,7 +2108,7 @@ function doLose(){
     evaluateMatchEndCondition();
   } else if (hostConn && hostConn.open){
     try { hostConn.send({ t: 'lose', id: myClientId }); } catch (e) {}
-    showOverlay('Eliminado · Esperando resultado…', false, 'Observando el resto de la partida');
+    showOverlay('Eliminado · Esperando resultado…', hasActiveOpponentCounterpart(), 'Observando el resto de la partida');
   }
 }
 
@@ -2050,12 +2125,23 @@ function checkHostRematchReady(){
   }
 }
 
+function setOverlayRematchNotice(notice){
+  const sub = document.getElementById('overlaySub');
+  if (!sub) return;
+  const combined = lastOverlayBaseSub ? `${lastOverlayBaseSub} · ${notice}` : notice;
+  sub.textContent = combined;
+  sub.hidden = !combined;
+}
+
 function showOverlay(msg, allowRematch = true, subMsg = ''){
   document.getElementById('overlayTitle').textContent = msg;
+  lastOverlayBaseSub = subMsg || '';
   const btnRem = document.getElementById('btnRematch');
   btnRem.hidden = !allowRematch;
   btnRem.disabled = false;
   btnRem.textContent = 'Revancha';
+  document.getElementById('btnMenu').hidden = false;
+  document.getElementById('btnMenu').disabled = false;
 
   const sub = document.getElementById('overlaySub');
   if (subMsg) {
@@ -2165,18 +2251,27 @@ window.addEventListener('load', () => {
 
   document.getElementById('btnRematch').addEventListener('click', () => {
     if (mode === 'solo'){ resetGame(); return; }
+    if (!hasActiveOpponentCounterpart()){
+      goToMenu('vs');
+      document.getElementById('status').textContent = 'La contraparte ya no está conectada.';
+      return;
+    }
+
     myRematchWanted = true;
     const btnRem = document.getElementById('btnRematch');
-    const sub = document.getElementById('overlaySub');
     btnRem.disabled = true;
-    btnRem.textContent = 'Esperando…';
-    sub.textContent = 'Esperando a que los demás acepten la revancha…';
-    sub.hidden = false;
+    btnRem.textContent = 'Revancha enviada';
+    setOverlayRematchNotice('Pediste revancha · Esperando respuesta…');
 
     if (isRoomHost){
+      for (const c of Object.values(guestConns)){
+        if (c && c.open){
+          try { c.send({ t: 'rematch_req', requesterName: profile.name }); } catch (e) {}
+        }
+      }
       checkHostRematchReady();
     } else if (hostConn && hostConn.open){
-      try { hostConn.send({ t: 'rematch_req', id: myClientId }); } catch (e) {}
+      try { hostConn.send({ t: 'rematch_req', id: myClientId, requesterName: profile.name }); } catch (e) {}
     }
   });
 
@@ -2212,7 +2307,8 @@ function goToMenu(targetView = 'main'){
   document.getElementById('hostRoomBox').hidden = true;
 
   playing = false; gameOver = false; busy = false; drainingGarbage = false;
-  lastPingMs = null; myRematchWanted = false; rematchVotes.clear();
+  lastPingMs = null; myRematchWanted = false; lastOverlayBaseSub = '';
+  rematchVotes.clear();
   isRoomHost = false; activeRoomCode = ''; roomPlayers = [];
 
   for (const c of Object.values(guestConns)){
