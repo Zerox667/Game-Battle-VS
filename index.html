@@ -468,8 +468,8 @@ let activeColors = ALL_COLORS.slice(0, DIFFICULTIES.normal.colors);
 let diaChance = DIFFICULTIES.normal.diaChance;
 
 const QUEUE_LEN = 6;
-const MAX_GARBAGE = 8;
-const GARBAGE_LEAD_MS = 2500;
+const MAX_GARBAGE = 12;
+const GARBAGE_LEAD_MS = 2300;
 const HIGHSCORE_KEY = 'prismclash-highscore';
 const PROFILE_KEY = 'prismclash-profile';
 
@@ -627,7 +627,7 @@ let board, queue, sel = 0;
 let playing = false, gameOver = false, droppingPiece = false;
 let fallingPieces = [];
 
-/* Cada entrada en incomingWaves es: { id, colorIdx, amount, arriveAt, timer } */
+/* Cada oleada en incomingWaves tiene: { id, blocks: [colorIdx, ...], ready: boolean, timer } */
 let incomingWaves = [];
 let drainingGarbage = false;
 
@@ -650,6 +650,10 @@ let peer = null;
 let isPeerLoaded = false;
 let heartbeatTimer = null;
 let roomPollTimer = null;
+let countdownInterval = null;
+let pingInterval = null;
+let rematchTimeout = null;
+let lastPingMs = null;
 
 let cv, ctx, cell = 30, offX = 0, offY = 4, boardW = 0, boardH = 0;
 let dpr = 1;
@@ -790,7 +794,7 @@ function loadPeerJS() {
 }
 
 /* =========================================================
-   LÓGICA DE EQUIPOS Y BASURA EN TIEMPO REAL
+   LÓGICA DE EQUIPOS Y BASURA EXACTA POR COLOR
    ========================================================= */
 function getTeamCounts(){
   let a = 0, b = 0;
@@ -934,22 +938,40 @@ function getRecipientIdsForSender(senderId){
     .map(p => p.id);
 }
 
-/* Envía una tanda individual conforme ocurre cada explosión */
-function routeGarbageBurstFromSender(senderId, colorIdx, amount){
-  if (!isRoomHost) return;
-  const cleanAmt = Math.max(1, Math.min(MAX_GARBAGE, Math.round(Number(amount) || 1)));
+/* Reparte la lista exacta de colores explotados entre los rivales activos */
+function routeGarbageBurstFromSender(senderId, rawBlocks){
+  if (!isRoomHost || !Array.isArray(rawBlocks) || !rawBlocks.length) return;
   const targets = getRecipientIdsForSender(senderId);
   if (!targets.length) return;
-  const perTarget = Math.max(1, Math.round(cleanAmt / targets.length));
 
-  for (const targetId of targets){
-    const payload = { t: 'garbage_burst', colorIdx: Number(colorIdx) || 0, amount: perTarget };
+  const cleanBlocks = rawBlocks
+    .slice(0, MAX_GARBAGE)
+    .map(c => Math.max(0, Number(c) || 0));
+
+  if (targets.length === 1){
+    const targetId = targets[0];
     if (targetId === myClientId){
-      enqueueIncomingWave(payload.colorIdx, payload.amount);
+      enqueueIncomingWave(cleanBlocks);
     } else if (guestConns[targetId] && guestConns[targetId].open){
-      try { guestConns[targetId].send(payload); } catch (e) {}
+      try { guestConns[targetId].send({ t: 'garbage_burst', blocks: cleanBlocks }); } catch (e) {}
     }
+    return;
   }
+
+  /* En 3P o 4P (2 rivales), reparte los bloques en orden entre los objetivos */
+  const buckets = targets.map(() => []);
+  cleanBlocks.forEach((colorIdx, i) => {
+    buckets[i % targets.length].push(colorIdx);
+  });
+
+  targets.forEach((targetId, idx) => {
+    const list = buckets[idx].length ? buckets[idx] : [cleanBlocks[0]];
+    if (targetId === myClientId){
+      enqueueIncomingWave(list);
+    } else if (guestConns[targetId] && guestConns[targetId].open){
+      try { guestConns[targetId].send({ t: 'garbage_burst', blocks: list }); } catch (e) {}
+    }
+  });
 }
 
 function evaluateMatchEndCondition(){
@@ -1024,7 +1046,6 @@ function applyGravity(){
   }
 }
 
-/* Verifica si existe al menos un par de columnas adyacentes libres para bajar 2 figuras en horizontal */
 function canDropHorizontalPair(){
   for (let c = 0; c < COLS - 1; c++){
     if (!board[0][c] && !board[0][c + 1]) return true;
@@ -1040,7 +1061,7 @@ const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
 
 function computeWave(){
   const remove = new Set();
-  const counts = new Array(activeColors.length).fill(0);
+  const explodedBlocks = [];
 
   for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
     const d = board[r][c];
@@ -1087,23 +1108,15 @@ function computeWave(){
       const k = sr*COLS+sc;
       if (!remove.has(k)){
         remove.add(k);
-        counts[d.c]++;
+        explodedBlocks.push(d.c);
       }
     }
   }
 
   if (!remove.size) return null;
 
-  let mainColor = 0;
-  let maxSquares = 0;
-  for (let i = 0; i < counts.length; i++){
-    if (counts[i] > maxSquares){
-      maxSquares = counts[i];
-      mainColor = i;
-    }
-  }
-  const garbageAmount = Math.max(1, Math.min(MAX_GARBAGE, maxSquares || 1));
-  return { remove, colorIdx: mainColor, amount: garbageAmount };
+  const blocks = explodedBlocks.length ? explodedBlocks.slice(0, MAX_GARBAGE) : [0];
+  return { remove, blocks };
 }
 
 async function resolveChains(){
@@ -1128,8 +1141,7 @@ async function resolveChains(){
       score += wave.remove.size * 10 * chain;
       updateScoreUI();
     } else {
-      /* Envía de inmediato al explotar esta figura/grupo */
-      emitBurstGarbage(wave.colorIdx, wave.amount);
+      emitBurstGarbage(wave.blocks);
     }
 
     applyGravity();
@@ -1141,17 +1153,17 @@ async function resolveChains(){
   if (chainLabel) chainLabel.textContent = '';
 }
 
-function emitBurstGarbage(colorIdx, amount){
-  if (mode !== 'vs') return;
+function emitBurstGarbage(blocks){
+  if (mode !== 'vs' || !Array.isArray(blocks) || !blocks.length) return;
   if (isRoomHost){
-    routeGarbageBurstFromSender(myClientId, colorIdx, amount);
+    routeGarbageBurstFromSender(myClientId, blocks);
   } else if (hostConn && hostConn.open){
-    try { hostConn.send({ t: 'garbage_burst', colorIdx, amount }); } catch (e) {}
+    try { hostConn.send({ t: 'garbage_burst', blocks }); } catch (e) {}
   }
 }
 
 /* =========================================================
-   COLA DE BASURA ENTRANTE (+5 +3 +2 +4 +3...)
+   COLA DE BASURA ENTRANTE Y ASIGNACIÓN DE CELDAS SIN PISARSE
    ========================================================= */
 function renderIncomingWavesUI(){
   const box = document.getElementById('oppGarbageQueue');
@@ -1160,25 +1172,31 @@ function renderIncomingWavesUI(){
     box.innerHTML = '';
     return;
   }
-  const chips = incomingWaves.map(w =>
-    `<span class="garbage-chip" style="border-color:${getColor(w.colorIdx)}">+${w.amount}</span>`
-  ).join('');
+  const chips = incomingWaves.map(w => {
+    const firstCol = w.blocks[0] || 0;
+    return `<span class="garbage-chip" style="border-color:${getColor(firstCol)}">+${w.blocks.length}</span>`;
+  }).join('');
   box.innerHTML = `<div class="garbage-queue-lbl">POR LLEGAR</div><div class="garbage-chips-row">${chips}</div>`;
 }
 
-function enqueueIncomingWave(colorIdx, amount){
+function enqueueIncomingWave(blocks){
   if (!playing || gameOver || mode !== 'vs') return;
-  const cleanAmt = Math.max(1, Math.min(MAX_GARBAGE, Math.round(Number(amount) || 1)));
+  const cleanBlocks = (Array.isArray(blocks) ? blocks : [0])
+    .slice(0, MAX_GARBAGE)
+    .map(c => Math.max(0, Number(c) || 0));
+  if (!cleanBlocks.length) return;
+
   const wave = {
     id: 'w_' + Math.random().toString(36).slice(2, 8),
-    colorIdx: Number(colorIdx) || 0,
-    amount: cleanAmt,
-    arriveAt: performance.now() + GARBAGE_LEAD_MS,
+    blocks: cleanBlocks,
+    ready: false,
     timer: null
   };
+
   wave.timer = setTimeout(() => {
     wave.timer = null;
-    consumeIncomingWave(wave.id);
+    wave.ready = true;
+    processReadyIncomingWaves();
   }, GARBAGE_LEAD_MS);
 
   incomingWaves.push(wave);
@@ -1193,79 +1211,116 @@ function clearIncomingWaves(){
   renderIncomingWavesUI();
 }
 
-async function consumeIncomingWave(waveId){
-  const idx = incomingWaves.findIndex(w => w.id === waveId);
-  if (idx < 0) return;
-  const [wave] = incomingWaves.splice(idx, 1);
-  if (wave && wave.timer) clearTimeout(wave.timer);
-  renderIncomingWavesUI();
+/* Reserva N celdas libres repartidas entre columnas distintas antes de animar */
+function pickGarbageSlotsBatch(count){
+  const colHeights = [];
+  for (let c = 0; c < COLS; c++){
+    let topEmpty = -1;
+    for (let r = ROWS - 1; r >= 0; r--){
+      if (!board[r][c]){ topEmpty = r; break; }
+    }
+    colHeights.push({ c, nextRow: topEmpty });
+  }
 
-  if (!playing || gameOver || mode !== 'vs') return;
-  if (drainingGarbage || droppingPiece){
-    /* Reprograma brevemente si hay caída activa para no solapar animaciones */
-    setTimeout(() => {
-      if (playing && !gameOver && mode === 'vs') {
-        incomingWaves.unshift(wave);
-        renderIncomingWavesUI();
-        consumeIncomingWave(wave.id);
+  const chosen = [];
+  let startOffset = Math.floor(Math.random() * COLS);
+
+  for (let i = 0; i < count; i++){
+    let bestColObj = null;
+    let bestRow = -1;
+
+    for (let step = 0; step < COLS; step++){
+      const cIdx = (startOffset + step) % COLS;
+      const candidate = colHeights[cIdx];
+      if (candidate.nextRow > bestRow){
+        bestRow = candidate.nextRow;
+        bestColObj = candidate;
       }
-    }, 120);
-    return;
+    }
+
+    if (!bestColObj || bestRow < 0) break;
+
+    chosen.push({ col: bestColObj.c, row: bestRow });
+    bestColObj.nextRow -= 1;
+    startOffset = (bestColObj.c + 1) % COLS;
   }
 
-  drainingGarbage = true;
-  const safeColor = wave.colorIdx % activeColors.length;
-
-  for (let i = 0; i < wave.amount; i++){
-    if (!playing || gameOver) { drainingGarbage = false; return; }
-    const slot = pickLowestGarbageSlot();
-    if (slot.col < 0 || slot.row < 0){
-      drainingGarbage = false;
-      doLose();
-      return;
-    }
-    const item = { p: { c: safeColor, t: 'sq' }, col: slot.col, y: -1, target: slot.row };
-    fallingPieces.push(item);
-    await animateFallItems([item]);
-    const fIdx = fallingPieces.indexOf(item);
-    if (fIdx >= 0) fallingPieces.splice(fIdx, 1);
-    if (!board[slot.row][slot.col]){
-      board[slot.row][slot.col] = { c: safeColor, t: 'sq' };
-    }
-    sendBoardState(true);
-    if (navigator.vibrate) navigator.vibrate(6);
-    if (checkNoMoves()) { drainingGarbage = false; doLose(); return; }
-    await sleep(45);
-  }
-
-  await resolveChains();
-  sendBoardState(true);
-  drainingGarbage = false;
-  if (checkNoMoves()) { doLose(); return; }
-  renderIncomingWavesUI();
+  return chosen;
 }
 
-function pickLowestGarbageSlot(){
-  let bestCol = -1;
-  let bestRow = -1;
-  for (let c = 0; c < COLS; c++){
-    let target = -1;
-    for (let r = ROWS - 1; r >= 0; r--){
-      if (!board[r][c]){ target = r; break; }
+async function processReadyIncomingWaves(){
+  if (!playing || gameOver || mode !== 'vs') return;
+  if (drainingGarbage || droppingPiece) return;
+
+  const nextIdx = incomingWaves.findIndex(w => w.ready);
+  if (nextIdx < 0) return;
+
+  drainingGarbage = true;
+  try {
+    while (playing && !gameOver && mode === 'vs'){
+      const idx = incomingWaves.findIndex(w => w.ready);
+      if (idx < 0) break;
+
+      const [wave] = incomingWaves.splice(idx, 1);
+      renderIncomingWavesUI();
+
+      const slots = pickGarbageSlotsBatch(wave.blocks.length);
+      if (slots.length < wave.blocks.length){
+        doLose();
+        return;
+      }
+
+      const dropItems = [];
+      for (let i = 0; i < wave.blocks.length; i++){
+        const safeColor = wave.blocks[i] % activeColors.length;
+        const { col, row } = slots[i];
+        dropItems.push({
+          p: { c: safeColor, t: 'sq' },
+          col,
+          y: -1 - i * 0.45,
+          target: row
+        });
+      }
+
+      fallingPieces.push(...dropItems);
+      await animateFallItems(dropItems);
+
+      for (const it of dropItems){
+        const fIdx = fallingPieces.indexOf(it);
+        if (fIdx >= 0) fallingPieces.splice(fIdx, 1);
+        board[it.target][it.col] = it.p;
+      }
+
+      if (navigator.vibrate) navigator.vibrate(8);
+      sendBoardState(true);
+
+      if (checkNoMoves()){
+        doLose();
+        return;
+      }
+
+      await resolveChains();
+      sendBoardState(true);
+
+      if (checkNoMoves()){
+        doLose();
+        return;
+      }
     }
-    if (target > bestRow){
-      bestRow = target;
-      bestCol = c;
+  } finally {
+    drainingGarbage = false;
+    renderIncomingWavesUI();
+    if (incomingWaves.some(w => w.ready) && !droppingPiece && playing && !gameOver){
+      setTimeout(processReadyIncomingWaves, 20);
     }
   }
-  return { col: bestCol, row: bestRow };
 }
 
 /* =========================================================
    CAÍDA SEGURA SIN PIEZAS FLOTANTES
    ========================================================= */
 async function doDrop(){
-  if (!playing || gameOver || droppingPiece) return;
+  if (!playing || gameOver || droppingPiece || drainingGarbage) return;
   if (checkNoMoves()) { doLose(); return; }
 
   const col1 = sel;
@@ -1319,6 +1374,9 @@ async function doDrop(){
     if (checkNoMoves()) { doLose(); return; }
   } finally {
     droppingPiece = false;
+    if (incomingWaves.some(w => w.ready) && !drainingGarbage && playing && !gameOver){
+      processReadyIncomingWaves();
+    }
   }
 }
 
@@ -1327,14 +1385,16 @@ async function doDropBtn() { await doDrop(); }
 function animateFallItems(items){
   return new Promise(resolve => {
     const start = performance.now();
-    const maxDist = Math.max(...items.map(it => it.target + 1));
-    const dur = Math.max(110, maxDist * 22);
+    const initialYs = items.map(it => it.y);
+    const maxDist = Math.max(...items.map((it, idx) => Math.max(1, it.target - initialYs[idx])));
+    const dur = Math.max(115, maxDist * 22);
     function step(t){
       const k = Math.min(1, (t-start)/dur);
       const ease = k * k;
-      for (const it of items) {
-        const dist = it.target + 1;
-        it.y = -1 + dist * ease;
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const y0 = initialYs[i];
+        it.y = y0 + (it.target - y0) * ease;
       }
       if (k < 1) requestAnimationFrame(step);
       else {
@@ -1776,7 +1836,7 @@ function attachGuestConnToHost(c){
       drawAllMiniBoards();
     }
     else if (d.t === 'garbage_burst' && boundClientId){
-      routeGarbageBurstFromSender(boundClientId, d.colorIdx, d.amount);
+      routeGarbageBurstFromSender(boundClientId, d.blocks);
     }
     else if (d.t === 'lose' && boundClientId){
       const p = roomPlayers.find(x => x.id === boundClientId);
@@ -1917,7 +1977,7 @@ function attachHostConnOnGuest(c){
       }
     }
     else if (d.t === 'garbage_burst'){
-      enqueueIncomingWave(d.colorIdx, d.amount);
+      enqueueIncomingWave(d.blocks);
     }
     else if (d.t === 'match_start'){
       if (d.diff) applyDifficulty(d.diff);
