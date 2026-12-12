@@ -21,33 +21,40 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 #app{display:flex;flex-direction:column;height:100%;height:100dvh;}
 
 #lobby{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-  gap:11px;height:100%;padding:16px 18px 24px;text-align:center;overflow-y:auto;}
-#lobby h1{font-size:25px;margin:0;letter-spacing:1px;
+  gap:10px;height:100%;padding:14px 16px 24px;text-align:center;overflow-y:auto;}
+#lobby h1{font-size:24px;margin:0;letter-spacing:1px;
   background:linear-gradient(90deg,#ffd23f,#ff4d5e,#3fa9ff,#3ddc84,#b06dff);
   -webkit-background-clip:text;background-clip:text;color:transparent;}
-#lobby .sub{font-size:12px;color:#7d8aa5;margin:0 0 2px;}
-#lobby button{width:min(340px,94%);padding:12px 15px;border:0;border-radius:14px;
+#lobby .sub{font-size:11.5px;color:#7d8aa5;margin:0 0 2px;}
+#lobby button{width:min(344px,95%);padding:12px 15px;border:0;border-radius:14px;
   background:#1d2a45;color:#e8eefc;font-size:14px;font-weight:700;cursor:pointer;}
 #lobby button:active{background:#26365a;}
 #lobby button.primary{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
 #lobby button.solo{background:linear-gradient(180deg,#b06dff,#7a41c4);color:#fff;}
+#lobby button.free-solo{background:linear-gradient(180deg,#22b8cf,#178599);color:#041418;}
 #lobby button.start-btn{background:linear-gradient(180deg,#3ddc84,#22a862);color:#04120a;}
-#lobby button.ghost{background:#121b2e;border:1px solid #243454;font-size:12.5px;padding:9px 12px;}
+#lobby button.ghost{background:#121b2e;border:1px solid #243454;font-size:12px;padding:8px 11px;}
 #lobby button:disabled{opacity:0.45;cursor:not-allowed;}
 
-.panel-card{width:min(340px,94%);background:#0d1526;border:1px solid #1e2d4a;
-  border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left;}
-.subview-card{width:min(340px,94%);background:#0d1526;border:1px solid #243454;
-  border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:center;}
+.panel-card{width:min(344px,95%);background:#0d1526;border:1px solid #1e2d4a;
+  border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;text-align:left;}
+.subview-card{width:min(344px,95%);background:#0d1526;border:1px solid #243454;
+  border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:10px;text-align:center;}
 .subview-header{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .subview-title{font-size:15px;font-weight:800;color:#e8eefc;}
-.mini-back{width:auto!important;padding:6px 12px!important;font-size:12px!important;border-radius:10px!important;}
+.mini-back{width:auto!important;padding:6px 11px!important;font-size:12px!important;border-radius:10px!important;}
 
 .panel-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:#9fb0cf;}
-.panel-title{font-size:13px;font-weight:700;color:#e8eefc;text-align:left;}
+.name-group{display:flex;align-items:center;gap:6px;min-width:0;}
+.panel-title{font-size:13.5px;font-weight:800;color:#e8eefc;text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.edit-name-btn{width:auto!important;padding:3px 7px!important;font-size:11px!important;
+  border-radius:8px!important;background:#15223b!important;border:1px solid #2a406b!important;
+  color:#a8c3f0!important;line-height:1.1!important;flex-shrink:0;}
 .rank-pills{display:flex;align-items:center;gap:5px;flex-shrink:0;}
 .badge-title{font-size:10.5px;font-weight:800;color:#ffd23f;background:#261f09;
-  border:1px solid #5c4914;padding:3px 8px;border-radius:999px;letter-spacing:0.2px;}
+  border:1px solid #5c4914;padding:3px 8px;border-radius:999px;letter-spacing:0.2px;cursor:pointer;}
+.badge-title:active{transform:scale(0.97);}
 .roman-box{font-size:11px;font-weight:900;color:#e8d9ff;background:#291847;
   border:1px solid #8c52ff;padding:3px 8px;border-radius:8px;letter-spacing:0.6px;
   box-shadow:inset 0 0 8px #9d6bff33;}
@@ -58,11 +65,18 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .stat-lbl{font-size:9.5px;color:#7d8aa5;}
 
 .tower-banner{background:#121029;border:1px solid #432c7a;border-radius:12px;
-  padding:9px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  padding:9px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;}
 .tower-roman-hero{font-size:20px;font-weight:900;color:#d6b8ff;letter-spacing:1.2px;
-  background:#221542;border:1px solid #7f4df0;border-radius:10px;padding:5px 11px;min-width:54px;text-align:center;}
+  background:#221542;border:1px solid #7f4df0;border-radius:10px;padding:5px 11px;min-width:54px;text-align:center;flex-shrink:0;}
 .tower-floor-sub{font-size:14px;font-weight:800;color:#fff;}
 .tower-goal-txt{font-size:11px;color:#b8a7e0;text-align:right;line-height:1.3;}
+.tower-rules-box{background:#090e1c;border:1px solid #223254;border-radius:11px;
+  padding:8px 10px;text-align:left;font-size:11px;color:#a8b9d8;line-height:1.42;}
+
+.info-scroll{max-height:62vh;overflow-y:auto;text-align:left;display:flex;flex-direction:column;gap:8px;padding-right:2px;}
+.info-sec{background:#090e1c;border:1px solid #1e2d4a;border-radius:11px;padding:9px 10px;}
+.info-sec h3{margin:0 0 4px;font-size:12.5px;color:#ffd23f;}
+.info-sec p{margin:0;font-size:11.2px;color:#b6c6e4;line-height:1.42;}
 
 .mp-top-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
 .mp-top-actions button{width:100%!important;padding:10px 8px!important;font-size:12.5px!important;border-radius:12px!important;}
@@ -75,21 +89,32 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .choice-btn.active{background:#1f3b66!important;border-color:#3fa9ff!important;color:#fff!important;}
 .diff-info{font-size:11px;color:#7d8aa5;text-align:center;}
 
-.name-input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #283a5e;
-  background:#070b14;color:#fff;font-size:15px;font-weight:700;letter-spacing:1px;}
+.name-input{width:100%;padding:9px 11px;border-radius:10px;border:1px solid #283a5e;
+  background:#070b14;color:#fff;font-size:14px;font-weight:700;letter-spacing:1px;}
 .name-input:focus{outline:none;border-color:#3fa9ff;}
 
 .modal-backdrop{position:fixed;inset:0;background:#04070ed9;backdrop-filter:blur(5px);
   display:flex;align-items:center;justify-content:center;padding:16px;z-index:60;}
 .modal-backdrop[hidden]{display:none!important;}
-.modal-card{width:min(340px,95%);background:#0d1526;border:1px solid #2d426b;
+.modal-card{width:min(344px,95%);background:#0d1526;border:1px solid #2d426b;
   border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:10px;
-  box-shadow:0 16px 38px #000000aa;}
+  box-shadow:0 16px 38px #000000aa;text-align:left;}
 .modal-card button{width:100%;padding:11px 14px;border:0;border-radius:12px;
   background:#1d2a45;color:#e8eefc;font-size:13.5px;font-weight:700;cursor:pointer;}
 .modal-card button.primary{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
 .modal-card button.start-btn{background:linear-gradient(180deg,#3ddc84,#22a862);color:#04120a;}
+.modal-card button.danger-btn{background:linear-gradient(180deg,#ff5c72,#c92a42);color:#fff;}
 .modal-card button.ghost{background:#121b2e;border:1px solid #243454;font-size:12px;padding:6px 10px;}
+.modal-actions-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.modal-actions-row button{width:100%!important;}
+.brief-box{background:#090f1d;border:1px solid #25385c;border-radius:12px;padding:10px;
+  display:flex;flex-direction:column;gap:6px;font-size:12px;color:#c7d5f0;line-height:1.42;}
+.brief-badge{display:inline-block;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;
+  background:#2a174d;color:#e4ceff;border:1px solid #7f4df0;width:fit-content;}
+.brief-badge.boss{background:#471422;color:#ff9aa8;border-color:#d93852;}
+.title-breakdown{background:#090f1d;border:1px solid #25385c;border-radius:12px;padding:10px;
+  display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:#b8c8e6;line-height:1.4;}
+.title-current-line{font-size:13px;font-weight:800;color:#ffd23f;}
 
 .room-stage{background:#09101d;border:1px solid #2d4570;border-radius:12px;padding:10px;
   display:flex;flex-direction:column;gap:8px;text-align:left;}
@@ -134,7 +159,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   background:#070b14;color:#fff;font-size:19px;text-align:center;letter-spacing:8px;
   text-transform:uppercase;font-weight:700;}
 #joinCode:focus{outline:none;border-color:#3fa9ff;}
-#status{font-size:12.5px;color:#ff6b7a;min-height:18px;margin:0;font-weight:700;max-width:340px;}
+#status{font-size:12.5px;color:#ff6b7a;min-height:18px;margin:0;font-weight:700;max-width:344px;}
 
 #game{display:flex;flex-direction:column;flex:1;min-height:0;height:100%;padding:4px 8px 8px;gap:4px;}
 #topbar{display:flex;justify-content:space-between;align-items:center;
@@ -262,8 +287,8 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .countdown-pop{animation:countPop .32s ease-out;}
 
 #lobby[hidden], #game[hidden], #hostRoomBox[hidden], #scoreLabel[hidden],
-#profileCard[hidden], #mainMenuBox[hidden], #soloSetupBox[hidden],
-#vsSetupBox[hidden], #oppSideBox[hidden] {
+#nameEditorBox[hidden], #mainMenuBox[hidden], #freeSoloSetupBox[hidden],
+#towerSetupBox[hidden], #infoBox[hidden], #vsSetupBox[hidden], #oppSideBox[hidden] {
   display: none !important;
 }
 </style>
@@ -277,34 +302,61 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
     <div class="panel-card" id="profilePanel">
       <div class="panel-row">
-        <span class="panel-title" id="lobbyPlayerName">JUGADOR</span>
+        <div class="name-group">
+          <span class="panel-title" id="lobbyPlayerName">JUGADOR</span>
+          <button type="button" id="btnEditName" class="edit-name-btn" title="Editar nombre">✎</button>
+        </div>
         <div class="rank-pills">
-          <span class="badge-title" id="lobbyPlayerTitle">Grieta ★</span>
+          <span class="badge-title" id="lobbyPlayerTitle" title="Toca para ver cómo se calcula">Grieta ★</span>
           <span class="roman-box" id="lobbyPlayerRoman">I</span>
         </div>
       </div>
+
+      <div id="nameEditorBox" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:2px;">
+        <input id="playerNameInput" class="name-input" maxlength="8" placeholder="TU NOMBRE (MÁX. 8)" autocomplete="off">
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="btnSaveName" class="primary" style="flex:1;padding:8px;font-size:12.5px;border-radius:10px;">Guardar</button>
+          <button type="button" id="btnCancelName" class="ghost" style="width:auto;padding:8px 11px;font-size:12px;border-radius:10px;">Cancelar</button>
+        </div>
+      </div>
+
       <div class="stats-mini">
         <div class="stat-box"><div class="stat-num" id="statWins">0</div><div class="stat-lbl">Victorias</div></div>
         <div class="stat-box"><div class="stat-num" id="statLosses">0</div><div class="stat-lbl">Derrotas</div></div>
         <div class="stat-box"><div class="stat-num" id="statRetreats">0</div><div class="stat-lbl">Retiradas</div></div>
         <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Totales</div></div>
       </div>
-      <button type="button" id="btnToggleProfile" class="ghost" style="width:100%;">Perfil y nombre (máx. 8 letras)</button>
-      <div id="profileCard" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
-        <input id="playerNameInput" class="name-input" maxlength="8" placeholder="TU NOMBRE" autocomplete="off">
-        <button type="button" id="btnSaveName" class="primary" style="width:100%;padding:9px;font-size:13px;">Guardar nombre</button>
-      </div>
     </div>
 
-    <div id="mainMenuBox" style="display:flex;flex-direction:column;gap:10px;width:100%;align-items:center;">
-      <button type="button" id="btnOpenSolo" class="solo">Torre (1–100)</button>
-      <button type="button" id="btnOpenVs" class="primary">Multijugador (2P / 3P / 4P)</button>
+    <div id="mainMenuBox" style="display:flex;flex-direction:column;gap:9px;width:100%;align-items:center;">
+      <button type="button" id="btnOpenFreeSolo" class="free-solo">Partida en Solitario</button>
+      <button type="button" id="btnOpenTower" class="solo">Torre en Solitario</button>
+      <button type="button" id="btnOpenVs" class="primary">Multijugador</button>
+      <button type="button" id="btnOpenInfo" class="ghost">Información y Reglas</button>
     </div>
 
-    <div id="soloSetupBox" class="subview-card" hidden>
+    <!-- Partida en Solitario (modo libre por nivel/dificultad) -->
+    <div id="freeSoloSetupBox" class="subview-card" hidden>
       <div class="subview-header">
-        <span class="subview-title">Torre Básica</span>
-        <button type="button" id="btnBackFromSolo" class="ghost mini-back">← Volver</button>
+        <span class="subview-title">Partida en Solitario</span>
+        <button type="button" id="btnBackFromFreeSolo" class="ghost mini-back">← Volver</button>
+      </div>
+      <div class="panel-title">Elige la dificultad</div>
+      <div class="diff-grid">
+        <button type="button" class="choice-btn diff-btn" data-diff="easy">Fácil</button>
+        <button type="button" class="choice-btn diff-btn active" data-diff="normal">Moderado</button>
+        <button type="button" class="choice-btn diff-btn" data-diff="hard">Difícil</button>
+        <button type="button" class="choice-btn diff-btn" data-diff="extreme">Extremo</button>
+      </div>
+      <div class="diff-info" id="diffInfoFree">5 colores · Diamantes 28%</div>
+      <button type="button" id="btnStartFreeSolo" class="start-btn" style="width:100%;">Iniciar partida</button>
+    </div>
+
+    <!-- Torre en Solitario (1-100) -->
+    <div id="towerSetupBox" class="subview-card" hidden>
+      <div class="subview-header">
+        <span class="subview-title">Torre en Solitario</span>
+        <button type="button" id="btnBackFromTower" class="ghost mini-back">← Volver</button>
       </div>
 
       <div class="tower-banner">
@@ -313,24 +365,21 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         </div>
         <div class="tower-goal-txt">
           <div class="tower-floor-sub" id="towerFloorSub">Piso 1</div>
-          <div id="towerGoalSummary">Meta: 120 pts · 24 jugadas</div>
+          <div id="towerGoalSummary">Meta: 110 pts · 28 jugadas</div>
         </div>
       </div>
 
-      <div class="panel-title">Base de dificultad</div>
-      <div class="diff-grid" data-diff-group="solo">
-        <button type="button" class="choice-btn diff-btn" data-diff="easy">Fácil</button>
-        <button type="button" class="choice-btn diff-btn active" data-diff="normal">Moderado</button>
-        <button type="button" class="choice-btn diff-btn" data-diff="hard">Difícil</button>
-        <button type="button" class="choice-btn diff-btn" data-diff="extreme">Extremo</button>
+      <div class="tower-rules-box">
+        <strong>Reglas de la Torre (Pisos 1–100):</strong> Avanzas piso a piso cumpliendo su meta o sobreviviendo al cronómetro. Pisos 1–20 sin basura; desde el 21 entra basura suave; pisos 20, 40, 60, 80 y 100 son pruebas de resistencia con basura. Tu progreso se guarda automáticamente.
       </div>
-      <div class="diff-info" id="diffInfoSolo">5 colores · Diamantes 28%</div>
-      <button type="button" id="btnStartSolo" class="start-btn" style="width:100%;">Entrar al piso</button>
+
+      <button type="button" id="btnEnterTowerBrief" class="start-btn" style="width:100%;">Continuar en Piso 1</button>
     </div>
 
+    <!-- Multijugador -->
     <div id="vsSetupBox" class="subview-card" hidden>
       <div class="subview-header">
-        <span class="subview-title">Multijugador en línea</span>
+        <span class="subview-title">Multijugador</span>
         <button type="button" id="btnBackFromVs" class="ghost mini-back">← Volver</button>
       </div>
 
@@ -358,6 +407,36 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         </div>
         <div class="room-list" id="publicRoomsList">
           <div class="empty-rooms">Cargando salas...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Información y Reglas -->
+    <div id="infoBox" class="subview-card" hidden>
+      <div class="subview-header">
+        <span class="subview-title">Información y Reglas</span>
+        <button type="button" id="btnBackFromInfo" class="ghost mini-back">← Volver</button>
+      </div>
+      <div class="info-scroll">
+        <div class="info-sec">
+          <h3>Partida en Solitario</h3>
+          <p>Modo libre sin pisos ni límite de tiempo. Eliges dificultad y buscas la mayor puntuación posible haciendo cadenas con diamantes.</p>
+        </div>
+        <div class="info-sec">
+          <h3>Torre en Solitario (Pisos 1–100)</h3>
+          <p>Progresión guardada con dificultad base Moderada. Los pisos 1–20 no tienen basura; desde el piso 21 cae basura periódica suave; cada 20 pisos (20, 40, 60, 80 y 100) hay prueba de resistencia cronometrada con basura.</p>
+        </div>
+        <div class="info-sec">
+          <h3>Multijugador (1v1, 3P y 4P 2v2)</h3>
+          <p>Explotar cuadrados conectados a diamantes envía bloques basura de esos mismos colores a los rivales. En 4P juegan 2 vs 2; en 3P todos contra todos. Si te retiras de una partida en curso se marca como retirada y el rival gana.</p>
+        </div>
+        <div class="info-sec">
+          <h3>Rangos Romanos y Títulos Online</h3>
+          <p><strong>Rango Romano:</strong> refleja tu nivel de avance en la Torre (I, II, III... hasta C). <strong>Título Online:</strong> se calcula con tus victorias y derrotas en multijugador (Grieta, Ruptura, Devastación y Apocalipsis).</p>
+        </div>
+        <div class="info-sec">
+          <h3>Creadores</h3>
+          <p><strong>Rein6</strong> (diseño, ideas y pruebas) y <strong>Gemini</strong> (desarrollo y programación).</p>
         </div>
       </div>
     </div>
@@ -420,7 +499,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
     </div>
 
     <div class="panel-title">Dificultad</div>
-    <div class="diff-grid" data-diff-group="vs">
+    <div class="diff-grid">
       <button type="button" class="choice-btn diff-btn" data-diff="easy">Fácil</button>
       <button type="button" class="choice-btn diff-btn active" data-diff="normal">Moderado</button>
       <button type="button" class="choice-btn diff-btn" data-diff="hard">Difícil</button>
@@ -442,6 +521,45 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
     <p class="room-sub">Ingresa el código de 4 caracteres de la sala privada</p>
     <input id="joinCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off" inputmode="text">
     <button type="button" id="btnJoin" class="primary">Entrar a la sala</button>
+  </div>
+</div>
+
+<!-- Modal Previo a Piso de Torre -->
+<div id="towerBriefModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="subview-header">
+      <span class="subview-title" id="briefTitle">Piso 1</span>
+      <button type="button" id="btnCloseBriefModal" class="ghost mini-back">✕</button>
+    </div>
+    <div class="brief-box" id="briefBody"></div>
+    <button type="button" id="btnLaunchTowerFloor" class="start-btn">Comenzar piso</button>
+  </div>
+</div>
+
+<!-- Modal Detalle del Título Online -->
+<div id="titleInfoModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="subview-header">
+      <span class="subview-title">Título Multijugador</span>
+      <button type="button" id="btnCloseTitleModal" class="ghost mini-back">✕</button>
+    </div>
+    <div class="title-breakdown" id="titleInfoBody"></div>
+    <button type="button" id="btnOkTitleModal" class="primary">Entendido</button>
+  </div>
+</div>
+
+<!-- Modal Propio de Confirmación / Aviso -->
+<div id="customDialogModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="subview-header">
+      <span class="subview-title" id="dialogTitle">Confirmar</span>
+      <button type="button" id="btnCloseDialogModal" class="ghost mini-back">✕</button>
+    </div>
+    <div class="brief-box" id="dialogMessage"></div>
+    <div class="modal-actions-row" id="dialogButtonsRow">
+      <button type="button" id="btnDialogCancel" class="ghost">Cancelar</button>
+      <button type="button" id="btnDialogConfirm" class="danger-btn">Aceptar</button>
+    </div>
   </div>
 </div>
 
@@ -478,7 +596,6 @@ const MATCHUP_SECONDS = 7;
 const TOWER_MAX_FLOOR = 100;
 const TOWER_STORAGE_KEY = 'prismclash-tower-v1';
 
-/* Jefes de resistencia cada 20 pisos (en segundos) */
 const BOSS_TIMERS = {
   20:  3 * 60,
   40:  5 * 60,
@@ -511,10 +628,36 @@ let diaChance = DIFFICULTIES.normal.diaChance;
 const QUEUE_LEN = 6;
 const MAX_GARBAGE = 12;
 const GARBAGE_LEAD_MS = 2300;
+const HIGHSCORE_KEY = 'prismclash-highscore';
 const PROFILE_KEY = 'prismclash-profile';
 
 /* =========================================================
-   CONVERSIÓN A NÚMEROS ROMANOS Y PROGRESO DE TORRE
+   MODAL PROPIO (REEMPLAZA VENTANAS NATIVAS DEL NAVEGADOR)
+   ========================================================= */
+let pendingDialogCallback = null;
+
+function openCustomDialog({ title = 'Aviso', message = '', confirmText = 'Aceptar', cancelText = 'Cancelar', danger = true, onConfirm = null }){
+  document.getElementById('dialogTitle').textContent = title;
+  document.getElementById('dialogMessage').textContent = message;
+  const btnOk = document.getElementById('btnDialogConfirm');
+  const btnCancel = document.getElementById('btnDialogCancel');
+  btnOk.textContent = confirmText;
+  btnOk.className = danger ? 'danger-btn' : 'primary';
+  btnCancel.textContent = cancelText;
+  btnCancel.hidden = !cancelText;
+  pendingDialogCallback = onConfirm;
+  document.getElementById('customDialogModal').hidden = false;
+}
+
+function closeCustomDialog(runConfirm = false){
+  const cb = pendingDialogCallback;
+  pendingDialogCallback = null;
+  document.getElementById('customDialogModal').hidden = true;
+  if (runConfirm && typeof cb === 'function') cb();
+}
+
+/* =========================================================
+   NÚMEROS ROMANOS Y PROGRESO DE TORRE
    ========================================================= */
 function toRoman(num){
   let n = Math.max(1, Math.min(3999, Math.floor(Number(num) || 1)));
@@ -553,29 +696,23 @@ function saveTowerProgress(){
 }
 
 function getTowerLevelRoman(clearedFloors = towerProg.clearedFloors){
-  /* Nivel de torre en romano basado en pisos completados (mínimo I, hasta C) */
   const lv = Math.max(1, Math.min(TOWER_MAX_FLOOR, (Number(clearedFloors) || 0) + 1));
   return toRoman(lv);
-}
-
-function isBossFloor(floor){
-  return Boolean(BOSS_TIMERS[floor]);
 }
 
 function getFloorConfig(floor){
   const f = Math.max(1, Math.min(TOWER_MAX_FLOOR, floor));
   if (BOSS_TIMERS[f]){
-    const tier = f / 20; // 1..5
+    const tier = f / 20;
     return {
       floor: f,
       isBoss: true,
       seconds: BOSS_TIMERS[f],
-      dropEveryMoves: Math.max(4, 9 - tier),
-      garbageCount: Math.min(4, 1 + Math.floor((tier + 1) / 2))
+      dropEveryMoves: Math.max(5, 10 - tier),
+      garbageCount: Math.min(3, 1 + Math.floor(tier / 2))
     };
   }
 
-  /* Pisos normales 1..100: meta progresiva suave y límite de jugadas amplio */
   const targetScore = Math.round(110 + (f - 1) * 42 + Math.pow(f - 1, 1.32) * 4);
   const movesLimit = Math.max(18, 28 - Math.floor((f - 1) / 15));
   const softGarbage = f > 20;
@@ -604,7 +741,7 @@ function renderTowerUI(){
   const f = towerProg.currentFloor;
   const cfg = getFloorConfig(f);
   document.getElementById('towerRomanHero').textContent = toRoman(f);
-  document.getElementById('towerFloorSub').textContent = `Piso ${f}${cfg.isBoss ? ' · JEFE' : ''}`;
+  document.getElementById('towerFloorSub').textContent = `Piso ${f}`;
   if (cfg.isBoss){
     document.getElementById('towerGoalSummary').textContent =
       `Resiste ${formatClock(cfg.seconds)} con basura`;
@@ -612,10 +749,39 @@ function renderTowerUI(){
     document.getElementById('towerGoalSummary').textContent =
       `Meta: ${cfg.targetScore} pts · ${cfg.movesLimit} jugadas`;
   }
+  document.getElementById('btnEnterTowerBrief').textContent = `Continuar en Piso ${f}`;
+}
+
+function openTowerBriefModal(){
+  const f = towerProg.currentFloor;
+  const cfg = getFloorConfig(f);
+  document.getElementById('briefTitle').textContent = `Piso ${f}`;
+  const body = document.getElementById('briefBody');
+
+  if (cfg.isBoss){
+    body.innerHTML = `
+      <span class="brief-badge boss">PRUEBA DE RESISTENCIA · ${formatClock(cfg.seconds)}</span>
+      <div><strong>Objetivo:</strong> aguanta hasta que el cronómetro llegue a 0:00 sin que se llene el tablero.</div>
+      <div><strong>A qué te enfrentas:</strong> caen ${cfg.garbageCount} bloque(s) de basura cada ${cfg.dropEveryMoves} jugadas a ritmo sostenido.</div>
+    `;
+  } else if (f <= 20){
+    body.innerHTML = `
+      <span class="brief-badge">PISO NORMAL · SIN BASURA</span>
+      <div><strong>Objetivo:</strong> alcanza ${cfg.targetScore} puntos en máximo ${cfg.movesLimit} jugadas.</div>
+      <div><strong>A qué te enfrentas:</strong> tablero limpio sin basura entrante; enfócate en conectar diamantes y encadenar colores.</div>
+    `;
+  } else {
+    body.innerHTML = `
+      <span class="brief-badge">PISO NORMAL · BASURA SUAVE</span>
+      <div><strong>Objetivo:</strong> alcanza ${cfg.targetScore} puntos en máximo ${cfg.movesLimit} jugadas.</div>
+      <div><strong>A qué te enfrentas:</strong> caen ${cfg.garbageCount} bloque(s) de basura cada ${cfg.dropEveryMoves} jugadas mientras buscas llegar a la meta.</div>
+    `;
+  }
+  document.getElementById('towerBriefModal').hidden = false;
 }
 
 /* =========================================================
-   PERFIL, HISTORIAL (V / D / RETIRADAS) Y RANGOS ONLINE
+   PERFIL, HISTORIAL (V / D / RETIRADAS) Y TÍTULOS ONLINE
    ========================================================= */
 function cleanPlayerName(rawName){
   return String(rawName || 'JUGADOR').replace(/[^a-zA-Z0-9 _-]/g, '').trim().slice(0, 8) || 'JUGADOR';
@@ -626,12 +792,13 @@ function loadProfile(){
     const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
     return {
       name: cleanPlayerName(raw.name),
+      hasCustomName: Boolean(raw.hasCustomName),
       wins: Math.max(0, parseInt(raw.wins || 0, 10) || 0),
       losses: Math.max(0, parseInt(raw.losses || 0, 10) || 0),
       retreats: Math.max(0, parseInt(raw.retreats || 0, 10) || 0)
     };
   } catch (e) {
-    return { name: 'JUGADOR', wins: 0, losses: 0, retreats: 0 };
+    return { name: 'JUGADOR', hasCustomName: false, wins: 0, losses: 0, retreats: 0 };
   }
 }
 
@@ -648,7 +815,6 @@ function getDecidedTotal(w = profile.wins, l = profile.losses){
   return Math.max(0, w) + Math.max(0, l);
 }
 
-/* Título online basado en victorias + derrotas (retiradas quedan como marca aparte) */
 function getTitleForStats(wins, losses){
   const w = Math.max(0, parseInt(wins || 0, 10) || 0);
   const l = Math.max(0, parseInt(losses || 0, 10) || 0);
@@ -660,6 +826,26 @@ function getTitleForStats(wins, losses){
   if (w >= 5 && decided >= 10 && winRate >= 55) return 'Devastación ★★★';
   if (winRate >= 35) return 'Ruptura ★★';
   return 'Grieta ★';
+}
+
+function openTitleInfoModal(){
+  const w = profile.wins;
+  const l = profile.losses;
+  const r = profile.retreats;
+  const decided = w + l;
+  const rate = decided > 0 ? ((w / decided) * 100).toFixed(1) : '0.0';
+  const currentTitle = getTitleForStats(w, l);
+
+  document.getElementById('titleInfoBody').innerHTML = `
+    <div class="title-current-line">Título actual: ${escapeHtml(currentTitle)}</div>
+    <div><strong>Tu registro:</strong> ${w} Victorias · ${l} Derrotas (${rate}% de efectividad sobre ${decided} partidas decididas). Las ${r} retiradas se muestran como marca de huida y no entran al cálculo.</div>
+    <div><strong>Cómo se determinan:</strong><br>
+    • <strong>Grieta ★:</strong> menos de 2 victorias o menos del 35%.<br>
+    • <strong>Ruptura ★★:</strong> 2+ victorias y 35%+ de efectividad.<br>
+    • <strong>Devastación ★★★:</strong> 5+ victorias, 10+ partidas y 55%+.<br>
+    • <strong>Apocalipsis ★★★★:</strong> 12+ victorias, 20+ partidas y 70%+.</div>
+  `;
+  document.getElementById('titleInfoModal').hidden = false;
 }
 
 function renderProfileUI(){
@@ -686,7 +872,7 @@ function applyDifficulty(diffKey){
     btn.classList.toggle('active', btn.dataset.diff === diffKey);
   });
   const infoText = `${colorCount} colores · Diamantes ${Math.round(diaChance * 100)}%`;
-  document.getElementById('diffInfoSolo').textContent = infoText;
+  document.getElementById('diffInfoFree').textContent = infoText;
   document.getElementById('diffInfoVs').textContent = infoText;
   updateOppSideMeta();
 }
@@ -720,9 +906,12 @@ function updateRoomCreationButtons(){
 
 function showLobbySubmenu(view){
   document.getElementById('mainMenuBox').hidden = (view !== 'main');
-  document.getElementById('soloSetupBox').hidden = (view !== 'solo');
+  document.getElementById('freeSoloSetupBox').hidden = (view !== 'free_solo');
+  document.getElementById('towerSetupBox').hidden = (view !== 'tower');
   document.getElementById('vsSetupBox').hidden = (view !== 'vs');
-  if (view === 'solo') {
+  document.getElementById('infoBox').hidden = (view !== 'info');
+
+  if (view === 'tower') {
     renderTowerUI();
   }
   if (view === 'vs') {
@@ -783,7 +972,7 @@ let bossSecondsLeft = 0;
 let bossTicker = null;
 
 let flash = null;
-let mode = 'solo';
+let mode = 'free_solo'; // 'free_solo' | 'tower' | 'vs'
 let score = 0;
 let resultRecorded = false;
 let myRematchWanted = false;
@@ -1292,10 +1481,10 @@ async function resolveChains(){
     }
     sendBoardState(true);
 
-    if (mode === 'solo'){
+    if (mode !== 'vs'){
       score += wave.remove.size * 10 * chain;
       updateScoreUI();
-      if (towerFloorCfg && !towerFloorCfg.isBoss && score >= towerFloorCfg.targetScore){
+      if (mode === 'tower' && towerFloorCfg && !towerFloorCfg.isBoss && score >= towerFloorCfg.targetScore){
         completeTowerFloor();
         return;
       }
@@ -1322,7 +1511,7 @@ function emitBurstGarbage(blocks){
 }
 
 /* =========================================================
-   COLA DE BASURA ENTRANTE Y BASURA DE TORRE (JEFE / PISO 21+)
+   COLA DE BASURA ENTRANTE Y BASURA DE TORRE
    ========================================================= */
 function renderIncomingWavesUI(){
   const box = document.getElementById('oppGarbageQueue');
@@ -1487,7 +1676,7 @@ function stopBossTimer(){
 
 function startBossTimerIfNeeded(){
   stopBossTimer();
-  if (mode !== 'solo' || !towerFloorCfg || !towerFloorCfg.isBoss) return;
+  if (mode !== 'tower' || !towerFloorCfg || !towerFloorCfg.isBoss) return;
   bossSecondsLeft = towerFloorCfg.seconds;
   updateScoreUI();
 
@@ -1516,17 +1705,13 @@ function completeTowerFloor(){
   if (completedFloor >= TOWER_MAX_FLOOR){
     towerProg.currentFloor = TOWER_MAX_FLOOR;
     saveTowerProgress();
-    showOverlay(`¡Torre ${toRoman(TOWER_MAX_FLOOR)} superada!`, false, 'Completaste el piso 100 de la Torre Básica');
+    showOverlay(`¡Torre ${toRoman(TOWER_MAX_FLOOR)} superada!`, false, 'Completaste el piso 100');
     return;
   }
 
   towerProg.currentFloor = completedFloor + 1;
   saveTowerProgress();
-  showOverlay(
-    `Piso ${completedFloor} superado`,
-    true,
-    `Siguiente: ${toRoman(towerProg.currentFloor)} · Piso ${towerProg.currentFloor}`
-  );
+  showOverlay(`Piso ${completedFloor} superado`, true, `Piso ${towerProg.currentFloor}`);
 }
 
 /* =========================================================
@@ -1587,8 +1772,7 @@ async function doDrop(){
     if (!playing || gameOver) return;
     if (checkNoMoves()) { doLose(); return; }
 
-    /* Lógica de jugadas y basura periódica en Torre */
-    if (mode === 'solo' && towerFloorCfg){
+    if (mode === 'tower' && towerFloorCfg){
       movesUsed += 1;
       if (towerFloorCfg.dropEveryMoves > 0 && movesUsed % towerFloorCfg.dropEveryMoves === 0){
         const blocks = Array.from({ length: towerFloorCfg.garbageCount }, () =>
@@ -1852,7 +2036,7 @@ function updateScoreUI(){
   const netEl = document.getElementById('netLabel');
   if (!el || !netEl) return;
 
-  if (mode === 'solo' && towerFloorCfg){
+  if (mode === 'tower' && towerFloorCfg){
     el.hidden = false;
     netEl.textContent = `${toRoman(towerFloorCfg.floor)} · Piso ${towerFloorCfg.floor}`;
     if (towerFloorCfg.isBoss){
@@ -1863,6 +2047,11 @@ function updateScoreUI(){
       const remMoves = Math.max(0, towerFloorCfg.movesLimit - movesUsed);
       el.textContent = `${score}/${towerFloorCfg.targetScore} · ${remMoves}j`;
     }
+  } else if (mode === 'free_solo'){
+    el.hidden = false;
+    el.classList.remove('boss-timer');
+    netEl.textContent = 'solitario';
+    el.textContent = `${score} pts`;
   } else {
     el.hidden = true;
     el.classList.remove('boss-timer');
@@ -2441,13 +2630,16 @@ function sendBoardState(force = false) {
    ========================================================= */
 function startGame(newMode){
   if (playing) return;
-  mode = newMode || 'solo';
+  mode = newMode || 'free_solo';
+  if (mode === 'tower') {
+    applyDifficulty('normal');
+  }
   armBackGuard();
   document.getElementById('lobby').hidden = true;
   document.getElementById('game').hidden  = false;
-  document.getElementById('netLabel').textContent = mode === 'solo'
+  document.getElementById('netLabel').textContent = mode === 'tower'
     ? `${toRoman(towerProg.currentFloor)} · Piso ${towerProg.currentFloor}`
-    : `sala ${activeRoomCode}`;
+    : (mode === 'free_solo' ? 'solitario' : `sala ${activeRoomCode}`);
   document.getElementById('oppSideBox').hidden = (mode !== 'vs');
   updateScoreUI();
 
@@ -2484,7 +2676,7 @@ function resetGame(){
   score = 0;
   movesUsed = 0;
 
-  if (mode === 'solo'){
+  if (mode === 'tower'){
     towerFloorCfg = getFloorConfig(towerProg.currentFloor);
     startBossTimerIfNeeded();
   } else {
@@ -2523,9 +2715,20 @@ function doLose(){
   clearIncomingWaves();
   gameOver = true; playing = false; droppingPiece = false;
 
-  if (mode === 'solo'){
+  if (mode === 'free_solo'){
+    const high = parseInt(localStorage.getItem(HIGHSCORE_KEY) || '0', 10);
+    if (score > high){
+      localStorage.setItem(HIGHSCORE_KEY, String(score));
+      showOverlay('¡Récord! ' + score + ' pts', true);
+    } else {
+      showOverlay('Fin · ' + score + ' pts', true);
+    }
+    return;
+  }
+
+  if (mode === 'tower'){
     const fLabel = towerFloorCfg ? `Piso ${towerFloorCfg.floor}` : 'Torre';
-    showOverlay(`Fallaste · ${fLabel}`, true, 'Reintenta este piso cuando quieras');
+    showOverlay(`Fallaste · ${fLabel}`, true, 'Reintenta este piso');
     return;
   }
 
@@ -2572,7 +2775,7 @@ function showOverlay(msg, allowRematch = true, subMsg = ''){
   const btnRem = document.getElementById('btnRematch');
   btnRem.hidden = !allowRematch;
   btnRem.disabled = false;
-  btnRem.textContent = mode === 'solo' ? 'Siguiente / Reintentar' : 'Revancha';
+  btnRem.textContent = mode === 'vs' ? 'Revancha' : (mode === 'tower' ? 'Continuar' : 'Jugar de nuevo');
   document.getElementById('btnMenu').hidden = false;
   document.getElementById('btnMenu').disabled = false;
 
@@ -2596,32 +2799,65 @@ window.addEventListener('load', () => {
 
   renderProfileUI();
   renderTowerUI();
-  applyDifficulty(currentDiff);
+  applyDifficulty('normal');
   applyPlayerMode(targetPlayers);
   applyVisibility(roomVisibility);
   showLobbySubmenu('main');
 
-  document.getElementById('btnToggleProfile').addEventListener('click', () => {
-    const card = document.getElementById('profileCard');
-    card.hidden = !card.hidden;
-    if (!card.hidden) document.getElementById('playerNameInput').focus();
+  document.getElementById('btnEditName').addEventListener('click', () => {
+    const box = document.getElementById('nameEditorBox');
+    box.hidden = !box.hidden;
+    if (!box.hidden) {
+      const inp = document.getElementById('playerNameInput');
+      inp.value = profile.name;
+      inp.focus();
+    }
+  });
+
+  document.getElementById('btnCancelName').addEventListener('click', () => {
+    document.getElementById('nameEditorBox').hidden = true;
   });
 
   document.getElementById('btnSaveName').addEventListener('click', () => {
     const inp = document.getElementById('playerNameInput');
     profile.name = cleanPlayerName(inp.value);
+    profile.hasCustomName = true;
     saveProfile();
-    document.getElementById('profileCard').hidden = true;
+    document.getElementById('nameEditorBox').hidden = true;
   });
 
-  document.getElementById('btnOpenSolo').addEventListener('click', () => showLobbySubmenu('solo'));
+  document.getElementById('lobbyPlayerTitle').addEventListener('click', openTitleInfoModal);
+  document.getElementById('btnCloseTitleModal').addEventListener('click', () => {
+    document.getElementById('titleInfoModal').hidden = true;
+  });
+  document.getElementById('btnOkTitleModal').addEventListener('click', () => {
+    document.getElementById('titleInfoModal').hidden = true;
+  });
+
+  document.getElementById('btnDialogConfirm').addEventListener('click', () => closeCustomDialog(true));
+  document.getElementById('btnDialogCancel').addEventListener('click', () => closeCustomDialog(false));
+  document.getElementById('btnCloseDialogModal').addEventListener('click', () => closeCustomDialog(false));
+
+  document.getElementById('btnOpenFreeSolo').addEventListener('click', () => showLobbySubmenu('free_solo'));
+  document.getElementById('btnOpenTower').addEventListener('click', () => showLobbySubmenu('tower'));
   document.getElementById('btnOpenVs').addEventListener('click', () => showLobbySubmenu('vs'));
-  document.getElementById('btnBackFromSolo').addEventListener('click', () => showLobbySubmenu('main'));
-  document.getElementById('btnBackFromVs').addEventListener('click', () => {
-    goToMenu('main');
-  });
+  document.getElementById('btnOpenInfo').addEventListener('click', () => showLobbySubmenu('info'));
 
-  document.getElementById('btnStartSolo').addEventListener('click', () => startGame('solo'));
+  document.getElementById('btnBackFromFreeSolo').addEventListener('click', () => showLobbySubmenu('main'));
+  document.getElementById('btnBackFromTower').addEventListener('click', () => showLobbySubmenu('main'));
+  document.getElementById('btnBackFromInfo').addEventListener('click', () => showLobbySubmenu('main'));
+  document.getElementById('btnBackFromVs').addEventListener('click', () => goToMenu('main'));
+
+  document.getElementById('btnStartFreeSolo').addEventListener('click', () => startGame('free_solo'));
+
+  document.getElementById('btnEnterTowerBrief').addEventListener('click', openTowerBriefModal);
+  document.getElementById('btnCloseBriefModal').addEventListener('click', () => {
+    document.getElementById('towerBriefModal').hidden = true;
+  });
+  document.getElementById('btnLaunchTowerFloor').addEventListener('click', () => {
+    document.getElementById('towerBriefModal').hidden = true;
+    startGame('tower');
+  });
 
   document.getElementById('btnOpenCreateModal').addEventListener('click', () => {
     if (activeRoomCode || peer) return;
@@ -2684,15 +2920,30 @@ window.addEventListener('load', () => {
 
   document.getElementById('btnBack').addEventListener('click', () => {
     if (!playing && !gameOver) return;
-    const msg = (mode === 'vs' && playing && !gameOver)
-      ? '¿Retirarte de la partida? Contará como retirada.'
-      : '¿Abandonar la partida y volver al menú?';
-    if (confirm(msg)) {
-      if (mode === 'vs' && playing && !gameOver) {
-        recordMatchRetreat();
+    const isActiveVs = (mode === 'vs' && playing && !gameOver);
+    openCustomDialog({
+      title: isActiveVs ? 'Retirarse de la batalla' : 'Salir de la partida',
+      message: isActiveVs
+        ? 'Si abandonas ahora se contará como retirada y el rival ganará.'
+        : '¿Quieres volver al menú principal?',
+      confirmText: isActiveVs ? 'Retirarme' : 'Salir',
+      cancelText: 'Seguir jugando',
+      danger: true,
+      onConfirm: () => {
+        if (isActiveVs) {
+          recordMatchRetreat();
+          if (isRoomHost) {
+            const me = roomPlayers.find(p => p.id === myClientId);
+            if (me) me.alive = false;
+            broadcastRoomState();
+            evaluateMatchEndCondition();
+          } else if (hostConn && hostConn.open) {
+            try { hostConn.send({ t: 'lose', id: myClientId }); } catch (e) {}
+          }
+        }
+        goToMenu('main');
       }
-      goToMenu('main');
-    }
+    });
   });
 
   document.getElementById('btnLeaveRoom')?.addEventListener('click', () => {
@@ -2700,7 +2951,7 @@ window.addEventListener('load', () => {
   });
 
   document.getElementById('btnRematch').addEventListener('click', () => {
-    if (mode === 'solo'){ resetGame(); return; }
+    if (mode === 'free_solo' || mode === 'tower'){ resetGame(); return; }
     if (!hasActiveOpponentCounterpart()){
       goToMenu('vs');
       document.getElementById('status').textContent = 'La contraparte ya no está conectada.';
@@ -2755,6 +3006,9 @@ function goToMenu(targetView = 'main'){
   document.getElementById('matchupOverlay').hidden = true;
   document.getElementById('createRoomModal').hidden = true;
   document.getElementById('privateRoomModal').hidden = true;
+  document.getElementById('towerBriefModal').hidden = true;
+  document.getElementById('titleInfoModal').hidden = true;
+  document.getElementById('customDialogModal').hidden = true;
   document.getElementById('game').hidden = true;
   document.getElementById('lobby').hidden = false;
   document.getElementById('oppSideBox').hidden = true;
