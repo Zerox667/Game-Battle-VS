@@ -67,7 +67,6 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   background:#070b14;color:#fff;font-size:15px;font-weight:700;letter-spacing:1px;}
 .name-input:focus{outline:none;border-color:#3fa9ff;}
 
-/* Modales de Crear Sala y Sala Privada */
 .modal-backdrop{position:fixed;inset:0;background:#04070ed9;backdrop-filter:blur(5px);
   display:flex;align-items:center;justify-content:center;padding:16px;z-index:60;}
 .modal-backdrop[hidden]{display:none!important;}
@@ -155,7 +154,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   background:linear-gradient(135deg,#ffffffaa,transparent 55%),var(--c);}
 
 /* Columna lateral de rivales */
-#oppSideBox{position:absolute;right:0;width:96px;
+#oppSideBox{position:absolute;right:0;width:98px;
   display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;
   z-index:10;pointer-events:none;gap:4px;}
 #oppSideBox[hidden]{display:none !important;}
@@ -168,10 +167,14 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .opp-meta-rec{width:100%;font-size:8.5px;font-weight:700;color:#3ddc84;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.opp-garbage-pill{width:100%;font-size:8.5px;font-weight:800;color:#ff6b7a;
-  background:#2a1118;border:1px solid #692430;border-radius:6px;padding:2px 4px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.opp-garbage-pill[hidden]{display:none !important;}
+
+#oppGarbageQueue{width:100%;display:flex;flex-direction:column;gap:2px;flex-shrink:0;}
+#oppGarbageQueue:empty{display:none;}
+.garbage-queue-lbl{font-size:7.5px;font-weight:800;color:#ff9aa5;text-align:center;letter-spacing:0.3px;}
+.garbage-chips-row{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;}
+.garbage-chip{font-size:8.5px;font-weight:900;color:#ffd8de;
+  background:#2d1119;border:1px solid #7d293b;border-radius:6px;
+  padding:1px 5px;line-height:1.25;}
 
 #oppBoardsGrid{width:100%;flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:4px;align-content:end;}
 #oppBoardsGrid.count-1{grid-template-rows:minmax(0, 128px);align-content:end;}
@@ -351,7 +354,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
           <div class="opp-meta-rec" id="oppSideRecord">0V · 0D · 0R</div>
           <div class="opp-meta-sub" id="oppSideDiff">MOD · 5 col</div>
           <div class="opp-meta-sub" id="oppSidePing">PING --</div>
-          <div class="opp-garbage-pill" id="oppGarbagePill" hidden>+0 BLOQUES</div>
+          <div id="oppGarbageQueue"></div>
         </div>
         <div id="oppBoardsGrid" class="count-1"></div>
       </div>
@@ -465,8 +468,8 @@ let activeColors = ALL_COLORS.slice(0, DIFFICULTIES.normal.colors);
 let diaChance = DIFFICULTIES.normal.diaChance;
 
 const QUEUE_LEN = 6;
-const MAX_GARBAGE = 6;
-const GARBAGE_DELAY_MS = 1000;
+const MAX_GARBAGE = 8;
+const GARBAGE_LEAD_MS = 2500;
 const HIGHSCORE_KEY = 'prismclash-highscore';
 const PROFILE_KEY = 'prismclash-profile';
 
@@ -504,7 +507,6 @@ function getTotalMatches(w = profile.wins, l = profile.losses, r = profile.retre
   return (Math.max(0, w) + Math.max(0, l) + Math.max(0, r));
 }
 
-/* Rangos de peor a mejor: Grieta ★ -> Ruptura ★★ -> Devastación ★★★ -> Apocalipsis ★★★★ */
 function getTitleForStats(wins, losses, retreats = 0){
   const w = Math.max(0, parseInt(wins || 0, 10) || 0);
   const l = Math.max(0, parseInt(losses || 0, 10) || 0);
@@ -622,15 +624,13 @@ window.addEventListener('popstate', () => {
    ESTADO DEL JUEGO Y MULTI-JUGADOR (2P / 3P / 4P)
    ========================================================= */
 let board, queue, sel = 0;
-let playing = false, gameOver = false, busy = false;
+let playing = false, gameOver = false, droppingPiece = false;
 let fallingPieces = [];
-let pendingGarbage = [];
-let garbageTimer = null;
-let countdownInterval = null;
-let pingInterval = null;
-let rematchTimeout = null;
-let lastPingMs = null;
+
+/* Cada entrada en incomingWaves es: { id, colorIdx, amount, arriveAt, timer } */
+let incomingWaves = [];
 let drainingGarbage = false;
+
 let flash = null;
 let mode = 'solo';
 let score = 0;
@@ -790,7 +790,7 @@ function loadPeerJS() {
 }
 
 /* =========================================================
-   LÓGICA DE EQUIPOS Y BASURA DIVIDIDA (2P / 3P / 4P)
+   LÓGICA DE EQUIPOS Y BASURA EN TIEMPO REAL
    ========================================================= */
 function getTeamCounts(){
   let a = 0, b = 0;
@@ -921,17 +921,6 @@ function syncRoomRoster(){
   }
 }
 
-function splitGarbageForRecipients(rawList, recipientCount){
-  if (!recipientCount || recipientCount <= 0) return [];
-  const out = [];
-  for (const [colorIdx, amount] of rawList){
-    const totalBlocks = Math.max(1, Number(amount) || 1);
-    const perTarget = Math.max(1, Math.round(totalBlocks / recipientCount));
-    out.push([colorIdx, Math.min(MAX_GARBAGE, perTarget)]);
-  }
-  return out;
-}
-
 function getRecipientIdsForSender(senderId){
   const sender = roomPlayers.find(p => p.id === senderId);
   if (!sender) return [];
@@ -945,18 +934,20 @@ function getRecipientIdsForSender(senderId){
     .map(p => p.id);
 }
 
-function routeGarbageFromSender(senderId, rawList){
-  if (!isRoomHost || !Array.isArray(rawList) || !rawList.length) return;
+/* Envía una tanda individual conforme ocurre cada explosión */
+function routeGarbageBurstFromSender(senderId, colorIdx, amount){
+  if (!isRoomHost) return;
+  const cleanAmt = Math.max(1, Math.min(MAX_GARBAGE, Math.round(Number(amount) || 1)));
   const targets = getRecipientIdsForSender(senderId);
   if (!targets.length) return;
-  const divided = splitGarbageForRecipients(rawList, targets.length);
+  const perTarget = Math.max(1, Math.round(cleanAmt / targets.length));
 
   for (const targetId of targets){
+    const payload = { t: 'garbage_burst', colorIdx: Number(colorIdx) || 0, amount: perTarget };
     if (targetId === myClientId){
-      pendingGarbage.push(...divided);
-      scheduleGarbageDrop();
+      enqueueIncomingWave(payload.colorIdx, payload.amount);
     } else if (guestConns[targetId] && guestConns[targetId].open){
-      try { guestConns[targetId].send({ t: 'garbage', list: divided }); } catch (e) {}
+      try { guestConns[targetId].send(payload); } catch (e) {}
     }
   }
 }
@@ -1002,7 +993,7 @@ function hasActiveOpponentCounterpart(){
 }
 
 function concludeLocalVsMatch(won){
-  if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
+  clearIncomingWaves();
   gameOver = true;
   playing = false;
   recordMatchOutcome(won);
@@ -1015,7 +1006,7 @@ function concludeLocalVsMatch(won){
 }
 
 /* =========================================================
-   TABLERO Y LÓGICA DE PIEZAS
+   TABLERO, CONDICIÓN DE DERROTA HORIZONTAL Y CADENAS
    ========================================================= */
 function emptyBoard(){
   return Array.from({length:ROWS}, () => Array(COLS).fill(null));
@@ -1033,18 +1024,16 @@ function applyGravity(){
   }
 }
 
-/* Pierde cuando ya no caben 2 piezas en ninguna parte del tablero */
-function checkNoMoves(){
-  let emptyCells = 0;
-  for (let r = 0; r < ROWS; r++){
-    for (let c = 0; c < COLS; c++){
-      if (!board[r][c]){
-        emptyCells++;
-        if (emptyCells >= 2) return false;
-      }
-    }
+/* Verifica si existe al menos un par de columnas adyacentes libres para bajar 2 figuras en horizontal */
+function canDropHorizontalPair(){
+  for (let c = 0; c < COLS - 1; c++){
+    if (!board[0][c] && !board[0][c + 1]) return true;
   }
-  return true;
+  return false;
+}
+
+function checkNoMoves(){
+  return !canDropHorizontalPair();
 }
 
 const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
@@ -1105,11 +1094,16 @@ function computeWave(){
 
   if (!remove.size) return null;
 
-  const garbage = [];
-  for (let i=0;i<activeColors.length;i++)
-    if (counts[i] > 0) garbage.push([i, Math.min(MAX_GARBAGE, counts[i])]);
-
-  return { remove, garbage };
+  let mainColor = 0;
+  let maxSquares = 0;
+  for (let i = 0; i < counts.length; i++){
+    if (counts[i] > maxSquares){
+      maxSquares = counts[i];
+      mainColor = i;
+    }
+  }
+  const garbageAmount = Math.max(1, Math.min(MAX_GARBAGE, maxSquares || 1));
+  return { remove, colorIdx: mainColor, amount: garbageAmount };
 }
 
 async function resolveChains(){
@@ -1133,8 +1127,9 @@ async function resolveChains(){
     if (mode === 'solo'){
       score += wave.remove.size * 10 * chain;
       updateScoreUI();
-    } else if (wave.garbage.length){
-      emitGeneratedGarbage(wave.garbage);
+    } else {
+      /* Envía de inmediato al explotar esta figura/grupo */
+      emitBurstGarbage(wave.colorIdx, wave.amount);
     }
 
     applyGravity();
@@ -1146,23 +1141,108 @@ async function resolveChains(){
   if (chainLabel) chainLabel.textContent = '';
 }
 
-function emitGeneratedGarbage(garbageList){
+function emitBurstGarbage(colorIdx, amount){
   if (mode !== 'vs') return;
   if (isRoomHost){
-    routeGarbageFromSender(myClientId, garbageList);
+    routeGarbageBurstFromSender(myClientId, colorIdx, amount);
   } else if (hostConn && hostConn.open){
-    try { hostConn.send({ t: 'garbage', list: garbageList }); } catch (e) {}
+    try { hostConn.send({ t: 'garbage_burst', colorIdx, amount }); } catch (e) {}
   }
 }
 
-function scheduleGarbageDrop(){
-  updateOppSideMeta();
+/* =========================================================
+   COLA DE BASURA ENTRANTE (+5 +3 +2 +4 +3...)
+   ========================================================= */
+function renderIncomingWavesUI(){
+  const box = document.getElementById('oppGarbageQueue');
+  if (!box) return;
+  if (!incomingWaves.length){
+    box.innerHTML = '';
+    return;
+  }
+  const chips = incomingWaves.map(w =>
+    `<span class="garbage-chip" style="border-color:${getColor(w.colorIdx)}">+${w.amount}</span>`
+  ).join('');
+  box.innerHTML = `<div class="garbage-queue-lbl">POR LLEGAR</div><div class="garbage-chips-row">${chips}</div>`;
+}
+
+function enqueueIncomingWave(colorIdx, amount){
   if (!playing || gameOver || mode !== 'vs') return;
-  if (garbageTimer) clearTimeout(garbageTimer);
-  garbageTimer = setTimeout(() => {
-    garbageTimer = null;
-    drainGarbage();
-  }, GARBAGE_DELAY_MS);
+  const cleanAmt = Math.max(1, Math.min(MAX_GARBAGE, Math.round(Number(amount) || 1)));
+  const wave = {
+    id: 'w_' + Math.random().toString(36).slice(2, 8),
+    colorIdx: Number(colorIdx) || 0,
+    amount: cleanAmt,
+    arriveAt: performance.now() + GARBAGE_LEAD_MS,
+    timer: null
+  };
+  wave.timer = setTimeout(() => {
+    wave.timer = null;
+    consumeIncomingWave(wave.id);
+  }, GARBAGE_LEAD_MS);
+
+  incomingWaves.push(wave);
+  renderIncomingWavesUI();
+}
+
+function clearIncomingWaves(){
+  for (const w of incomingWaves){
+    if (w.timer) clearTimeout(w.timer);
+  }
+  incomingWaves = [];
+  renderIncomingWavesUI();
+}
+
+async function consumeIncomingWave(waveId){
+  const idx = incomingWaves.findIndex(w => w.id === waveId);
+  if (idx < 0) return;
+  const [wave] = incomingWaves.splice(idx, 1);
+  if (wave && wave.timer) clearTimeout(wave.timer);
+  renderIncomingWavesUI();
+
+  if (!playing || gameOver || mode !== 'vs') return;
+  if (drainingGarbage || droppingPiece){
+    /* Reprograma brevemente si hay caída activa para no solapar animaciones */
+    setTimeout(() => {
+      if (playing && !gameOver && mode === 'vs') {
+        incomingWaves.unshift(wave);
+        renderIncomingWavesUI();
+        consumeIncomingWave(wave.id);
+      }
+    }, 120);
+    return;
+  }
+
+  drainingGarbage = true;
+  const safeColor = wave.colorIdx % activeColors.length;
+
+  for (let i = 0; i < wave.amount; i++){
+    if (!playing || gameOver) { drainingGarbage = false; return; }
+    const slot = pickLowestGarbageSlot();
+    if (slot.col < 0 || slot.row < 0){
+      drainingGarbage = false;
+      doLose();
+      return;
+    }
+    const item = { p: { c: safeColor, t: 'sq' }, col: slot.col, y: -1, target: slot.row };
+    fallingPieces.push(item);
+    await animateFallItems([item]);
+    const fIdx = fallingPieces.indexOf(item);
+    if (fIdx >= 0) fallingPieces.splice(fIdx, 1);
+    if (!board[slot.row][slot.col]){
+      board[slot.row][slot.col] = { c: safeColor, t: 'sq' };
+    }
+    sendBoardState(true);
+    if (navigator.vibrate) navigator.vibrate(6);
+    if (checkNoMoves()) { drainingGarbage = false; doLose(); return; }
+    await sleep(45);
+  }
+
+  await resolveChains();
+  sendBoardState(true);
+  drainingGarbage = false;
+  if (checkNoMoves()) { doLose(); return; }
+  renderIncomingWavesUI();
 }
 
 function pickLowestGarbageSlot(){
@@ -1181,54 +1261,11 @@ function pickLowestGarbageSlot(){
   return { col: bestCol, row: bestRow };
 }
 
-async function drainGarbage(){
-  if (!playing || gameOver || mode !== 'vs') return;
-  if (!pendingGarbage.length) { updateOppSideMeta(); return; }
-  if (drainingGarbage) {
-    scheduleGarbageDrop();
-    return;
-  }
-
-  drainingGarbage = true;
-  const list = pendingGarbage.splice(0);
-  updateOppSideMeta();
-
-  for (const [colorIdx, n] of list){
-    const safeColor = colorIdx % activeColors.length;
-    for (let i = 0; i < n; i++){
-      if (!playing || gameOver) { drainingGarbage = false; updateOppSideMeta(); return; }
-      const { col, row } = pickLowestGarbageSlot();
-      if (col < 0 || row < 0){ drainingGarbage = false; updateOppSideMeta(); doLose(); return; }
-
-      const item = { p: { c: safeColor, t: 'sq' }, col, y: -1, target: row };
-      fallingPieces.push(item);
-      animateFallItems([item]).then(() => {
-        const idx = fallingPieces.indexOf(item);
-        if (idx >= 0) fallingPieces.splice(idx, 1);
-        if (!board[row][col]){
-          board[row][col] = { c: safeColor, t: 'sq' };
-          sendBoardState(true);
-          if (checkNoMoves()) doLose();
-        }
-      });
-      if (navigator.vibrate) navigator.vibrate(6);
-      await sleep(55);
-    }
-  }
-
-  await resolveChains();
-  sendBoardState(true);
-  if (checkNoMoves()) { drainingGarbage = false; updateOppSideMeta(); doLose(); return; }
-  drainingGarbage = false;
-  updateOppSideMeta();
-
-  if (pendingGarbage.length) scheduleGarbageDrop();
-}
-
-/* Si alguna de las dos columnas seleccionadas ya está llena en la fila superior,
-   NO mueve las piezas automáticamente a otro lado: bloquea la bajada en esa posición */
+/* =========================================================
+   CAÍDA SEGURA SIN PIEZAS FLOTANTES
+   ========================================================= */
 async function doDrop(){
-  if (!playing || gameOver) return;
+  if (!playing || gameOver || droppingPiece) return;
   if (checkNoMoves()) { doLose(); return; }
 
   const col1 = sel;
@@ -1239,46 +1276,49 @@ async function doDrop(){
     return;
   }
 
-  const p1 = queue[sel];
-  const p2 = queue[sel + 1];
+  droppingPiece = true;
+  try {
+    const p1 = queue[sel];
+    const p2 = queue[sel + 1];
 
-  queue.splice(sel, 2);
-  queue.push(rndPiece(), rndPiece());
-  if (sel > QUEUE_LEN - 2) sel = Math.max(0, QUEUE_LEN - 2);
-  renderQueue();
+    queue.splice(sel, 2);
+    queue.push(rndPiece(), rndPiece());
+    if (sel > QUEUE_LEN - 2) sel = Math.max(0, QUEUE_LEN - 2);
+    renderQueue();
 
-  function findTarget(c, reservedRow = -1) {
-    for (let r = ROWS - 1; r >= 0; r--) {
-      if (r !== reservedRow && !board[r][c]) return r;
+    function findTarget(c, reservedRow = -1) {
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (r !== reservedRow && !board[r][c]) return r;
+      }
+      return -1;
     }
-    return -1;
-  }
 
-  const target1 = findTarget(col1);
-  if (target1 < 0) { if (checkNoMoves()) doLose(); return; }
-  const target2 = findTarget(col2, col1 === col2 ? target1 : -1);
+    const target1 = findTarget(col1);
+    if (target1 < 0) { if (checkNoMoves()) doLose(); return; }
+    const target2 = findTarget(col2, col1 === col2 ? target1 : -1);
 
-  const items = [{ p: p1, col: col1, y: -1, target: target1 }];
-  if (target2 >= 0) items.push({ p: p2, col: col2, y: -1, target: target2 });
+    const items = [{ p: p1, col: col1, y: -1, target: target1 }];
+    if (target2 >= 0) items.push({ p: p2, col: col2, y: -1, target: target2 });
 
-  fallingPieces.push(...items);
-  await animateFallItems(items);
-  for (const it of items){
-    const idx = fallingPieces.indexOf(it);
-    if (idx >= 0) fallingPieces.splice(idx, 1);
-    board[it.target][it.col] = it.p;
-  }
-  if (navigator.vibrate) navigator.vibrate(6);
-  sendBoardState(true);
+    fallingPieces.push(...items);
+    await animateFallItems(items);
 
-  if (checkNoMoves()) { doLose(); return; }
-  await resolveChains();
-  sendBoardState(true);
+    for (const it of items){
+      const idx = fallingPieces.indexOf(it);
+      if (idx >= 0) fallingPieces.splice(idx, 1);
+      board[it.target][it.col] = it.p;
+    }
 
-  if (checkNoMoves()) { doLose(); return; }
-  if (pendingGarbage.length && !drainingGarbage) {
-    if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
-    drainGarbage();
+    if (navigator.vibrate) navigator.vibrate(6);
+    sendBoardState(true);
+
+    if (checkNoMoves()) { doLose(); return; }
+    await resolveChains();
+    sendBoardState(true);
+
+    if (checkNoMoves()) { doLose(); return; }
+  } finally {
+    droppingPiece = false;
   }
 }
 
@@ -1288,7 +1328,7 @@ function animateFallItems(items){
   return new Promise(resolve => {
     const start = performance.now();
     const maxDist = Math.max(...items.map(it => it.target + 1));
-    const dur = Math.max(120, maxDist * 24);
+    const dur = Math.max(110, maxDist * 22);
     function step(t){
       const k = Math.min(1, (t-start)/dur);
       const ease = k * k;
@@ -1325,7 +1365,7 @@ function resize(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
 
   const isVs = mode === 'vs';
-  const oppWidth = isVs ? 102 : 0;
+  const oppWidth = isVs ? 104 : 0;
   const bottomPad = 4;
   const qHeight = 44;
   const gapBetween = 3;
@@ -1534,10 +1574,6 @@ function makeCode(){
   return s;
 }
 
-function getPendingGarbageCount(){
-  return pendingGarbage.reduce((acc, [, n]) => acc + n, 0);
-}
-
 function updateOppSideMeta(){
   const cfg = DIFFICULTIES[currentDiff] || DIFFICULTIES.normal;
   const me = roomPlayers.find(p => p.id === myClientId);
@@ -1549,11 +1585,7 @@ function updateOppSideMeta(){
   document.getElementById('oppSideRecord').textContent = `${profile.wins}V · ${profile.losses}D · ${profile.retreats}R`;
   document.getElementById('oppSideDiff').textContent = `${cfg.short} · ${activeColors.length} col`;
   document.getElementById('oppSidePing').textContent = lastPingMs != null ? `PING ${lastPingMs}ms` : 'PING --';
-
-  const gCount = getPendingGarbageCount();
-  const gPill = document.getElementById('oppGarbagePill');
-  gPill.hidden = gCount <= 0;
-  if (gCount > 0) gPill.textContent = `+${gCount} BLOQUE${gCount === 1 ? '' : 'S'}`;
+  renderIncomingWavesUI();
 }
 
 function buildOpponentMiniBoards(){
@@ -1743,8 +1775,8 @@ function attachGuestConnToHost(c){
       relayBoardToAll(boundClientId, d.board);
       drawAllMiniBoards();
     }
-    else if (d.t === 'garbage' && boundClientId){
-      routeGarbageFromSender(boundClientId, d.list);
+    else if (d.t === 'garbage_burst' && boundClientId){
+      routeGarbageBurstFromSender(boundClientId, d.colorIdx, d.amount);
     }
     else if (d.t === 'lose' && boundClientId){
       const p = roomPlayers.find(x => x.id === boundClientId);
@@ -1884,11 +1916,8 @@ function attachHostConnOnGuest(c){
         drawSingleMiniBoard(p);
       }
     }
-    else if (d.t === 'garbage'){
-      if (Array.isArray(d.list)){
-        pendingGarbage.push(...d.list);
-        scheduleGarbageDrop();
-      }
+    else if (d.t === 'garbage_burst'){
+      enqueueIncomingWave(d.colorIdx, d.amount);
     }
     else if (d.t === 'match_start'){
       if (d.diff) applyDifficulty(d.diff);
@@ -2124,17 +2153,17 @@ function startGame(newMode){
 }
 
 function resetGame(){
-  if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
+  clearIncomingWaves();
   if (rematchTimeout) { clearTimeout(rematchTimeout); rematchTimeout = null; }
   document.getElementById('overlay').hidden = true;
   board = emptyBoard();
   queue = Array.from({length:QUEUE_LEN}, rndPiece);
-  sel = 0; busy = false; drainingGarbage = false; gameOver = false; playing = true;
+  sel = 0; droppingPiece = false; drainingGarbage = false; gameOver = false; playing = true;
   resultRecorded = false;
   myRematchWanted = false;
   lastOverlayBaseSub = '';
   rematchVotes.clear();
-  fallingPieces = []; pendingGarbage = []; flash = null;
+  fallingPieces = []; flash = null;
   score = 0;
   for (const p of roomPlayers){
     p.alive = true;
@@ -2165,8 +2194,8 @@ function recordMatchRetreat(){
 
 function doLose(){
   if (gameOver) return;
-  if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
-  gameOver = true; playing = false;
+  clearIncomingWaves();
+  gameOver = true; playing = false; droppingPiece = false;
 
   if (mode === 'solo'){
     const high = parseInt(localStorage.getItem(HIGHSCORE_KEY) || '0', 10);
@@ -2179,7 +2208,6 @@ function doLose(){
     return;
   }
 
-  /* Registra inmediatamente la derrota del jugador local */
   recordMatchOutcome(false);
 
   const me = roomPlayers.find(p => p.id === myClientId);
@@ -2273,7 +2301,6 @@ window.addEventListener('load', () => {
 
   document.getElementById('btnStartSolo').addEventListener('click', () => startGame('solo'));
 
-  /* Modales de Crear Sala e Ir a Sala Privada */
   document.getElementById('btnOpenCreateModal').addEventListener('click', () => {
     if (activeRoomCode || peer) return;
     document.getElementById('createRoomModal').hidden = false;
@@ -2393,8 +2420,8 @@ window.addEventListener('load', () => {
 function goToMenu(targetView = 'main'){
   disarmBackGuard();
   stopRoomHeartbeat();
+  clearIncomingWaves();
   if (isRoomHost && activeRoomCode) removePublicRoom(activeRoomCode);
-  if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
   clearMatchTimers();
 
   if (!isRoomHost && hostConn && hostConn.open){
@@ -2410,7 +2437,7 @@ function goToMenu(targetView = 'main'){
   document.getElementById('oppSideBox').hidden = true;
   document.getElementById('hostRoomBox').hidden = true;
 
-  playing = false; gameOver = false; busy = false; drainingGarbage = false;
+  playing = false; gameOver = false; droppingPiece = false; drainingGarbage = false;
   lastPingMs = null; myRematchWanted = false; lastOverlayBaseSub = '';
   rematchVotes.clear();
   isRoomHost = false; activeRoomCode = ''; roomPlayers = [];
