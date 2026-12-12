@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Blinster Battle",
-  "short_name": "Blinster",
+  "short_name": "Prism Crash",
   "description": "Duelo 1v1 de cuadrados y diamantes",
   "start_url": "./index.html",
   "scope": "./",
