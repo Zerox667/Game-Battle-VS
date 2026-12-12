@@ -43,14 +43,26 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .subview-title{font-size:15px;font-weight:800;color:#e8eefc;}
 .mini-back{width:auto!important;padding:6px 12px!important;font-size:12px!important;border-radius:10px!important;}
 
-.panel-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#9fb0cf;}
+.panel-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:#9fb0cf;}
 .panel-title{font-size:13px;font-weight:700;color:#e8eefc;text-align:left;}
-.badge-title{font-size:11px;font-weight:800;color:#ffd23f;background:#261f09;
-  border:1px solid #5c4914;padding:3px 9px;border-radius:999px;letter-spacing:0.3px;}
+.rank-pills{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.badge-title{font-size:10.5px;font-weight:800;color:#ffd23f;background:#261f09;
+  border:1px solid #5c4914;padding:3px 8px;border-radius:999px;letter-spacing:0.2px;}
+.roman-box{font-size:11px;font-weight:900;color:#e8d9ff;background:#291847;
+  border:1px solid #8c52ff;padding:3px 8px;border-radius:8px;letter-spacing:0.6px;
+  box-shadow:inset 0 0 8px #9d6bff33;}
+
 .stats-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center;}
 .stat-box{background:#070b14;border-radius:10px;padding:6px 3px;}
 .stat-num{font-size:13.5px;font-weight:800;color:#e8eefc;}
 .stat-lbl{font-size:9.5px;color:#7d8aa5;}
+
+.tower-banner{background:#121029;border:1px solid #432c7a;border-radius:12px;
+  padding:9px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.tower-roman-hero{font-size:20px;font-weight:900;color:#d6b8ff;letter-spacing:1.2px;
+  background:#221542;border:1px solid #7f4df0;border-radius:10px;padding:5px 11px;min-width:54px;text-align:center;}
+.tower-floor-sub{font-size:14px;font-weight:800;color:#fff;}
+.tower-goal-txt{font-size:11px;color:#b8a7e0;text-align:right;line-height:1.3;}
 
 .mp-top-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
 .mp-top-actions button{width:100%!important;padding:10px 8px!important;font-size:12.5px!important;border-radius:12px!important;}
@@ -88,7 +100,9 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .roster-item{display:flex;align-items:center;justify-content:space-between;gap:6px;
   background:#0d1628;border:1px solid #1e2e4d;border-radius:9px;padding:6px 8px;font-size:11.5px;}
 .roster-name{font-weight:800;color:#fff;}
-.roster-meta{color:#8fa3c8;font-size:10.5px;}
+.roster-meta{color:#8fa3c8;font-size:10.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:2px;}
+.mini-roman{font-size:9.5px;font-weight:900;color:#e8d9ff;background:#291847;
+  border:1px solid #8c52ff;padding:1px 6px;border-radius:6px;}
 .team-pill{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;}
 .team-a{background:#12294a;color:#62b6ff;border:1px solid #2d62a3;}
 .team-b{background:#3a1423;color:#ff7b89;border:1px solid #8c2d45;}
@@ -124,10 +138,11 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
 #game{display:flex;flex-direction:column;flex:1;min-height:0;height:100%;padding:4px 8px 8px;gap:4px;}
 #topbar{display:flex;justify-content:space-between;align-items:center;
-  font-size:11px;color:#6d7a95;padding:0 2px;height:28px;flex-shrink:0;gap:6px;}
+  font-size:11px;color:#8fa3c8;padding:0 2px;height:28px;flex-shrink:0;gap:6px;}
 #topbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #chainLabel{color:#ffd23f;font-weight:700;flex:1;text-align:center;}
-#scoreLabel{color:#3ddc84;font-weight:700;}
+#scoreLabel{color:#3ddc84;font-weight:800;}
+#scoreLabel.boss-timer{color:#ffb86c;}
 .back-btn{border:0;background:#1d2a45;color:#e8eefc;width:36px;height:28px;
   border-radius:10px;font-size:18px;font-weight:700;flex-shrink:0;line-height:1;cursor:pointer;}
 .back-btn:active{background:#2a3c63;}
@@ -221,10 +236,10 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .match-p-card.team-b-border{border-left:4px solid #ff5c72;}
 .match-p-left{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
 .match-p-name{font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.match-p-sub{font-size:10.5px;color:#ffd23f;font-weight:700;}
+.match-p-sub{font-size:10.5px;color:#ffd23f;font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
 .match-p-stats{display:flex;gap:4px;flex-shrink:0;}
 .match-mini-pill{background:#070b14;border:1px solid #1e2e4d;border-radius:8px;padding:4px 5px;
-  text-align:center;min-width:40px;}
+  text-align:center;min-width:38px;}
 .match-mini-val{font-size:11.5px;font-weight:800;color:#e8eefc;line-height:1.1;}
 .match-mini-lbl{font-size:8px;color:#7d8aa5;}
 
@@ -263,7 +278,10 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
     <div class="panel-card" id="profilePanel">
       <div class="panel-row">
         <span class="panel-title" id="lobbyPlayerName">JUGADOR</span>
-        <span class="badge-title" id="lobbyPlayerTitle">Grieta ★</span>
+        <div class="rank-pills">
+          <span class="badge-title" id="lobbyPlayerTitle">Grieta ★</span>
+          <span class="roman-box" id="lobbyPlayerRoman">I</span>
+        </div>
       </div>
       <div class="stats-mini">
         <div class="stat-box"><div class="stat-num" id="statWins">0</div><div class="stat-lbl">Victorias</div></div>
@@ -279,16 +297,27 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
     </div>
 
     <div id="mainMenuBox" style="display:flex;flex-direction:column;gap:10px;width:100%;align-items:center;">
-      <button type="button" id="btnOpenSolo" class="solo">Modo un jugador</button>
+      <button type="button" id="btnOpenSolo" class="solo">Torre (1–100)</button>
       <button type="button" id="btnOpenVs" class="primary">Multijugador (2P / 3P / 4P)</button>
     </div>
 
     <div id="soloSetupBox" class="subview-card" hidden>
       <div class="subview-header">
-        <span class="subview-title">Modo un jugador</span>
+        <span class="subview-title">Torre Básica</span>
         <button type="button" id="btnBackFromSolo" class="ghost mini-back">← Volver</button>
       </div>
-      <div class="panel-title">Elige la dificultad</div>
+
+      <div class="tower-banner">
+        <div>
+          <div class="tower-roman-hero" id="towerRomanHero">I</div>
+        </div>
+        <div class="tower-goal-txt">
+          <div class="tower-floor-sub" id="towerFloorSub">Piso 1</div>
+          <div id="towerGoalSummary">Meta: 120 pts · 24 jugadas</div>
+        </div>
+      </div>
+
+      <div class="panel-title">Base de dificultad</div>
       <div class="diff-grid" data-diff-group="solo">
         <button type="button" class="choice-btn diff-btn" data-diff="easy">Fácil</button>
         <button type="button" class="choice-btn diff-btn active" data-diff="normal">Moderado</button>
@@ -296,7 +325,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         <button type="button" class="choice-btn diff-btn" data-diff="extreme">Extremo</button>
       </div>
       <div class="diff-info" id="diffInfoSolo">5 colores · Diamantes 28%</div>
-      <button type="button" id="btnStartSolo" class="start-btn" style="width:100%;">Iniciar partida</button>
+      <button type="button" id="btnStartSolo" class="start-btn" style="width:100%;">Entrar al piso</button>
     </div>
 
     <div id="vsSetupBox" class="subview-card" hidden>
@@ -438,13 +467,25 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
 <script>
 /* =========================================================
-   CONFIGURACIÓN, FIREBASE Y DIFICULTADES
+   CONFIGURACIÓN, FIREBASE, DIFICULTADES Y TORRE (1-100)
    ========================================================= */
 const DB_URL = 'https://prism-clash-default-rtdb.firebaseio.com';
 const ROOM_HEARTBEAT_MS = 5000;
 const ROOM_STALE_MS = 13000;
 const ROOM_LIST_POLL_MS = 3500;
 const MATCHUP_SECONDS = 7;
+
+const TOWER_MAX_FLOOR = 100;
+const TOWER_STORAGE_KEY = 'prismclash-tower-v1';
+
+/* Jefes de resistencia cada 20 pisos (en segundos) */
+const BOSS_TIMERS = {
+  20:  3 * 60,
+  40:  5 * 60,
+  60:  8 * 60,
+  80:  12 * 60,
+  100: 17 * 60
+};
 
 const COLS = 6, ROWS = 12;
 const ALL_COLORS = [
@@ -470,11 +511,111 @@ let diaChance = DIFFICULTIES.normal.diaChance;
 const QUEUE_LEN = 6;
 const MAX_GARBAGE = 12;
 const GARBAGE_LEAD_MS = 2300;
-const HIGHSCORE_KEY = 'prismclash-highscore';
 const PROFILE_KEY = 'prismclash-profile';
 
 /* =========================================================
-   PERFIL, HISTORIAL (V / D / RETIRADAS) Y RANGOS CON ESTRELLAS
+   CONVERSIÓN A NÚMEROS ROMANOS Y PROGRESO DE TORRE
+   ========================================================= */
+function toRoman(num){
+  let n = Math.max(1, Math.min(3999, Math.floor(Number(num) || 1)));
+  const map = [
+    [1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],
+    [100,'C'],[90,'XC'],[50,'L'],[40,'XL'],
+    [10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']
+  ];
+  let out = '';
+  for (const [val, sym] of map){
+    while (n >= val){
+      out += sym;
+      n -= val;
+    }
+  }
+  return out || 'I';
+}
+
+function loadTowerProgress(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(TOWER_STORAGE_KEY) || '{}');
+    const floor = Math.max(1, Math.min(TOWER_MAX_FLOOR, parseInt(raw.currentFloor || 1, 10) || 1));
+    const cleared = Math.max(0, Math.min(TOWER_MAX_FLOOR, parseInt(raw.clearedFloors || 0, 10) || 0));
+    return { currentFloor: floor, clearedFloors: cleared };
+  } catch (e) {
+    return { currentFloor: 1, clearedFloors: 0 };
+  }
+}
+
+let towerProg = loadTowerProgress();
+
+function saveTowerProgress(){
+  localStorage.setItem(TOWER_STORAGE_KEY, JSON.stringify(towerProg));
+  renderTowerUI();
+  renderProfileUI();
+}
+
+function getTowerLevelRoman(clearedFloors = towerProg.clearedFloors){
+  /* Nivel de torre en romano basado en pisos completados (mínimo I, hasta C) */
+  const lv = Math.max(1, Math.min(TOWER_MAX_FLOOR, (Number(clearedFloors) || 0) + 1));
+  return toRoman(lv);
+}
+
+function isBossFloor(floor){
+  return Boolean(BOSS_TIMERS[floor]);
+}
+
+function getFloorConfig(floor){
+  const f = Math.max(1, Math.min(TOWER_MAX_FLOOR, floor));
+  if (BOSS_TIMERS[f]){
+    const tier = f / 20; // 1..5
+    return {
+      floor: f,
+      isBoss: true,
+      seconds: BOSS_TIMERS[f],
+      dropEveryMoves: Math.max(4, 9 - tier),
+      garbageCount: Math.min(4, 1 + Math.floor((tier + 1) / 2))
+    };
+  }
+
+  /* Pisos normales 1..100: meta progresiva suave y límite de jugadas amplio */
+  const targetScore = Math.round(110 + (f - 1) * 42 + Math.pow(f - 1, 1.32) * 4);
+  const movesLimit = Math.max(18, 28 - Math.floor((f - 1) / 15));
+  const softGarbage = f > 20;
+  const dropEveryMoves = softGarbage ? Math.max(6, 11 - Math.floor((f - 20) / 14)) : 0;
+  const garbageCount = softGarbage ? (f >= 60 ? 2 : 1) : 0;
+
+  return {
+    floor: f,
+    isBoss: false,
+    targetScore,
+    movesLimit,
+    softGarbage,
+    dropEveryMoves,
+    garbageCount
+  };
+}
+
+function formatClock(sec){
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, '0')}`;
+}
+
+function renderTowerUI(){
+  const f = towerProg.currentFloor;
+  const cfg = getFloorConfig(f);
+  document.getElementById('towerRomanHero').textContent = toRoman(f);
+  document.getElementById('towerFloorSub').textContent = `Piso ${f}${cfg.isBoss ? ' · JEFE' : ''}`;
+  if (cfg.isBoss){
+    document.getElementById('towerGoalSummary').textContent =
+      `Resiste ${formatClock(cfg.seconds)} con basura`;
+  } else {
+    document.getElementById('towerGoalSummary').textContent =
+      `Meta: ${cfg.targetScore} pts · ${cfg.movesLimit} jugadas`;
+  }
+}
+
+/* =========================================================
+   PERFIL, HISTORIAL (V / D / RETIRADAS) Y RANGOS ONLINE
    ========================================================= */
 function cleanPlayerName(rawName){
   return String(rawName || 'JUGADOR').replace(/[^a-zA-Z0-9 _-]/g, '').trim().slice(0, 8) || 'JUGADOR';
@@ -503,32 +644,33 @@ function saveProfile(){
   syncRoomRoster();
 }
 
-function getTotalMatches(w = profile.wins, l = profile.losses, r = profile.retreats){
-  return (Math.max(0, w) + Math.max(0, l) + Math.max(0, r));
+function getDecidedTotal(w = profile.wins, l = profile.losses){
+  return Math.max(0, w) + Math.max(0, l);
 }
 
-function getTitleForStats(wins, losses, retreats = 0){
+/* Título online basado en victorias + derrotas (retiradas quedan como marca aparte) */
+function getTitleForStats(wins, losses){
   const w = Math.max(0, parseInt(wins || 0, 10) || 0);
   const l = Math.max(0, parseInt(losses || 0, 10) || 0);
-  const r = Math.max(0, parseInt(retreats || 0, 10) || 0);
-  const total = w + l + r;
-  if (total === 0 || w === 0) return 'Grieta ★';
+  const decided = w + l;
+  if (decided === 0 || w < 2) return 'Grieta ★';
 
-  const winRate = (w / total) * 100;
-  if (winRate >= 80 && w >= 5) return 'Apocalipsis ★★★★';
-  if (winRate >= 60 && w >= 3) return 'Devastación ★★★';
+  const winRate = (w / decided) * 100;
+  if (w >= 12 && decided >= 20 && winRate >= 70) return 'Apocalipsis ★★★★';
+  if (w >= 5 && decided >= 10 && winRate >= 55) return 'Devastación ★★★';
   if (winRate >= 35) return 'Ruptura ★★';
   return 'Grieta ★';
 }
 
 function renderProfileUI(){
-  const total = getTotalMatches(profile.wins, profile.losses, profile.retreats);
+  const decided = getDecidedTotal(profile.wins, profile.losses);
   document.getElementById('lobbyPlayerName').textContent = profile.name;
-  document.getElementById('lobbyPlayerTitle').textContent = getTitleForStats(profile.wins, profile.losses, profile.retreats);
+  document.getElementById('lobbyPlayerTitle').textContent = getTitleForStats(profile.wins, profile.losses);
+  document.getElementById('lobbyPlayerRoman').textContent = getTowerLevelRoman();
   document.getElementById('statWins').textContent = profile.wins;
   document.getElementById('statLosses').textContent = profile.losses;
   document.getElementById('statRetreats').textContent = profile.retreats;
-  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statTotal').textContent = decided;
   document.getElementById('playerNameInput').value = profile.name;
 }
 
@@ -580,6 +722,9 @@ function showLobbySubmenu(view){
   document.getElementById('mainMenuBox').hidden = (view !== 'main');
   document.getElementById('soloSetupBox').hidden = (view !== 'solo');
   document.getElementById('vsSetupBox').hidden = (view !== 'vs');
+  if (view === 'solo') {
+    renderTowerUI();
+  }
   if (view === 'vs') {
     startPublicRoomPolling();
     updateRoomCreationButtons();
@@ -631,6 +776,12 @@ let fallingPieces = [];
 let incomingWaves = [];
 let drainingGarbage = false;
 
+/* Estado de Torre */
+let towerFloorCfg = null;
+let movesUsed = 0;
+let bossSecondsLeft = 0;
+let bossTicker = null;
+
 let flash = null;
 let mode = 'solo';
 let score = 0;
@@ -675,7 +826,8 @@ async function publishPublicRoom(status = 'waiting'){
   const payload = {
     code: activeRoomCode,
     hostName: profile.name,
-    hostTitle: getTitleForStats(profile.wins, profile.losses, profile.retreats),
+    hostTitle: getTitleForStats(profile.wins, profile.losses),
+    hostRoman: getTowerLevelRoman(),
     playersCount: roomPlayers.length,
     maxPlayers: activeRoomMaxPlayers,
     diff: activeRoomDiff,
@@ -742,9 +894,10 @@ async function fetchPublicRooms(){
       row.className = 'room-row' + (isMine ? ' own-room' : '');
       const dCfg = DIFFICULTIES[r.diff] || DIFFICULTIES.normal;
       const modeLabel = Number(r.maxPlayers) === 4 ? '4P 2v2' : (Number(r.maxPlayers) === 3 ? '3P' : '1v1');
+      const rRoman = escapeHtml(r.hostRoman || 'I');
       row.innerHTML = `
         <div class="room-row-info">
-          <div class="room-row-title">${escapeHtml(r.hostName || 'HOST')} · ${modeLabel}</div>
+          <div class="room-row-title">${escapeHtml(r.hostName || 'HOST')} <span class="mini-roman">${rRoman}</span> · ${modeLabel}</div>
           <div class="room-row-sub">${dCfg.label} · ${r.playersCount || 1}/${r.maxPlayers || 2} jugadores</div>
         </div>
         ${isMine
@@ -835,10 +988,11 @@ function renderRoomRoster(){
     }
     const meTag = p.id === myClientId ? ' (Tú)' : '';
     const pRet = Math.max(0, parseInt(p.retreats || 0, 10) || 0);
+    const pRoman = escapeHtml(p.roman || 'I');
     item.innerHTML = `
       <div>
-        <div class="roster-name">${escapeHtml(p.name)}${meTag}</div>
-        <div class="roster-meta">${escapeHtml(getTitleForStats(p.wins, p.losses, pRet))} · ${p.wins}V/${p.losses}D/${pRet}R</div>
+        <div class="roster-name">${escapeHtml(p.name)}${meTag} <span class="mini-roman">${pRoman}</span></div>
+        <div class="roster-meta">${escapeHtml(getTitleForStats(p.wins, p.losses))} · ${p.wins}V/${p.losses}D · ${pRet}R</div>
       </div>
       ${badge}
     `;
@@ -881,6 +1035,7 @@ function broadcastRoomState(){
     wins: p.wins,
     losses: p.losses,
     retreats: p.retreats || 0,
+    roman: p.roman || 'I',
     team: p.team,
     alive: p.alive !== false
   }));
@@ -909,6 +1064,7 @@ function syncRoomRoster(){
     wins: profile.wins,
     losses: profile.losses,
     retreats: profile.retreats,
+    roman: getTowerLevelRoman(),
     team: activeRoomMaxPlayers === 4 ? myTeam : 'FFA',
     alive: !gameOver
   };
@@ -938,7 +1094,6 @@ function getRecipientIdsForSender(senderId){
     .map(p => p.id);
 }
 
-/* Reparte la lista exacta de colores explotados entre los rivales activos */
 function routeGarbageBurstFromSender(senderId, rawBlocks){
   if (!isRoomHost || !Array.isArray(rawBlocks) || !rawBlocks.length) return;
   const targets = getRecipientIdsForSender(senderId);
@@ -958,7 +1113,6 @@ function routeGarbageBurstFromSender(senderId, rawBlocks){
     return;
   }
 
-  /* En 3P o 4P (2 rivales), reparte los bloques en orden entre los objetivos */
   const buckets = targets.map(() => []);
   cleanBlocks.forEach((colorIdx, i) => {
     buckets[i % targets.length].push(colorIdx);
@@ -1015,6 +1169,7 @@ function hasActiveOpponentCounterpart(){
 }
 
 function concludeLocalVsMatch(won){
+  stopBossTimer();
   clearIncomingWaves();
   gameOver = true;
   playing = false;
@@ -1140,6 +1295,10 @@ async function resolveChains(){
     if (mode === 'solo'){
       score += wave.remove.size * 10 * chain;
       updateScoreUI();
+      if (towerFloorCfg && !towerFloorCfg.isBoss && score >= towerFloorCfg.targetScore){
+        completeTowerFloor();
+        return;
+      }
     } else {
       emitBurstGarbage(wave.blocks);
     }
@@ -1163,7 +1322,7 @@ function emitBurstGarbage(blocks){
 }
 
 /* =========================================================
-   COLA DE BASURA ENTRANTE Y ASIGNACIÓN DE CELDAS SIN PISARSE
+   COLA DE BASURA ENTRANTE Y BASURA DE TORRE (JEFE / PISO 21+)
    ========================================================= */
 function renderIncomingWavesUI(){
   const box = document.getElementById('oppGarbageQueue');
@@ -1179,8 +1338,8 @@ function renderIncomingWavesUI(){
   box.innerHTML = `<div class="garbage-queue-lbl">POR LLEGAR</div><div class="garbage-chips-row">${chips}</div>`;
 }
 
-function enqueueIncomingWave(blocks){
-  if (!playing || gameOver || mode !== 'vs') return;
+function enqueueIncomingWave(blocks, leadMs = GARBAGE_LEAD_MS){
+  if (!playing || gameOver) return;
   const cleanBlocks = (Array.isArray(blocks) ? blocks : [0])
     .slice(0, MAX_GARBAGE)
     .map(c => Math.max(0, Number(c) || 0));
@@ -1197,10 +1356,10 @@ function enqueueIncomingWave(blocks){
     wave.timer = null;
     wave.ready = true;
     processReadyIncomingWaves();
-  }, GARBAGE_LEAD_MS);
+  }, leadMs);
 
   incomingWaves.push(wave);
-  renderIncomingWavesUI();
+  if (mode === 'vs') renderIncomingWavesUI();
 }
 
 function clearIncomingWaves(){
@@ -1211,7 +1370,6 @@ function clearIncomingWaves(){
   renderIncomingWavesUI();
 }
 
-/* Reserva N celdas libres repartidas entre columnas distintas antes de animar */
 function pickGarbageSlotsBatch(count){
   const colHeights = [];
   for (let c = 0; c < COLS; c++){
@@ -1249,7 +1407,7 @@ function pickGarbageSlotsBatch(count){
 }
 
 async function processReadyIncomingWaves(){
-  if (!playing || gameOver || mode !== 'vs') return;
+  if (!playing || gameOver) return;
   if (drainingGarbage || droppingPiece) return;
 
   const nextIdx = incomingWaves.findIndex(w => w.ready);
@@ -1257,12 +1415,12 @@ async function processReadyIncomingWaves(){
 
   drainingGarbage = true;
   try {
-    while (playing && !gameOver && mode === 'vs'){
+    while (playing && !gameOver){
       const idx = incomingWaves.findIndex(w => w.ready);
       if (idx < 0) break;
 
       const [wave] = incomingWaves.splice(idx, 1);
-      renderIncomingWavesUI();
+      if (mode === 'vs') renderIncomingWavesUI();
 
       const slots = pickGarbageSlotsBatch(wave.blocks.length);
       if (slots.length < wave.blocks.length){
@@ -1302,6 +1460,7 @@ async function processReadyIncomingWaves(){
       await resolveChains();
       sendBoardState(true);
 
+      if (!playing || gameOver) return;
       if (checkNoMoves()){
         doLose();
         return;
@@ -1309,11 +1468,65 @@ async function processReadyIncomingWaves(){
     }
   } finally {
     drainingGarbage = false;
-    renderIncomingWavesUI();
+    if (mode === 'vs') renderIncomingWavesUI();
     if (incomingWaves.some(w => w.ready) && !droppingPiece && playing && !gameOver){
       setTimeout(processReadyIncomingWaves, 20);
     }
   }
+}
+
+/* =========================================================
+   CRONÓMETRO DE JEFE Y PROGRESIÓN DE TORRE (1-100)
+   ========================================================= */
+function stopBossTimer(){
+  if (bossTicker){
+    clearInterval(bossTicker);
+    bossTicker = null;
+  }
+}
+
+function startBossTimerIfNeeded(){
+  stopBossTimer();
+  if (mode !== 'solo' || !towerFloorCfg || !towerFloorCfg.isBoss) return;
+  bossSecondsLeft = towerFloorCfg.seconds;
+  updateScoreUI();
+
+  bossTicker = setInterval(() => {
+    if (!playing || gameOver) return;
+    bossSecondsLeft -= 1;
+    updateScoreUI();
+    if (bossSecondsLeft <= 0){
+      completeTowerFloor();
+    }
+  }, 1000);
+}
+
+function completeTowerFloor(){
+  if (gameOver || !playing) return;
+  stopBossTimer();
+  clearIncomingWaves();
+  playing = false;
+  droppingPiece = false;
+
+  const completedFloor = towerFloorCfg.floor;
+  if (completedFloor > towerProg.clearedFloors){
+    towerProg.clearedFloors = completedFloor;
+  }
+
+  if (completedFloor >= TOWER_MAX_FLOOR){
+    towerProg.currentFloor = TOWER_MAX_FLOOR;
+    saveTowerProgress();
+    showOverlay(`¡Torre ${toRoman(TOWER_MAX_FLOOR)} superada!`, false, 'Completaste el piso 100 de la Torre Básica');
+    return;
+  }
+
+  towerProg.currentFloor = completedFloor + 1;
+  saveTowerProgress();
+  showOverlay(
+    `Piso ${completedFloor} superado`,
+    true,
+    `Siguiente: ${toRoman(towerProg.currentFloor)} · Piso ${towerProg.currentFloor}`
+  );
 }
 
 /* =========================================================
@@ -1371,7 +1584,24 @@ async function doDrop(){
     await resolveChains();
     sendBoardState(true);
 
+    if (!playing || gameOver) return;
     if (checkNoMoves()) { doLose(); return; }
+
+    /* Lógica de jugadas y basura periódica en Torre */
+    if (mode === 'solo' && towerFloorCfg){
+      movesUsed += 1;
+      if (towerFloorCfg.dropEveryMoves > 0 && movesUsed % towerFloorCfg.dropEveryMoves === 0){
+        const blocks = Array.from({ length: towerFloorCfg.garbageCount }, () =>
+          Math.floor(Math.random() * activeColors.length)
+        );
+        enqueueIncomingWave(blocks, 700);
+      }
+      if (!towerFloorCfg.isBoss && movesUsed >= towerFloorCfg.movesLimit && score < towerFloorCfg.targetScore){
+        doLose();
+        return;
+      }
+      updateScoreUI();
+    }
   } finally {
     droppingPiece = false;
     if (incomingWaves.some(w => w.ready) && !drainingGarbage && playing && !gameOver){
@@ -1619,9 +1849,24 @@ function moveSel(d){
 
 function updateScoreUI(){
   const el = document.getElementById('scoreLabel');
-  if (!el) return;
-  if (mode === 'solo'){ el.hidden = false; el.textContent = score + ' pts'; }
-  else { el.hidden = true; }
+  const netEl = document.getElementById('netLabel');
+  if (!el || !netEl) return;
+
+  if (mode === 'solo' && towerFloorCfg){
+    el.hidden = false;
+    netEl.textContent = `${toRoman(towerFloorCfg.floor)} · Piso ${towerFloorCfg.floor}`;
+    if (towerFloorCfg.isBoss){
+      el.classList.add('boss-timer');
+      el.textContent = `⏱ ${formatClock(bossSecondsLeft)}`;
+    } else {
+      el.classList.remove('boss-timer');
+      const remMoves = Math.max(0, towerFloorCfg.movesLimit - movesUsed);
+      el.textContent = `${score}/${towerFloorCfg.targetScore} · ${remMoves}j`;
+    }
+  } else {
+    el.hidden = true;
+    el.classList.remove('boss-timer');
+  }
 }
 
 /* =========================================================
@@ -1662,7 +1907,7 @@ function buildOpponentMiniBoards(){
     const lbl = document.createElement('div');
     lbl.className = 'opp-card-label';
     const teamTag = activeRoomMaxPlayers === 4 ? `[${p.team}] ` : '';
-    lbl.textContent = `${teamTag}${p.name}`;
+    lbl.textContent = `${teamTag}${p.name} (${p.roman || 'I'})`;
     const cnv = document.createElement('canvas');
     card.appendChild(lbl);
     card.appendChild(cnv);
@@ -1737,6 +1982,7 @@ async function hostGame(){
     wins: profile.wins,
     losses: profile.losses,
     retreats: profile.retreats,
+    roman: getTowerLevelRoman(),
     team: activeRoomMaxPlayers === 4 ? myTeam : 'FFA',
     alive: true,
     boardData: null
@@ -1803,6 +2049,7 @@ function attachGuestConnToHost(c){
         wins: Math.max(0, parseInt(d.wins || 0, 10) || 0),
         losses: Math.max(0, parseInt(d.losses || 0, 10) || 0),
         retreats: Math.max(0, parseInt(d.retreats || 0, 10) || 0),
+        roman: String(d.roman || 'I').slice(0, 10),
         team: assignedTeam,
         alive: true,
         boardData: existing ? existing.boardData : null
@@ -1820,6 +2067,7 @@ function attachGuestConnToHost(c){
         p.wins = Math.max(0, parseInt(d.player.wins || 0, 10) || 0);
         p.losses = Math.max(0, parseInt(d.player.losses || 0, 10) || 0);
         p.retreats = Math.max(0, parseInt(d.player.retreats || 0, 10) || 0);
+        if (d.player.roman) p.roman = String(d.player.roman).slice(0, 10);
         if (activeRoomMaxPlayers === 4 && (d.player.team === 'A' || d.player.team === 'B')){
           p.team = d.player.team;
         }
@@ -1941,6 +2189,7 @@ function attachHostConnOnGuest(c){
         wins: profile.wins,
         losses: profile.losses,
         retreats: profile.retreats,
+        roman: getTowerLevelRoman(),
         preferredTeam: myTeam
       });
     } catch (e) {}
@@ -2062,7 +2311,8 @@ function hostTriggerMatchStart(){
   if (roomVisibility === 'public') publishPublicRoom('playing');
 
   const rosterClean = roomPlayers.map(p => ({
-    id: p.id, name: p.name, wins: p.wins, losses: p.losses, retreats: p.retreats || 0, team: p.team, alive: true
+    id: p.id, name: p.name, wins: p.wins, losses: p.losses,
+    retreats: p.retreats || 0, roman: p.roman || 'I', team: p.team, alive: true
   }));
 
   for (const c of Object.values(guestConns)){
@@ -2100,7 +2350,8 @@ function showMatchupAndStart(){
     const w = Math.max(0, parseInt(p.wins || 0, 10) || 0);
     const l = Math.max(0, parseInt(p.losses || 0, 10) || 0);
     const r = Math.max(0, parseInt(p.retreats || 0, 10) || 0);
-    const tot = w + l + r;
+    const decided = w + l;
+    const pRoman = escapeHtml(p.roman || 'I');
 
     card.className = 'match-p-card' +
       (isMe ? ' me-card' : '') +
@@ -2109,13 +2360,16 @@ function showMatchupAndStart(){
     card.innerHTML = `
       <div class="match-p-left">
         <div class="match-p-name">${escapeHtml(p.name)}${isMe ? ' (Tú)' : ''}${tLabel}</div>
-        <div class="match-p-sub">${escapeHtml(getTitleForStats(w, l, r))}</div>
+        <div class="match-p-sub">
+          <span>${escapeHtml(getTitleForStats(w, l))}</span>
+          <span class="mini-roman">${pRoman}</span>
+        </div>
       </div>
       <div class="match-p-stats">
         <div class="match-mini-pill"><div class="match-mini-val">${w}</div><div class="match-mini-lbl">Vict.</div></div>
         <div class="match-mini-pill"><div class="match-mini-val">${l}</div><div class="match-mini-lbl">Derr.</div></div>
         <div class="match-mini-pill"><div class="match-mini-val">${r}</div><div class="match-mini-lbl">Retir.</div></div>
-        <div class="match-mini-pill"><div class="match-mini-val">${tot}</div><div class="match-mini-lbl">Total</div></div>
+        <div class="match-mini-pill"><div class="match-mini-val">${decided}</div><div class="match-mini-lbl">Total</div></div>
       </div>
     `;
     wrap.appendChild(card);
@@ -2191,7 +2445,9 @@ function startGame(newMode){
   armBackGuard();
   document.getElementById('lobby').hidden = true;
   document.getElementById('game').hidden  = false;
-  document.getElementById('netLabel').textContent = mode === 'solo' ? 'un jugador' : `sala ${activeRoomCode}`;
+  document.getElementById('netLabel').textContent = mode === 'solo'
+    ? `${toRoman(towerProg.currentFloor)} · Piso ${towerProg.currentFloor}`
+    : `sala ${activeRoomCode}`;
   document.getElementById('oppSideBox').hidden = (mode !== 'vs');
   updateScoreUI();
 
@@ -2213,6 +2469,7 @@ function startGame(newMode){
 }
 
 function resetGame(){
+  stopBossTimer();
   clearIncomingWaves();
   if (rematchTimeout) { clearTimeout(rematchTimeout); rematchTimeout = null; }
   document.getElementById('overlay').hidden = true;
@@ -2225,6 +2482,15 @@ function resetGame(){
   rematchVotes.clear();
   fallingPieces = []; flash = null;
   score = 0;
+  movesUsed = 0;
+
+  if (mode === 'solo'){
+    towerFloorCfg = getFloorConfig(towerProg.currentFloor);
+    startBossTimerIfNeeded();
+  } else {
+    towerFloorCfg = null;
+  }
+
   for (const p of roomPlayers){
     p.alive = true;
     p.boardData = null;
@@ -2248,23 +2514,18 @@ function recordMatchRetreat(){
   if (mode !== 'vs' || resultRecorded) return;
   resultRecorded = true;
   profile.retreats += 1;
-  profile.losses += 1;
   saveProfile();
 }
 
 function doLose(){
   if (gameOver) return;
+  stopBossTimer();
   clearIncomingWaves();
   gameOver = true; playing = false; droppingPiece = false;
 
   if (mode === 'solo'){
-    const high = parseInt(localStorage.getItem(HIGHSCORE_KEY) || '0', 10);
-    if (score > high){
-      localStorage.setItem(HIGHSCORE_KEY, String(score));
-      showOverlay('¡Récord! ' + score + ' pts', true);
-    } else {
-      showOverlay('Fin · ' + score + ' pts', true);
-    }
+    const fLabel = towerFloorCfg ? `Piso ${towerFloorCfg.floor}` : 'Torre';
+    showOverlay(`Fallaste · ${fLabel}`, true, 'Reintenta este piso cuando quieras');
     return;
   }
 
@@ -2311,7 +2572,7 @@ function showOverlay(msg, allowRematch = true, subMsg = ''){
   const btnRem = document.getElementById('btnRematch');
   btnRem.hidden = !allowRematch;
   btnRem.disabled = false;
-  btnRem.textContent = 'Revancha';
+  btnRem.textContent = mode === 'solo' ? 'Siguiente / Reintentar' : 'Revancha';
   document.getElementById('btnMenu').hidden = false;
   document.getElementById('btnMenu').disabled = false;
 
@@ -2334,6 +2595,7 @@ window.addEventListener('load', () => {
   ctx = cv.getContext('2d');
 
   renderProfileUI();
+  renderTowerUI();
   applyDifficulty(currentDiff);
   applyPlayerMode(targetPlayers);
   applyVisibility(roomVisibility);
@@ -2423,7 +2685,7 @@ window.addEventListener('load', () => {
   document.getElementById('btnBack').addEventListener('click', () => {
     if (!playing && !gameOver) return;
     const msg = (mode === 'vs' && playing && !gameOver)
-      ? '¿Retirarte de la partida? Contará como retirada y derrota.'
+      ? '¿Retirarte de la partida? Contará como retirada.'
       : '¿Abandonar la partida y volver al menú?';
     if (confirm(msg)) {
       if (mode === 'vs' && playing && !gameOver) {
@@ -2479,6 +2741,7 @@ window.addEventListener('load', () => {
 
 function goToMenu(targetView = 'main'){
   disarmBackGuard();
+  stopBossTimer();
   stopRoomHeartbeat();
   clearIncomingWaves();
   if (isRoomHost && activeRoomCode) removePublicRoom(activeRoomCode);
@@ -2513,6 +2776,7 @@ function goToMenu(targetView = 'main'){
   document.getElementById('joinCode').value = '';
   updateRoomCreationButtons();
   showLobbySubmenu(targetView);
+  renderTowerUI();
   renderProfileUI();
 }
 </script>
