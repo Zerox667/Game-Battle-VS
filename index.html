@@ -26,7 +26,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   background:linear-gradient(90deg,#ffd23f,#ff4d5e,#3fa9ff,#3ddc84,#b06dff);
   -webkit-background-clip:text;background-clip:text;color:transparent;}
 #lobby .sub{font-size:12px;color:#7d8aa5;margin:0 0 2px;}
-#lobby button{width:min(330px,94%);padding:12px 15px;border:0;border-radius:14px;
+#lobby button{width:min(340px,94%);padding:12px 15px;border:0;border-radius:14px;
   background:#1d2a45;color:#e8eefc;font-size:14px;font-weight:700;cursor:pointer;}
 #lobby button:active{background:#26365a;}
 #lobby button.primary{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
@@ -35,9 +35,9 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 #lobby button.ghost{background:#121b2e;border:1px solid #243454;font-size:12.5px;padding:9px 12px;}
 #lobby button:disabled{opacity:0.45;cursor:not-allowed;}
 
-.panel-card{width:min(330px,94%);background:#0d1526;border:1px solid #1e2d4a;
+.panel-card{width:min(340px,94%);background:#0d1526;border:1px solid #1e2d4a;
   border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left;}
-.subview-card{width:min(330px,94%);background:#0d1526;border:1px solid #243454;
+.subview-card{width:min(340px,94%);background:#0d1526;border:1px solid #243454;
   border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;text-align:center;}
 .subview-header{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .subview-title{font-size:15px;font-weight:800;color:#e8eefc;}
@@ -45,12 +45,15 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
 .panel-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#9fb0cf;}
 .panel-title{font-size:13px;font-weight:700;color:#e8eefc;text-align:left;}
-.badge-title{font-size:11px;font-weight:700;color:#ffd23f;background:#261f09;
-  border:1px solid #5c4914;padding:2px 8px;border-radius:999px;}
-.stats-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;}
-.stat-box{background:#070b14;border-radius:10px;padding:6px 4px;}
-.stat-num{font-size:14px;font-weight:800;color:#e8eefc;}
-.stat-lbl{font-size:10px;color:#7d8aa5;}
+.badge-title{font-size:11px;font-weight:800;color:#ffd23f;background:#261f09;
+  border:1px solid #5c4914;padding:3px 9px;border-radius:999px;letter-spacing:0.3px;}
+.stats-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center;}
+.stat-box{background:#070b14;border-radius:10px;padding:6px 3px;}
+.stat-num{font-size:13.5px;font-weight:800;color:#e8eefc;}
+.stat-lbl{font-size:9.5px;color:#7d8aa5;}
+
+.mp-top-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
+.mp-top-actions button{width:100%!important;padding:10px 8px!important;font-size:12.5px!important;border-radius:12px!important;}
 
 .diff-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
 .mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
@@ -64,10 +67,23 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   background:#070b14;color:#fff;font-size:15px;font-weight:700;letter-spacing:1px;}
 .name-input:focus{outline:none;border-color:#3fa9ff;}
 
-.room-stage{background:#09101d;border:1px solid #233558;border-radius:12px;padding:10px;
+/* Modales de Crear Sala y Sala Privada */
+.modal-backdrop{position:fixed;inset:0;background:#04070ed9;backdrop-filter:blur(5px);
+  display:flex;align-items:center;justify-content:center;padding:16px;z-index:60;}
+.modal-backdrop[hidden]{display:none!important;}
+.modal-card{width:min(340px,95%);background:#0d1526;border:1px solid #2d426b;
+  border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 16px 38px #000000aa;}
+.modal-card button{width:100%;padding:11px 14px;border:0;border-radius:12px;
+  background:#1d2a45;color:#e8eefc;font-size:13.5px;font-weight:700;cursor:pointer;}
+.modal-card button.primary{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
+.modal-card button.start-btn{background:linear-gradient(180deg,#3ddc84,#22a862);color:#04120a;}
+.modal-card button.ghost{background:#121b2e;border:1px solid #243454;font-size:12px;padding:6px 10px;}
+
+.room-stage{background:#09101d;border:1px solid #2d4570;border-radius:12px;padding:10px;
   display:flex;flex-direction:column;gap:8px;text-align:left;}
-#roomCode{font-size:28px;font-weight:800;letter-spacing:7px;color:#ffd23f;
-  background:#111a2e;padding:8px 14px;border-radius:12px;text-align:center;}
+#roomCode{font-size:26px;font-weight:800;letter-spacing:7px;color:#ffd23f;
+  background:#111a2e;padding:7px 14px;border-radius:12px;text-align:center;}
 .room-sub{margin:0;font-size:11.5px;color:#8fa3c8;text-align:center;}
 .roster-list{display:flex;flex-direction:column;gap:5px;}
 .roster-item{display:flex;align-items:center;justify-content:space-between;gap:6px;
@@ -85,25 +101,27 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .team-pick-btn.sel-b{background:#471829!important;border-color:#ff5c72!important;color:#fff!important;}
 
 .public-rooms-box{display:flex;flex-direction:column;gap:6px;background:#09101d;
-  border:1px solid #1f3050;border-radius:12px;padding:8px;text-align:left;}
-.public-rooms-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#9fb2d4;font-weight:700;}
+  border:1px solid #1f3050;border-radius:12px;padding:9px;text-align:left;}
+.public-rooms-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#9fb2d4;font-weight:700;}
 .refresh-mini{width:auto!important;padding:4px 9px!important;font-size:10.5px!important;border-radius:8px!important;}
-.room-list{display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;}
+.room-list{display:flex;flex-direction:column;gap:5px;max-height:190px;overflow-y:auto;}
 .room-row{display:flex;align-items:center;justify-content:space-between;gap:8px;
   background:#0e172a;border:1px solid #223557;border-radius:9px;padding:7px 8px;}
+.room-row.own-room{border-color:#3fa9ff;background:#111f38;}
 .room-row-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
 .room-row-title{font-size:11.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .room-row-sub{font-size:10px;color:#8fa3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .join-room-btn{width:auto!important;padding:6px 11px!important;font-size:11px!important;border-radius:8px!important;
   background:#22a862!important;color:#04120a!important;flex-shrink:0;}
-.empty-rooms{font-size:11px;color:#7282a3;text-align:center;padding:10px 4px;}
+.own-tag{font-size:10px;font-weight:800;color:#62b6ff;background:#132a4a;border:1px solid #2b5894;
+  padding:4px 8px;border-radius:8px;flex-shrink:0;}
+.empty-rooms{font-size:11px;color:#7282a3;text-align:center;padding:12px 4px;}
 
-#joinBox{display:flex;flex-direction:column;gap:8px;align-items:center;}
 #joinCode{width:100%;padding:11px;border-radius:12px;border:2px solid #243454;
   background:#070b14;color:#fff;font-size:19px;text-align:center;letter-spacing:8px;
   text-transform:uppercase;font-weight:700;}
 #joinCode:focus{outline:none;border-color:#3fa9ff;}
-#status{font-size:12.5px;color:#ff6b7a;min-height:18px;margin:0;font-weight:700;max-width:330px;}
+#status{font-size:12.5px;color:#ff6b7a;min-height:18px;margin:0;font-weight:700;max-width:340px;}
 
 #game{display:flex;flex-direction:column;flex:1;min-height:0;height:100%;padding:4px 8px 8px;gap:4px;}
 #topbar{display:flex;justify-content:space-between;align-items:center;
@@ -192,20 +210,20 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
 .match-banner{font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;
   color:#8fb3ff;background:#121e36;border:1px solid #263c66;padding:4px 12px;border-radius:999px;}
-.match-players-wrap{display:flex;flex-direction:column;gap:7px;width:min(350px,95%);}
+.match-players-wrap{display:flex;flex-direction:column;gap:7px;width:min(365px,96%);}
 .match-p-card{background:linear-gradient(180deg,#101a30,#0b1222);border:1px solid #2b3f66;
-  border-radius:14px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  border-radius:14px;padding:9px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;}
 .match-p-card.me-card{border-color:#3ddc84;}
 .match-p-card.team-a-border{border-left:4px solid #3fa9ff;}
 .match-p-card.team-b-border{border-left:4px solid #ff5c72;}
-.match-p-left{display:flex;flex-direction:column;gap:2px;min-width:0;}
-.match-p-name{font-size:15px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.match-p-sub{font-size:10.5px;color:#9fb2d4;}
-.match-p-stats{display:flex;gap:6px;flex-shrink:0;}
-.match-mini-pill{background:#070b14;border:1px solid #1e2e4d;border-radius:8px;padding:4px 6px;
-  text-align:center;min-width:44px;}
-.match-mini-val{font-size:12px;font-weight:800;color:#e8eefc;line-height:1.1;}
-.match-mini-lbl{font-size:8.5px;color:#7d8aa5;}
+.match-p-left{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+.match-p-name{font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.match-p-sub{font-size:10.5px;color:#ffd23f;font-weight:700;}
+.match-p-stats{display:flex;gap:4px;flex-shrink:0;}
+.match-mini-pill{background:#070b14;border:1px solid #1e2e4d;border-radius:8px;padding:4px 5px;
+  text-align:center;min-width:40px;}
+.match-mini-val{font-size:11.5px;font-weight:800;color:#e8eefc;line-height:1.1;}
+.match-mini-lbl{font-size:8px;color:#7d8aa5;}
 
 @keyframes vsPulse {
   0%, 100% { opacity: 1; transform: scale(1.04); }
@@ -227,7 +245,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
 #lobby[hidden], #game[hidden], #hostRoomBox[hidden], #scoreLabel[hidden],
 #profileCard[hidden], #mainMenuBox[hidden], #soloSetupBox[hidden],
-#vsSetupBox[hidden], #joinBox[hidden], #oppSideBox[hidden] {
+#vsSetupBox[hidden], #oppSideBox[hidden] {
   display: none !important;
 }
 </style>
@@ -242,12 +260,13 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
     <div class="panel-card" id="profilePanel">
       <div class="panel-row">
         <span class="panel-title" id="lobbyPlayerName">JUGADOR</span>
-        <span class="badge-title" id="lobbyPlayerTitle">Novato del Cristal</span>
+        <span class="badge-title" id="lobbyPlayerTitle">Grieta ★</span>
       </div>
       <div class="stats-mini">
         <div class="stat-box"><div class="stat-num" id="statWins">0</div><div class="stat-lbl">Victorias</div></div>
         <div class="stat-box"><div class="stat-num" id="statLosses">0</div><div class="stat-lbl">Derrotas</div></div>
-        <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-box"><div class="stat-num" id="statRetreats">0</div><div class="stat-lbl">Retiradas</div></div>
+        <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-lbl">Totales</div></div>
       </div>
       <button type="button" id="btnToggleProfile" class="ghost" style="width:100%;">Perfil y nombre (máx. 8 letras)</button>
       <div id="profileCard" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
@@ -283,32 +302,13 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         <button type="button" id="btnBackFromVs" class="ghost mini-back">← Volver</button>
       </div>
 
-      <div class="panel-title">Formato de jugadores</div>
-      <div class="mode-grid">
-        <button type="button" class="choice-btn mode-btn active" data-players="2">2P (1v1)</button>
-        <button type="button" class="choice-btn mode-btn" data-players="3">3 Jugadores</button>
-        <button type="button" class="choice-btn mode-btn" data-players="4">4P (2v2)</button>
+      <div class="mp-top-actions">
+        <button type="button" id="btnOpenCreateModal" class="primary">+ Crear sala</button>
+        <button type="button" id="btnOpenPrivateModal">Ir a sala privada</button>
       </div>
-
-      <div class="panel-title">Visibilidad de sala</div>
-      <div class="vis-grid">
-        <button type="button" class="choice-btn vis-btn active" data-vis="public">Pública (Lista)</button>
-        <button type="button" class="choice-btn vis-btn" data-vis="private">Privada (Código)</button>
-      </div>
-
-      <div class="panel-title">Dificultad</div>
-      <div class="diff-grid" data-diff-group="vs">
-        <button type="button" class="choice-btn diff-btn" data-diff="easy">Fácil</button>
-        <button type="button" class="choice-btn diff-btn active" data-diff="normal">Moderado</button>
-        <button type="button" class="choice-btn diff-btn" data-diff="hard">Difícil</button>
-        <button type="button" class="choice-btn diff-btn" data-diff="extreme">Extremo</button>
-      </div>
-      <div class="diff-info" id="diffInfoVs">5 colores · Diamantes 28%</div>
-
-      <button type="button" id="btnHost" class="primary" style="width:100%;">Crear sala</button>
 
       <div id="hostRoomBox" class="room-stage" hidden>
-        <p class="room-sub" id="roomRoleLabel">Código de sala</p>
+        <p class="room-sub" id="roomRoleLabel">Sala activa</p>
         <div id="roomCode">----</div>
         <div class="roster-list" id="rosterList"></div>
         <div class="team-picker" id="teamPickerBox" hidden>
@@ -316,22 +316,17 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
           <button type="button" class="team-pick-btn" id="btnPickTeamB">Equipo B (Rojo)</button>
         </div>
         <button type="button" id="btnStartRoomMatch" class="start-btn" style="width:100%;padding:10px;font-size:13px;" hidden>Comenzar batalla</button>
-        <button type="button" id="btnLeaveRoom" style="background:#1d2a45;width:100%;padding:9px;font-size:12.5px;">Salir de la sala</button>
+        <button type="button" id="btnLeaveRoom" style="background:#1d2a45;width:100%;padding:9px;font-size:12.5px;">Salir / Cerrar sala</button>
       </div>
 
-      <button type="button" id="btnToggleJoin" style="width:100%;">Salas públicas y código</button>
-      <div id="joinBox" hidden style="width:100%;display:flex;flex-direction:column;gap:8px;">
-        <div class="public-rooms-box">
-          <div class="public-rooms-head">
-            <span>Salas públicas disponibles</span>
-            <button type="button" id="btnRefreshRooms" class="ghost refresh-mini">Actualizar</button>
-          </div>
-          <div class="room-list" id="publicRoomsList">
-            <div class="empty-rooms">Cargando salas...</div>
-          </div>
+      <div class="public-rooms-box">
+        <div class="public-rooms-head">
+          <span>Salas públicas disponibles</span>
+          <button type="button" id="btnRefreshRooms" class="ghost refresh-mini">Actualizar</button>
         </div>
-        <input id="joinCode" maxlength="4" placeholder="CÓDIGO PRIVADO" autocomplete="off" inputmode="text">
-        <button type="button" id="btnJoin" class="primary" style="width:100%;">Unirse por código</button>
+        <div class="room-list" id="publicRoomsList">
+          <div class="empty-rooms">Cargando salas...</div>
+        </div>
       </div>
     </div>
 
@@ -353,7 +348,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       <div id="oppSideBox" hidden>
         <div id="oppMetaCard">
           <div class="opp-meta-title" id="oppSideTitle">Modo 1v1</div>
-          <div class="opp-meta-rec" id="oppSideRecord">0V · 0D</div>
+          <div class="opp-meta-rec" id="oppSideRecord">0V · 0D · 0R</div>
           <div class="opp-meta-sub" id="oppSideDiff">MOD · 5 col</div>
           <div class="opp-meta-sub" id="oppSidePing">PING --</div>
           <div class="opp-garbage-pill" id="oppGarbagePill" hidden>+0 BLOQUES</div>
@@ -369,6 +364,53 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
     </div>
   </div>
 
+</div>
+
+<!-- Modal Crear Sala -->
+<div id="createRoomModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="subview-header">
+      <span class="subview-title">Crear nueva sala</span>
+      <button type="button" id="btnCloseCreateModal" class="ghost mini-back">✕</button>
+    </div>
+
+    <div class="panel-title">Formato de jugadores</div>
+    <div class="mode-grid">
+      <button type="button" class="choice-btn mode-btn active" data-players="2">2P (1v1)</button>
+      <button type="button" class="choice-btn mode-btn" data-players="3">3 Jugadores</button>
+      <button type="button" class="choice-btn mode-btn" data-players="4">4P (2v2)</button>
+    </div>
+
+    <div class="panel-title">Visibilidad de sala</div>
+    <div class="vis-grid">
+      <button type="button" class="choice-btn vis-btn active" data-vis="public">Pública (Lista)</button>
+      <button type="button" class="choice-btn vis-btn" data-vis="private">Privada (Código)</button>
+    </div>
+
+    <div class="panel-title">Dificultad</div>
+    <div class="diff-grid" data-diff-group="vs">
+      <button type="button" class="choice-btn diff-btn" data-diff="easy">Fácil</button>
+      <button type="button" class="choice-btn diff-btn active" data-diff="normal">Moderado</button>
+      <button type="button" class="choice-btn diff-btn" data-diff="hard">Difícil</button>
+      <button type="button" class="choice-btn diff-btn" data-diff="extreme">Extremo</button>
+    </div>
+    <div class="diff-info" id="diffInfoVs">5 colores · Diamantes 28%</div>
+
+    <button type="button" id="btnHost" class="start-btn">Crear sala ahora</button>
+  </div>
+</div>
+
+<!-- Modal Ir a Sala Privada -->
+<div id="privateRoomModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="subview-header">
+      <span class="subview-title">Ir a sala privada</span>
+      <button type="button" id="btnClosePrivateModal" class="ghost mini-back">✕</button>
+    </div>
+    <p class="room-sub">Ingresa el código de 4 caracteres de la sala privada</p>
+    <input id="joinCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off" inputmode="text">
+    <button type="button" id="btnJoin" class="primary">Entrar a la sala</button>
+  </div>
 </div>
 
 <div id="backGuardToast" role="status" aria-live="polite">Usa ← junto a conectado para salir de la partida</div>
@@ -429,7 +471,7 @@ const HIGHSCORE_KEY = 'prismclash-highscore';
 const PROFILE_KEY = 'prismclash-profile';
 
 /* =========================================================
-   PERFIL, HISTORIAL Y TÍTULOS
+   PERFIL, HISTORIAL (V / D / RETIRADAS) Y RANGOS CON ESTRELLAS
    ========================================================= */
 function cleanPlayerName(rawName){
   return String(rawName || 'JUGADOR').replace(/[^a-zA-Z0-9 _-]/g, '').trim().slice(0, 8) || 'JUGADOR';
@@ -441,10 +483,11 @@ function loadProfile(){
     return {
       name: cleanPlayerName(raw.name),
       wins: Math.max(0, parseInt(raw.wins || 0, 10) || 0),
-      losses: Math.max(0, parseInt(raw.losses || 0, 10) || 0)
+      losses: Math.max(0, parseInt(raw.losses || 0, 10) || 0),
+      retreats: Math.max(0, parseInt(raw.retreats || 0, 10) || 0)
     };
   } catch (e) {
-    return { name: 'JUGADOR', wins: 0, losses: 0 };
+    return { name: 'JUGADOR', wins: 0, losses: 0, retreats: 0 };
   }
 }
 
@@ -457,23 +500,32 @@ function saveProfile(){
   syncRoomRoster();
 }
 
-function getTitleForStats(wins, losses){
-  const total = wins + losses;
-  if (total === 0 || losses > wins) return 'Novato del Cristal';
-  const winRate = (wins / total) * 100;
-  if (winRate >= 90) return 'Prisma Soberano';
-  if (winRate >= 70) return 'Arquitecto de Chispas';
-  if (winRate >= 50) return 'Forjador de Cadenas';
-  if (winRate >= 25) return 'Táctico de Facetas';
-  return 'Novato del Cristal';
+function getTotalMatches(w = profile.wins, l = profile.losses, r = profile.retreats){
+  return (Math.max(0, w) + Math.max(0, l) + Math.max(0, r));
+}
+
+/* Rangos de peor a mejor: Grieta ★ -> Ruptura ★★ -> Devastación ★★★ -> Apocalipsis ★★★★ */
+function getTitleForStats(wins, losses, retreats = 0){
+  const w = Math.max(0, parseInt(wins || 0, 10) || 0);
+  const l = Math.max(0, parseInt(losses || 0, 10) || 0);
+  const r = Math.max(0, parseInt(retreats || 0, 10) || 0);
+  const total = w + l + r;
+  if (total === 0 || w === 0) return 'Grieta ★';
+
+  const winRate = (w / total) * 100;
+  if (winRate >= 80 && w >= 5) return 'Apocalipsis ★★★★';
+  if (winRate >= 60 && w >= 3) return 'Devastación ★★★';
+  if (winRate >= 35) return 'Ruptura ★★';
+  return 'Grieta ★';
 }
 
 function renderProfileUI(){
-  const total = profile.wins + profile.losses;
+  const total = getTotalMatches(profile.wins, profile.losses, profile.retreats);
   document.getElementById('lobbyPlayerName').textContent = profile.name;
-  document.getElementById('lobbyPlayerTitle').textContent = getTitleForStats(profile.wins, profile.losses);
+  document.getElementById('lobbyPlayerTitle').textContent = getTitleForStats(profile.wins, profile.losses, profile.retreats);
   document.getElementById('statWins').textContent = profile.wins;
   document.getElementById('statLosses').textContent = profile.losses;
+  document.getElementById('statRetreats').textContent = profile.retreats;
   document.getElementById('statTotal').textContent = total;
   document.getElementById('playerNameInput').value = profile.name;
 }
@@ -509,15 +561,28 @@ function applyVisibility(vis){
   });
 }
 
+function updateRoomCreationButtons(){
+  const hasActiveRoom = Boolean(activeRoomCode || peer);
+  const btnOpenCreate = document.getElementById('btnOpenCreateModal');
+  const btnOpenPriv = document.getElementById('btnOpenPrivateModal');
+  if (btnOpenCreate) {
+    btnOpenCreate.disabled = hasActiveRoom;
+    btnOpenCreate.textContent = hasActiveRoom ? 'Sala activa (1 máx.)' : '+ Crear sala';
+  }
+  if (btnOpenPriv) {
+    btnOpenPriv.disabled = hasActiveRoom;
+  }
+}
+
 function showLobbySubmenu(view){
   document.getElementById('mainMenuBox').hidden = (view !== 'main');
   document.getElementById('soloSetupBox').hidden = (view !== 'solo');
   document.getElementById('vsSetupBox').hidden = (view !== 'vs');
-  if (view !== 'vs') {
-    document.getElementById('joinBox').hidden = true;
-    stopPublicRoomPolling();
-  } else if (!document.getElementById('joinBox').hidden) {
+  if (view === 'vs') {
     startPublicRoomPolling();
+    updateRoomCreationButtons();
+  } else {
+    stopPublicRoomPolling();
   }
   document.getElementById('status').textContent = '';
 }
@@ -606,7 +671,7 @@ async function publishPublicRoom(status = 'waiting'){
   const payload = {
     code: activeRoomCode,
     hostName: profile.name,
-    hostTitle: getTitleForStats(profile.wins, profile.losses),
+    hostTitle: getTitleForStats(profile.wins, profile.losses, profile.retreats),
     playersCount: roomPlayers.length,
     maxPlayers: activeRoomMaxPlayers,
     diff: activeRoomDiff,
@@ -619,6 +684,7 @@ async function publishPublicRoom(status = 'waiting'){
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
+    fetchPublicRooms();
   } catch (e) {}
 }
 
@@ -655,7 +721,7 @@ async function fetchPublicRooms(){
     const rooms = Object.values(data || {}).filter(r =>
       r && r.code && r.status === 'waiting' &&
       (now - Number(r.updatedAt || 0)) < ROOM_STALE_MS &&
-      Number(r.playersCount || 1) < Number(r.maxPlayers || 2)
+      (r.code === activeRoomCode || Number(r.playersCount || 1) < Number(r.maxPlayers || 2))
     );
 
     rooms.sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
@@ -667,8 +733,9 @@ async function fetchPublicRooms(){
 
     listEl.innerHTML = '';
     for (const r of rooms){
+      const isMine = (r.code === activeRoomCode);
       const row = document.createElement('div');
-      row.className = 'room-row';
+      row.className = 'room-row' + (isMine ? ' own-room' : '');
       const dCfg = DIFFICULTIES[r.diff] || DIFFICULTIES.normal;
       const modeLabel = Number(r.maxPlayers) === 4 ? '4P 2v2' : (Number(r.maxPlayers) === 3 ? '3P' : '1v1');
       row.innerHTML = `
@@ -676,16 +743,21 @@ async function fetchPublicRooms(){
           <div class="room-row-title">${escapeHtml(r.hostName || 'HOST')} · ${modeLabel}</div>
           <div class="room-row-sub">${dCfg.label} · ${r.playersCount || 1}/${r.maxPlayers || 2} jugadores</div>
         </div>
-        <button type="button" class="join-room-btn" data-code="${escapeHtml(r.code)}">Entrar</button>
+        ${isMine
+          ? '<span class="own-tag">Tu sala</span>'
+          : `<button type="button" class="join-room-btn" data-code="${escapeHtml(r.code)}">Entrar</button>`}
       `;
-      row.querySelector('.join-room-btn').addEventListener('click', () => {
-        document.getElementById('joinCode').value = r.code;
-        joinGame(r.code);
-      });
+      const btn = row.querySelector('.join-room-btn');
+      if (btn){
+        btn.disabled = Boolean(activeRoomCode || peer);
+        btn.addEventListener('click', () => {
+          joinGame(r.code);
+        });
+      }
       listEl.appendChild(row);
     }
   } catch (e) {
-    listEl.innerHTML = '<div class="empty-rooms">Sin conexión al listado (puedes entrar por código).</div>';
+    listEl.innerHTML = '<div class="empty-rooms">Sin conexión al listado (puedes entrar en sala privada).</div>';
   }
 }
 
@@ -758,10 +830,11 @@ function renderRoomRoster(){
       badge = `<span class="team-pill team-ffa">1v1</span>`;
     }
     const meTag = p.id === myClientId ? ' (Tú)' : '';
+    const pRet = Math.max(0, parseInt(p.retreats || 0, 10) || 0);
     item.innerHTML = `
       <div>
         <div class="roster-name">${escapeHtml(p.name)}${meTag}</div>
-        <div class="roster-meta">${escapeHtml(getTitleForStats(p.wins, p.losses))} · ${p.wins}V/${p.losses}D</div>
+        <div class="roster-meta">${escapeHtml(getTitleForStats(p.wins, p.losses, pRet))} · ${p.wins}V/${p.losses}D/${pRet}R</div>
       </div>
       ${badge}
     `;
@@ -803,6 +876,7 @@ function broadcastRoomState(){
     name: p.name,
     wins: p.wins,
     losses: p.losses,
+    retreats: p.retreats || 0,
     team: p.team,
     alive: p.alive !== false
   }));
@@ -830,6 +904,7 @@ function syncRoomRoster(){
     name: profile.name,
     wins: profile.wins,
     losses: profile.losses,
+    retreats: profile.retreats,
     team: activeRoomMaxPlayers === 4 ? myTeam : 'FFA',
     alive: !gameOver
   };
@@ -887,7 +962,7 @@ function routeGarbageFromSender(senderId, rawList){
 }
 
 function evaluateMatchEndCondition(){
-  if (!isRoomHost || mode !== 'vs' || !playing) return;
+  if (!isRoomHost || mode !== 'vs' || (!playing && !gameOver)) return;
   const alivePlayers = roomPlayers.filter(p => p.alive !== false);
 
   if (activeRoomMaxPlayers === 4){
@@ -927,7 +1002,6 @@ function hasActiveOpponentCounterpart(){
 }
 
 function concludeLocalVsMatch(won){
-  if (gameOver) return;
   if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
   gameOver = true;
   playing = false;
@@ -1151,36 +1225,18 @@ async function drainGarbage(){
   if (pendingGarbage.length) scheduleGarbageDrop();
 }
 
-function findFreeColumnPair(){
-  for (let c = 0; c < COLS - 1; c++){
-    if (!board[0][c] && !board[0][c + 1]) return [c, c + 1];
-  }
-  const freeCols = [];
-  for (let c = 0; c < COLS; c++){
-    for (let r = 0; r < ROWS; r++){
-      if (!board[r][c]) { freeCols.push(c); break; }
-    }
-  }
-  if (freeCols.length >= 2) return [freeCols[0], freeCols[1]];
-  return null;
-}
-
+/* Si alguna de las dos columnas seleccionadas ya está llena en la fila superior,
+   NO mueve las piezas automáticamente a otro lado: bloquea la bajada en esa posición */
 async function doDrop(){
   if (!playing || gameOver) return;
   if (checkNoMoves()) { doLose(); return; }
 
-  let col1 = sel;
-  let col2 = sel + 1;
+  const col1 = sel;
+  const col2 = sel + 1;
 
-  const hasRow0Slot = (c) => {
-    for (let r = 0; r < ROWS; r++) if (!board[r][c]) return true;
-    return false;
-  };
-
-  if (!hasRow0Slot(col1) || !hasRow0Slot(col2)){
-    const fallback = findFreeColumnPair();
-    if (!fallback) { doLose(); return; }
-    [col1, col2] = fallback;
+  if (board[0][col1] || board[0][col2]){
+    if (navigator.vibrate) navigator.vibrate([12, 24, 12]);
+    return;
   }
 
   const p1 = queue[sel];
@@ -1490,7 +1546,7 @@ function updateOppSideMeta(){
     : (activeRoomMaxPlayers === 3 ? '3P FFA' : '1v1');
 
   document.getElementById('oppSideTitle').textContent = modeTxt;
-  document.getElementById('oppSideRecord').textContent = `${profile.wins}V · ${profile.losses}D`;
+  document.getElementById('oppSideRecord').textContent = `${profile.wins}V · ${profile.losses}D · ${profile.retreats}R`;
   document.getElementById('oppSideDiff').textContent = `${cfg.short} · ${activeColors.length} col`;
   document.getElementById('oppSidePing').textContent = lastPingMs != null ? `PING ${lastPingMs}ms` : 'PING --';
 
@@ -1570,7 +1626,8 @@ function drawAllMiniBoards(){
 }
 
 async function hostGame(){
-  if (peer) return;
+  if (peer || activeRoomCode) return;
+  document.getElementById('createRoomModal').hidden = true;
   document.getElementById('status').textContent = 'Cargando red...';
   try { await loadPeerJS(); } catch (err) {
     document.getElementById('status').textContent = err.message;
@@ -1587,11 +1644,13 @@ async function hostGame(){
     name: profile.name,
     wins: profile.wins,
     losses: profile.losses,
+    retreats: profile.retreats,
     team: activeRoomMaxPlayers === 4 ? myTeam : 'FFA',
     alive: true,
     boardData: null
   }];
 
+  updateRoomCreationButtons();
   document.getElementById('status').textContent = 'Creando sala…';
   peer = new Peer('prismclash-' + activeRoomCode, {
     debug: 1,
@@ -1606,9 +1665,10 @@ async function hostGame(){
   peer.on('open', () => {
     document.getElementById('roomCode').textContent = activeRoomCode;
     document.getElementById('roomRoleLabel').textContent =
-      `${roomVisibility === 'public' ? 'Sala Pública' : 'Sala Privada'} · ${activeRoomMaxPlayers}J`;
+      `${roomVisibility === 'public' ? 'Tu Sala Pública' : 'Tu Sala Privada'} · ${activeRoomMaxPlayers}J`;
     document.getElementById('hostRoomBox').hidden = false;
     document.getElementById('status').textContent = '';
+    updateRoomCreationButtons();
     renderRoomRoster();
     startRoomHeartbeat();
   });
@@ -1650,6 +1710,7 @@ function attachGuestConnToHost(c){
         name: cleanPlayerName(d.name),
         wins: Math.max(0, parseInt(d.wins || 0, 10) || 0),
         losses: Math.max(0, parseInt(d.losses || 0, 10) || 0),
+        retreats: Math.max(0, parseInt(d.retreats || 0, 10) || 0),
         team: assignedTeam,
         alive: true,
         boardData: existing ? existing.boardData : null
@@ -1666,6 +1727,7 @@ function attachGuestConnToHost(c){
         p.name = cleanPlayerName(d.player.name);
         p.wins = Math.max(0, parseInt(d.player.wins || 0, 10) || 0);
         p.losses = Math.max(0, parseInt(d.player.losses || 0, 10) || 0);
+        p.retreats = Math.max(0, parseInt(d.player.retreats || 0, 10) || 0);
         if (activeRoomMaxPlayers === 4 && (d.player.team === 'A' || d.player.team === 'B')){
           p.team = d.player.team;
         }
@@ -1731,7 +1793,7 @@ function relayBoardToAll(sourceId, boardData){
 }
 
 async function joinGame(forcedCode){
-  if (peer) return;
+  if (peer || activeRoomCode) return;
   const rawInput = typeof forcedCode === 'string' ? forcedCode : document.getElementById('joinCode').value;
   const code = String(rawInput || '').trim().toUpperCase();
   if (code.length !== 4){
@@ -1739,6 +1801,7 @@ async function joinGame(forcedCode){
     return;
   }
 
+  document.getElementById('privateRoomModal').hidden = true;
   document.getElementById('status').textContent = 'Cargando red...';
   try { await loadPeerJS(); } catch (err) {
     document.getElementById('status').textContent = err.message;
@@ -1747,6 +1810,7 @@ async function joinGame(forcedCode){
 
   activeRoomCode = code;
   isRoomHost = false;
+  updateRoomCreationButtons();
   document.getElementById('status').textContent = 'Conectando a sala ' + code + '…';
 
   peer = new Peer({
@@ -1771,7 +1835,6 @@ async function joinGame(forcedCode){
 
 function attachHostConnOnGuest(c){
   c.on('open', () => {
-    stopPublicRoomPolling();
     document.getElementById('hostRoomBox').hidden = false;
     document.getElementById('btnStartRoomMatch').hidden = true;
     document.getElementById('roomRoleLabel').textContent = `Sala ${activeRoomCode} (Invitado)`;
@@ -1785,6 +1848,7 @@ function attachHostConnOnGuest(c){
         name: profile.name,
         wins: profile.wins,
         losses: profile.losses,
+        retreats: profile.retreats,
         preferredTeam: myTeam
       });
     } catch (e) {}
@@ -1855,9 +1919,13 @@ function attachHostConnOnGuest(c){
   });
 
   c.on('close', () => {
-    if (playing || gameOver){
+    if (playing){
       playing = false;
-      showOverlay('Host desconectado', false);
+      gameOver = true;
+      recordMatchOutcome(true);
+      showOverlay('Rival desconectado · ¡Ganaste!', false);
+    } else if (gameOver){
+      showOverlay('Rival desconectado', false);
     } else if (!document.getElementById('hostRoomBox').hidden){
       goToMenu('vs');
       document.getElementById('status').textContent = 'El host cerró la sala.';
@@ -1905,7 +1973,7 @@ function hostTriggerMatchStart(){
   if (roomVisibility === 'public') publishPublicRoom('playing');
 
   const rosterClean = roomPlayers.map(p => ({
-    id: p.id, name: p.name, wins: p.wins, losses: p.losses, team: p.team, alive: true
+    id: p.id, name: p.name, wins: p.wins, losses: p.losses, retreats: p.retreats || 0, team: p.team, alive: true
   }));
 
   for (const c of Object.values(guestConns)){
@@ -1924,6 +1992,7 @@ function hostTriggerMatchStart(){
 }
 
 function showMatchupAndStart(){
+  stopPublicRoomPolling();
   armBackGuard();
   const banner = document.getElementById('matchBannerText');
   banner.textContent = activeRoomMaxPlayers === 4
@@ -1941,7 +2010,8 @@ function showMatchupAndStart(){
     const isMe = p.id === myClientId;
     const w = Math.max(0, parseInt(p.wins || 0, 10) || 0);
     const l = Math.max(0, parseInt(p.losses || 0, 10) || 0);
-    const tot = w + l;
+    const r = Math.max(0, parseInt(p.retreats || 0, 10) || 0);
+    const tot = w + l + r;
 
     card.className = 'match-p-card' +
       (isMe ? ' me-card' : '') +
@@ -1950,12 +2020,13 @@ function showMatchupAndStart(){
     card.innerHTML = `
       <div class="match-p-left">
         <div class="match-p-name">${escapeHtml(p.name)}${isMe ? ' (Tú)' : ''}${tLabel}</div>
-        <div class="match-p-sub">${escapeHtml(getTitleForStats(w, l))}</div>
+        <div class="match-p-sub">${escapeHtml(getTitleForStats(w, l, r))}</div>
       </div>
       <div class="match-p-stats">
-        <div class="match-mini-pill"><div class="match-mini-val">${w}</div><div class="match-mini-lbl">Victorias</div></div>
-        <div class="match-mini-pill"><div class="match-mini-val">${l}</div><div class="match-mini-lbl">Derrotas</div></div>
-        <div class="match-mini-pill"><div class="match-mini-val">${tot}</div><div class="match-mini-lbl">Totales</div></div>
+        <div class="match-mini-pill"><div class="match-mini-val">${w}</div><div class="match-mini-lbl">Vict.</div></div>
+        <div class="match-mini-pill"><div class="match-mini-val">${l}</div><div class="match-mini-lbl">Derr.</div></div>
+        <div class="match-mini-pill"><div class="match-mini-val">${r}</div><div class="match-mini-lbl">Retir.</div></div>
+        <div class="match-mini-pill"><div class="match-mini-val">${tot}</div><div class="match-mini-lbl">Total</div></div>
       </div>
     `;
     wrap.appendChild(card);
@@ -2084,6 +2155,14 @@ function recordMatchOutcome(won){
   saveProfile();
 }
 
+function recordMatchRetreat(){
+  if (mode !== 'vs' || resultRecorded) return;
+  resultRecorded = true;
+  profile.retreats += 1;
+  profile.losses += 1;
+  saveProfile();
+}
+
 function doLose(){
   if (gameOver) return;
   if (garbageTimer) { clearTimeout(garbageTimer); garbageTimer = null; }
@@ -2100,15 +2179,20 @@ function doLose(){
     return;
   }
 
+  /* Registra inmediatamente la derrota del jugador local */
+  recordMatchOutcome(false);
+
   const me = roomPlayers.find(p => p.id === myClientId);
   if (me) me.alive = false;
 
   if (isRoomHost){
     broadcastRoomState();
     evaluateMatchEndCondition();
+    if (!document.getElementById('overlay').hidden) return;
+    showOverlay('¡Perdiste!', hasActiveOpponentCounterpart(), 'Observando el resto de la partida');
   } else if (hostConn && hostConn.open){
     try { hostConn.send({ t: 'lose', id: myClientId }); } catch (e) {}
-    showOverlay('Eliminado · Esperando resultado…', hasActiveOpponentCounterpart(), 'Observando el resto de la partida');
+    showOverlay('¡Perdiste!', hasActiveOpponentCounterpart(), 'Esperando resultado final de la sala…');
   }
 }
 
@@ -2189,6 +2273,25 @@ window.addEventListener('load', () => {
 
   document.getElementById('btnStartSolo').addEventListener('click', () => startGame('solo'));
 
+  /* Modales de Crear Sala e Ir a Sala Privada */
+  document.getElementById('btnOpenCreateModal').addEventListener('click', () => {
+    if (activeRoomCode || peer) return;
+    document.getElementById('createRoomModal').hidden = false;
+  });
+  document.getElementById('btnCloseCreateModal').addEventListener('click', () => {
+    document.getElementById('createRoomModal').hidden = true;
+  });
+
+  document.getElementById('btnOpenPrivateModal').addEventListener('click', () => {
+    if (activeRoomCode || peer) return;
+    document.getElementById('joinCode').value = '';
+    document.getElementById('privateRoomModal').hidden = false;
+    setTimeout(() => document.getElementById('joinCode').focus(), 40);
+  });
+  document.getElementById('btnClosePrivateModal').addEventListener('click', () => {
+    document.getElementById('privateRoomModal').hidden = true;
+  });
+
   document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.addEventListener('click', () => applyPlayerMode(parseInt(btn.dataset.players, 10)));
   });
@@ -2214,14 +2317,6 @@ window.addEventListener('load', () => {
   });
 
   document.getElementById('btnStartRoomMatch').addEventListener('click', hostTriggerMatchStart);
-
-  document.getElementById('btnToggleJoin').addEventListener('click', () => {
-    const jBox = document.getElementById('joinBox');
-    jBox.hidden = !jBox.hidden;
-    if (!jBox.hidden) startPublicRoomPolling();
-    else stopPublicRoomPolling();
-  });
-
   document.getElementById('btnRefreshRooms').addEventListener('click', fetchPublicRooms);
   document.getElementById('btnHost').addEventListener('click', hostGame);
   document.getElementById('btnJoin').addEventListener('click', () => joinGame());
@@ -2240,7 +2335,13 @@ window.addEventListener('load', () => {
 
   document.getElementById('btnBack').addEventListener('click', () => {
     if (!playing && !gameOver) return;
-    if (confirm('¿Abandonar la partida y volver al menú?')) {
+    const msg = (mode === 'vs' && playing && !gameOver)
+      ? '¿Retirarte de la partida? Contará como retirada y derrota.'
+      : '¿Abandonar la partida y volver al menú?';
+    if (confirm(msg)) {
+      if (mode === 'vs' && playing && !gameOver) {
+        recordMatchRetreat();
+      }
       goToMenu('main');
     }
   });
@@ -2280,6 +2381,7 @@ window.addEventListener('load', () => {
   window.addEventListener('resize', () => { resize(); drawAllMiniBoards(); });
   window.addEventListener('orientationchange', () => setTimeout(() => { resize(); drawAllMiniBoards(); }, 300));
   window.addEventListener('beforeunload', () => {
+    if (mode === 'vs' && playing && !gameOver) recordMatchRetreat();
     if (isRoomHost && activeRoomCode) removePublicRoom(activeRoomCode);
   });
 
@@ -2301,6 +2403,8 @@ function goToMenu(targetView = 'main'){
 
   document.getElementById('overlay').hidden = true;
   document.getElementById('matchupOverlay').hidden = true;
+  document.getElementById('createRoomModal').hidden = true;
+  document.getElementById('privateRoomModal').hidden = true;
   document.getElementById('game').hidden = true;
   document.getElementById('lobby').hidden = false;
   document.getElementById('oppSideBox').hidden = true;
@@ -2320,6 +2424,7 @@ function goToMenu(targetView = 'main'){
 
   document.getElementById('status').textContent = '';
   document.getElementById('joinCode').value = '';
+  updateRoomCreationButtons();
   showLobbySubmenu(targetView);
   renderProfileUI();
 }
