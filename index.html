@@ -55,8 +55,15 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .badge-title{font-size:10.5px;font-weight:800;color:#ffd23f;background:#261f09;
   border:1px solid #5c4914;padding:3px 8px;border-radius:999px;letter-spacing:0.2px;cursor:pointer;}
 .badge-title:active{transform:scale(0.97);}
-.combat-pill{font-size:10px;font-weight:800;color:#7ef9c0;background:#0b261d;
-  border:1px solid #236e54;padding:3px 8px;border-radius:999px;cursor:pointer;}
+.combat-pill{font-size:10.5px;font-weight:900;color:#7ef9c0;background:#0b261d;
+  border:1px solid #236e54;padding:3px 8px;border-radius:999px;cursor:pointer;letter-spacing:0.4px;}
+.combat-pill.tier-ss{color:#fff3b0;background:linear-gradient(135deg,#541634,#2e1252);border-color:#ffd23f;box-shadow:0 0 8px #ffd23f55;}
+.combat-pill.tier-s{color:#ffd23f;background:#2d2107;border-color:#b88914;}
+.combat-pill.tier-a{color:#7ef9c0;background:#0b261d;border-color:#236e54;}
+.combat-pill.tier-b{color:#7cc4ff;background:#0f243d;border-color:#2b63a3;}
+.combat-pill.tier-c{color:#c9d6ee;background:#172236;border-color:#3a4f75;}
+.combat-pill.tier-d,.combat-pill.tier-e{color:#9aa7bf;background:#111827;border-color:#2c384f;}
+
 .roman-box{font-size:11px;font-weight:900;color:#e8d9ff;background:#291847;
   border:1px solid #8c52ff;padding:3px 8px;border-radius:8px;letter-spacing:0.6px;
   box-shadow:inset 0 0 8px #9d6bff33;}
@@ -81,7 +88,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   padding:8px 10px;text-align:left;font-size:11px;color:#a8b9d8;line-height:1.42;}
 
 .lb-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
-.lb-tab-btn{width:100%!important;padding:7px 5px!important;font-size:11px!important;border-radius:10px!important;
+.lb-tab-btn{width:100%!important;padding:7px 4px!important;font-size:10.5px!important;border-radius:10px!important;
   background:#131d33!important;border:1px solid #243454!important;color:#b8c7e4!important;}
 .lb-tab-btn.active{background:#292109!important;border-color:#ffd23f!important;color:#ffd23f!important;}
 .lb-list{display:flex;flex-direction:column;gap:5px;max-height:48vh;overflow-y:auto;text-align:left;}
@@ -337,7 +344,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         </div>
         <div class="rank-pills">
           <span class="badge-title" id="lobbyPlayerTitle" title="Título por resultados online">Grieta ★</span>
-          <span class="combat-pill" id="lobbyCombatRank" title="Rango de capacidad en combate online">Novato</span>
+          <span class="combat-pill tier-e" id="lobbyCombatRank" title="Rango de capacidad en combate (últimas 25 partidas)">Rango E</span>
           <span class="roman-box" id="lobbyPlayerRoman">I</span>
         </div>
       </div>
@@ -457,6 +464,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       <div class="lb-tabs">
         <button type="button" class="lb-tab-btn active" data-lb="wins">Victorias</button>
         <button type="button" class="lb-tab-btn" data-lb="battles">Partidas</button>
+        <button type="button" class="lb-tab-btn" data-lb="combat">Rango Combate</button>
         <button type="button" class="lb-tab-btn" data-lb="solo">Récord Solitario</button>
         <button type="button" class="lb-tab-btn" data-lb="tower">Torre</button>
       </div>
@@ -485,8 +493,8 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
           <p>Explotar cuadrados conectados a diamantes envía bloques basura de esos mismos colores a los rivales. En 4P juegan 2 vs 2; en 3P todos contra todos. Si te retiras de una partida en curso se marca como retirada y el rival gana.</p>
         </div>
         <div class="info-sec">
-          <h3>Rangos, Títulos y Capacidad Online</h3>
-          <p><strong>Rango Romano:</strong> avance en Torre (I–C). <strong>Título:</strong> victorias/derrotas online. <strong>Capacidad de Combate:</strong> se calcula con tu ritmo de intercambio/caída, basura enviada al rival y manejo de basura recibida en partidas online.</p>
+          <h3>Rangos, Títulos y Capacidad Online (SS–E)</h3>
+          <p><strong>Rango Romano:</strong> avance en Torre (I–C). <strong>Título:</strong> victorias/derrotas online. <strong>Rango de Combate (E a SS):</strong> evalúa tus <strong>últimas 25 partidas online</strong> según velocidad de intercambio/caída, dominio de tablero (qué tan bajo lo mantienes), basura enviada y resistencia bajo basura.</p>
         </div>
         <div class="info-sec">
           <h3>Creadores</h3>
@@ -703,6 +711,7 @@ const ROOM_HEARTBEAT_MS = 5000;
 const ROOM_STALE_MS = 13000;
 const ROOM_LIST_POLL_MS = 3500;
 const MATCHUP_SECONDS = 7;
+const COMBAT_WINDOW_MAX = 25;
 
 const TOWER_MAX_FLOOR = 100;
 const TOWER_STORAGE_KEY = 'prismclash-tower-v1';
@@ -893,7 +902,7 @@ function openTowerBriefModal(){
 }
 
 /* =========================================================
-   PERFIL, HISTORIAL, CAPACIDAD EN COMBATE ONLINE Y RESPALDO
+   PERFIL, RANGO DE COMBATE (SS–E, ÚLTIMAS 25 PARTIDAS) Y RESPALDO
    ========================================================= */
 function cleanPlayerName(rawName){
   return String(rawName || 'JUGADOR').replace(/[^a-zA-Z0-9 _-]/g, '').trim().slice(0, 8) || 'JUGADOR';
@@ -905,16 +914,24 @@ function generateClientId(){
 
 function defaultCombatStats(){
   return {
-    matches: 0,
-    swaps: 0,
-    drops: 0,
-    garbageSent: 0,
-    garbageReceived: 0,
-    chains: 0,
-    secondsPlayed: 0,
-    survivalsUnderGarbage: 0,
+    recentMatches: [],
     rating: 0
   };
+}
+
+function sanitizeRecentMatches(arr){
+  if (!Array.isArray(arr)) return [];
+  return arr.slice(-COMBAT_WINDOW_MAX).map(m => ({
+    swaps: Math.max(0, Number(m.swaps || 0)),
+    drops: Math.max(1, Number(m.drops || 1)),
+    garbageSent: Math.max(0, Number(m.garbageSent || 0)),
+    garbageReceived: Math.max(0, Number(m.garbageReceived || 0)),
+    chains: Math.max(0, Number(m.chains || 0)),
+    secondsPlayed: Math.max(5, Number(m.secondsPlayed || 5)),
+    avgFreeRatio: Math.max(0, Math.min(1, Number(m.avgFreeRatio ?? 0.5))),
+    won: Boolean(m.won),
+    retreated: Boolean(m.retreated)
+  }));
 }
 
 function loadProfile(){
@@ -930,14 +947,7 @@ function loadProfile(){
       losses: Math.max(0, parseInt(raw.losses || 0, 10) || 0),
       retreats: Math.max(0, parseInt(raw.retreats || 0, 10) || 0),
       combat: {
-        matches: Math.max(0, parseInt(cs.matches || 0, 10) || 0),
-        swaps: Math.max(0, parseInt(cs.swaps || 0, 10) || 0),
-        drops: Math.max(0, parseInt(cs.drops || 0, 10) || 0),
-        garbageSent: Math.max(0, parseInt(cs.garbageSent || 0, 10) || 0),
-        garbageReceived: Math.max(0, parseInt(cs.garbageReceived || 0, 10) || 0),
-        chains: Math.max(0, parseInt(cs.chains || 0, 10) || 0),
-        secondsPlayed: Math.max(0, parseInt(cs.secondsPlayed || 0, 10) || 0),
-        survivalsUnderGarbage: Math.max(0, parseInt(cs.survivalsUnderGarbage || 0, 10) || 0),
+        recentMatches: sanitizeRecentMatches(cs.recentMatches),
         rating: Math.max(0, parseInt(cs.rating || 0, 10) || 0)
       }
     };
@@ -957,35 +967,97 @@ function loadProfile(){
 let profile = loadProfile();
 let myClientId = profile.clientId;
 
+/* Calcula el Rango de Combate (E, D, C, B, A, S, SS) redondeado sobre las últimas 25 partidas */
 function getCombatProfileSummary(combat = profile.combat){
-  const c = combat || defaultCombatStats();
-  if (!c.matches || c.matches <= 0){
-    return { rankName: 'Novato', styleTag: 'Sin duelos aún', rating: 0 };
+  const list = sanitizeRecentMatches(combat && combat.recentMatches);
+  if (!list.length){
+    return {
+      tier: 'E',
+      rankName: 'Rango E',
+      styleTag: 'Sin partidas online',
+      rating: 0,
+      sampleCount: 0,
+      breakdown: { speed: 0, aggr: 0, boardCtrl: 0, defense: 0 }
+    };
   }
-  const mins = Math.max(0.25, (c.secondsPlayed || 20) / 60);
-  const actionsPerMin = ((c.swaps || 0) + (c.drops || 0)) / mins;
-  const avgSentPerDrop = (c.garbageSent || 0) / Math.max(1, c.drops || 1);
-  const resilienceRatio = (c.survivalsUnderGarbage || 0) / Math.max(1, Math.ceil((c.garbageReceived || 0) / 4));
 
-  const speedPts = Math.min(40, actionsPerMin * 1.4);
-  const aggrPts = Math.min(40, (c.garbageSent || 0) * 0.45 + avgSentPerDrop * 12);
-  const resPts = Math.min(20, resilienceRatio * 20);
-  const rating = Math.round(speedPts + aggrPts + resPts);
+  let sumSpeed = 0;
+  let sumAggr = 0;
+  let sumBoard = 0;
+  let sumDef = 0;
 
-  let rankName = 'Iniciador';
-  if (rating >= 80) rankName = 'Titán';
-  else if (rating >= 58) rankName = 'Vanguardia';
-  else if (rating >= 36) rankName = 'Asaltante';
-  else if (rating >= 16) rankName = 'Táctico';
+  for (const m of list){
+    if (m.retreated){
+      sumSpeed += 4;
+      sumAggr += 4;
+      sumBoard += 5;
+      sumDef += 2;
+      continue;
+    }
 
-  const paceLabel = actionsPerMin >= 22 ? 'Rápido' : (actionsPerMin >= 12 ? 'Ágil' : 'Pausado');
-  const aggrLabel = avgSentPerDrop >= 0.9 ? 'Agresivo' : (avgSentPerDrop >= 0.35 ? 'Ofensivo' : 'Conservador');
-  const resLabel = (c.garbageReceived || 0) > 0 && resilienceRatio >= 0.5 ? 'Resiliente' : 'En prueba';
+    const mins = Math.max(0.2, m.secondsPlayed / 60);
+    const apm = (m.swaps + m.drops) / mins;
+    /* Velocidad de intercambio y colocación (0 - 25 pts) */
+    const mSpeed = Math.min(25, (apm / 34) * 25);
+
+    /* Agresividad: basura enviada por minuto y por jugada + cadenas (0 - 30 pts) */
+    const sentPerMin = m.garbageSent / mins;
+    const sentPerDrop = m.garbageSent / m.drops;
+    const mAggr = Math.min(30, (sentPerMin / 16) * 18 + (sentPerDrop / 1.4) * 8 + Math.min(4, m.chains * 0.6));
+
+    /* Dominio del tablero: qué tan libre y bajo logra mantenerlo (0 - 25 pts) */
+    const mBoard = Math.min(25, Math.pow(m.avgFreeRatio, 1.15) * 25);
+
+    /* Manejo de basura recibida / supervivencia (0 - 20 pts) */
+    let mDef = 10;
+    if (m.garbageReceived > 0){
+      if (m.won){
+        mDef = Math.min(20, 14 + Math.min(6, m.garbageReceived * 0.45));
+      } else {
+        mDef = Math.min(13, 5 + (m.drops / Math.max(1, m.garbageReceived)) * 4);
+      }
+    } else if (m.won){
+      mDef = 16;
+    }
+
+    sumSpeed += mSpeed;
+    sumAggr += mAggr;
+    sumBoard += mBoard;
+    sumDef += mDef;
+  }
+
+  const n = list.length;
+  const avgSpeed = sumSpeed / n;
+  const avgAggr = sumAggr / n;
+  const avgBoard = sumBoard / n;
+  const avgDef = sumDef / n;
+  const rating = Math.round(avgSpeed + avgAggr + avgBoard + avgDef);
+
+  /* SS requiere casi perfección en todo (94+); S es la élite alcanzable (82+) */
+  let tier = 'E';
+  if (rating >= 94 && n >= 5) tier = 'SS';
+  else if (rating >= 82 && n >= 3) tier = 'S';
+  else if (rating >= 66) tier = 'A';
+  else if (rating >= 50) tier = 'B';
+  else if (rating >= 34) tier = 'C';
+  else if (rating >= 18) tier = 'D';
+
+  const paceTxt = avgSpeed >= 18 ? 'Veloz' : (avgSpeed >= 11 ? 'Ágil' : 'Pausado');
+  const aggrTxt = avgAggr >= 21 ? 'Letal' : (avgAggr >= 12 ? 'Ofensivo' : 'Suave');
+  const ctrlTxt = avgBoard >= 18 ? 'Tablero limpio' : (avgBoard >= 11 ? 'Estable' : 'Presionado');
 
   return {
-    rankName,
-    styleTag: `${paceLabel} · ${aggrLabel} · ${resLabel}`,
-    rating
+    tier,
+    rankName: `Rango ${tier}`,
+    styleTag: `${paceTxt} · ${aggrTxt} · ${ctrlTxt}`,
+    rating,
+    sampleCount: n,
+    breakdown: {
+      speed: Math.round(avgSpeed),
+      aggr: Math.round(avgAggr),
+      boardCtrl: Math.round(avgBoard),
+      defense: Math.round(avgDef)
+    }
   };
 }
 
@@ -1039,16 +1111,18 @@ function openTitleInfoModal(){
 }
 
 function openCombatInfoModal(){
-  const c = profile.combat || defaultCombatStats();
-  const sum = getCombatProfileSummary(c);
+  const sum = getCombatProfileSummary(profile.combat);
+  const b = sum.breakdown;
   document.getElementById('combatInfoBody').innerHTML = `
-    <div class="title-current-line">Rango de Combate: ${escapeHtml(sum.rankName)} (${sum.rating} pts)</div>
-    <div><strong>Estilo detectado:</strong> ${escapeHtml(sum.styleTag)}</div>
-    <div><strong>Métricas acumuladas online:</strong><br>
-    • Duelos online: <strong>${c.matches}</strong><br>
-    • Intercambios (swap): <strong>${c.swaps}</strong> · Caídas: <strong>${c.drops}</strong><br>
-    • Basura enviada al rival: <strong>${c.garbageSent}</strong> bloques<br>
-    • Basura recibida: <strong>${c.garbageReceived}</strong> bloques · Aguantes: <strong>${c.survivalsUnderGarbage}</strong></div>
+    <div class="title-current-line">${escapeHtml(sum.rankName)} (${sum.rating}/100 pts)</div>
+    <div><strong>Promedio móvil:</strong> calculado sobre tus últimas <strong>${sum.sampleCount}/${COMBAT_WINDOW_MAX}</strong> partidas online.</div>
+    <div><strong>Perfil:</strong> ${escapeHtml(sum.styleTag)}</div>
+    <div><strong>Desglose de habilidad:</strong><br>
+    • Velocidad intercambio/caída: <strong>${b.speed}/25</strong><br>
+    • Agresividad (basura enviada): <strong>${b.aggr}/30</strong><br>
+    • Dominio del tablero limpio: <strong>${b.boardCtrl}/25</strong><br>
+    • Manejo bajo basura recibida: <strong>${b.defense}/20</strong></div>
+    <div style="font-size:10.5px;color:#8fa3c8;">Escala: <strong>SS</strong> (94+ casi perfecto) · <strong>S</strong> (82+ Élite) · <strong>A</strong> (66+) · <strong>B</strong> (50+) · <strong>C</strong> (34+) · <strong>D</strong> (18+) · <strong>E</strong> (&lt;18)</div>
   `;
   document.getElementById('combatInfoModal').hidden = false;
 }
@@ -1058,7 +1132,11 @@ function renderProfileUI(){
   const combatSum = getCombatProfileSummary(profile.combat);
   document.getElementById('lobbyPlayerName').textContent = profile.name;
   document.getElementById('lobbyPlayerTitle').textContent = getTitleForStats(profile.wins, profile.losses);
-  document.getElementById('lobbyCombatRank').textContent = combatSum.rankName;
+
+  const cPill = document.getElementById('lobbyCombatRank');
+  cPill.textContent = combatSum.rankName;
+  cPill.className = 'combat-pill tier-' + combatSum.tier.toLowerCase();
+
   document.getElementById('lobbyPlayerRoman').textContent = getTowerLevelRoman();
   document.getElementById('statWins').textContent = profile.wins;
   document.getElementById('statLosses').textContent = profile.losses;
@@ -1072,7 +1150,7 @@ function renderProfileUI(){
    ========================================================= */
 function createBackupCode(){
   const payload = {
-    v: 1,
+    v: 2,
     clientId: profile.clientId,
     name: profile.name,
     wins: profile.wins,
@@ -1129,14 +1207,7 @@ async function applyRestoreCode(){
       losses: Math.max(0, parseInt(obj.losses || 0, 10) || 0),
       retreats: Math.max(0, parseInt(obj.retreats || 0, 10) || 0),
       combat: {
-        matches: Math.max(0, parseInt(cs.matches || 0, 10) || 0),
-        swaps: Math.max(0, parseInt(cs.swaps || 0, 10) || 0),
-        drops: Math.max(0, parseInt(cs.drops || 0, 10) || 0),
-        garbageSent: Math.max(0, parseInt(cs.garbageSent || 0, 10) || 0),
-        garbageReceived: Math.max(0, parseInt(cs.garbageReceived || 0, 10) || 0),
-        chains: Math.max(0, parseInt(cs.chains || 0, 10) || 0),
-        secondsPlayed: Math.max(0, parseInt(cs.secondsPlayed || 0, 10) || 0),
-        survivalsUnderGarbage: Math.max(0, parseInt(cs.survivalsUnderGarbage || 0, 10) || 0),
+        recentMatches: sanitizeRecentMatches(cs.recentMatches),
         rating: Math.max(0, parseInt(cs.rating || 0, 10) || 0)
       }
     };
@@ -1282,7 +1353,6 @@ async function fetchAndRenderLeaderboard(tab = currentLbTab){
     if (!res.ok) throw new Error('HTTP');
     const data = await res.json();
 
-    /* Deduplica estrictamente por id para que cada cuenta aparezca una sola vez */
     const byId = new Map();
     for (const [key, rawEntry] of Object.entries(data || {})){
       if (!rawEntry || typeof rawEntry !== 'object') continue;
@@ -1346,7 +1416,7 @@ function renderLeaderboardTabRows(){
     const cleared = Number(entry.clearedFloors || 0);
     const curFloor = Number(entry.currentFloor || 1);
     const roman = escapeHtml(entry.romanRank || getTowerLevelRoman(cleared));
-    const cRank = escapeHtml(entry.combatRank || 'Novato');
+    const cRank = escapeHtml(entry.combatRank || 'Rango E');
     const cRate = Number(entry.combatRating || 0);
 
     let valText = '';
@@ -1362,7 +1432,7 @@ function renderLeaderboardTabRows(){
       subText = `${escapeHtml(entry.name || 'JUGADOR')} · Rango ${roman}`;
     } else if (currentLbTab === 'combat'){
       valText = `${cRank} (${cRate})`;
-      subText = escapeHtml(entry.combatStyle || 'Ritmo y basura online');
+      subText = escapeHtml(entry.combatStyle || 'Promedio últimas 25 partidas');
     } else {
       valText = `${roman}`;
       subText = `Completados: ${cleared}/100 · Actual: Piso ${curFloor}`;
@@ -1502,8 +1572,20 @@ let myRematchWanted = false;
 let rematchVotes = new Set();
 let lastOverlayBaseSub = '';
 
-/* Telemetría de la sesión online actual */
+/* Telemetría de la partida online actual (incluye dominio del tablero) */
 let matchTelemetry = null;
+
+function getBoardFreeRatio(){
+  if (!board) return 0.5;
+  let occupied = 0;
+  for (let r = 0; r < ROWS; r++){
+    for (let c = 0; c < COLS; c++){
+      if (board[r][c]) occupied++;
+    }
+  }
+  return Math.max(0, Math.min(1, 1 - occupied / (ROWS * COLS)));
+}
+
 function resetMatchTelemetry(){
   matchTelemetry = {
     startedAt: Date.now(),
@@ -1512,24 +1594,43 @@ function resetMatchTelemetry(){
     garbageSent: 0,
     garbageReceived: 0,
     chains: 0,
-    survivalsUnderGarbage: 0
+    freeRatioSum: 0,
+    freeSamples: 0
   };
 }
 
-function commitMatchTelemetry(won){
+function sampleBoardControl(){
+  if (mode === 'vs' && matchTelemetry && board){
+    matchTelemetry.freeRatioSum += getBoardFreeRatio();
+    matchTelemetry.freeSamples += 1;
+  }
+}
+
+function commitMatchTelemetry(won, retreated = false){
   if (mode !== 'vs' || !matchTelemetry) return;
   const elapsedSec = Math.max(5, Math.round((Date.now() - matchTelemetry.startedAt) / 1000));
+  const avgFreeRatio = matchTelemetry.freeSamples > 0
+    ? (matchTelemetry.freeRatioSum / matchTelemetry.freeSamples)
+    : getBoardFreeRatio();
+
+  const record = {
+    swaps: matchTelemetry.swaps,
+    drops: Math.max(1, matchTelemetry.drops),
+    garbageSent: matchTelemetry.garbageSent,
+    garbageReceived: matchTelemetry.garbageReceived,
+    chains: matchTelemetry.chains,
+    secondsPlayed: elapsedSec,
+    avgFreeRatio,
+    won: Boolean(won),
+    retreated: Boolean(retreated)
+  };
+
   const c = profile.combat || defaultCombatStats();
-  c.matches += 1;
-  c.swaps += matchTelemetry.swaps;
-  c.drops += matchTelemetry.drops;
-  c.garbageSent += matchTelemetry.garbageSent;
-  c.garbageReceived += matchTelemetry.garbageReceived;
-  c.chains += matchTelemetry.chains;
-  c.secondsPlayed += elapsedSec;
-  if (won && matchTelemetry.garbageReceived > 0){
-    c.survivalsUnderGarbage += 1;
-  }
+  const list = sanitizeRecentMatches(c.recentMatches);
+  list.push(record);
+  if (list.length > COMBAT_WINDOW_MAX) list.splice(0, list.length - COMBAT_WINDOW_MAX);
+
+  c.recentMatches = list;
   const sum = getCombatProfileSummary(c);
   c.rating = sum.rating;
   profile.combat = c;
@@ -1735,7 +1836,7 @@ function renderRoomRoster(){
     const meTag = p.id === myClientId ? ' (Tú)' : '';
     const pRet = Math.max(0, parseInt(p.retreats || 0, 10) || 0);
     const pRoman = escapeHtml(p.roman || 'I');
-    const cRank = escapeHtml(p.combatRank || 'Novato');
+    const cRank = escapeHtml(p.combatRank || 'Rango E');
     item.innerHTML = `
       <div>
         <div class="roster-name">${escapeHtml(p.name)}${meTag} <span class="mini-roman">${pRoman}</span></div>
@@ -1783,7 +1884,7 @@ function broadcastRoomState(){
     losses: p.losses,
     retreats: p.retreats || 0,
     roman: p.roman || 'I',
-    combatRank: p.combatRank || 'Novato',
+    combatRank: p.combatRank || 'Rango E',
     team: p.team,
     alive: p.alive !== false
   }));
@@ -2215,6 +2316,7 @@ async function processReadyIncomingWaves(){
       }
 
       await resolveChains();
+      sampleBoardControl();
       sendBoardState(true);
 
       if (!playing || gameOver) return;
@@ -2337,6 +2439,7 @@ async function doDrop(){
 
     if (checkNoMoves()) { doLose(); return; }
     await resolveChains();
+    sampleBoardControl();
     sendBoardState(true);
 
     if (!playing || gameOver) return;
@@ -2812,7 +2915,7 @@ function attachGuestConnToHost(c){
         losses: Math.max(0, parseInt(d.losses || 0, 10) || 0),
         retreats: Math.max(0, parseInt(d.retreats || 0, 10) || 0),
         roman: String(d.roman || 'I').slice(0, 10),
-        combatRank: String(d.combatRank || 'Novato').slice(0, 14),
+        combatRank: String(d.combatRank || 'Rango E').slice(0, 14),
         team: assignedTeam,
         alive: true,
         boardData: existing ? existing.boardData : null
@@ -3079,7 +3182,7 @@ function hostTriggerMatchStart(){
   const rosterClean = roomPlayers.map(p => ({
     id: p.id, name: p.name, wins: p.wins, losses: p.losses,
     retreats: p.retreats || 0, roman: p.roman || 'I',
-    combatRank: p.combatRank || 'Novato', team: p.team, alive: true
+    combatRank: p.combatRank || 'Rango E', team: p.team, alive: true
   }));
 
   for (const c of Object.values(guestConns)){
@@ -3119,7 +3222,7 @@ function showMatchupAndStart(){
     const r = Math.max(0, parseInt(p.retreats || 0, 10) || 0);
     const decided = w + l;
     const pRoman = escapeHtml(p.roman || 'I');
-    const cRank = escapeHtml(p.combatRank || 'Novato');
+    const cRank = escapeHtml(p.combatRank || 'Rango E');
 
     card.className = 'match-p-card' +
       (isMe ? ' me-card' : '') +
@@ -3285,7 +3388,7 @@ function recordMatchOutcome(won){
   resultRecorded = true;
   if (won) profile.wins += 1;
   else profile.losses += 1;
-  commitMatchTelemetry(won);
+  commitMatchTelemetry(won, false);
   saveProfile();
 }
 
@@ -3293,7 +3396,7 @@ function recordMatchRetreat(){
   if (mode !== 'vs' || resultRecorded) return;
   resultRecorded = true;
   profile.retreats += 1;
-  commitMatchTelemetry(false);
+  commitMatchTelemetry(false, true);
   saveProfile();
 }
 
