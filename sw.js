@@ -1,4 +1,4 @@
-const CACHE = 'blinster-v30';
+const CACHE = 'blinster-v31';
 
 const ASSETS = [
   './',
