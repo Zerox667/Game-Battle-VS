@@ -32,6 +32,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 #lobby button.primary{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
 #lobby button.solo{background:linear-gradient(180deg,#b06dff,#7a41c4);color:#fff;}
 #lobby button.free-solo{background:linear-gradient(180deg,#22b8cf,#178599);color:#041418;}
+#lobby button.lb-btn{background:linear-gradient(180deg,#ffd23f,#d99b00);color:#171000;}
 #lobby button.start-btn{background:linear-gradient(180deg,#3ddc84,#22a862);color:#04120a;}
 #lobby button.ghost{background:#121b2e;border:1px solid #243454;font-size:12px;padding:8px 11px;}
 #lobby button:disabled{opacity:0.45;cursor:not-allowed;}
@@ -72,6 +73,23 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .tower-goal-txt{font-size:11px;color:#b8a7e0;text-align:right;line-height:1.3;}
 .tower-rules-box{background:#090e1c;border:1px solid #223254;border-radius:11px;
   padding:8px 10px;text-align:left;font-size:11px;color:#a8b9d8;line-height:1.42;}
+
+.lb-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.lb-tab-btn{width:100%!important;padding:8px 6px!important;font-size:11.5px!important;border-radius:10px!important;
+  background:#131d33!important;border:1px solid #243454!important;color:#b8c7e4!important;}
+.lb-tab-btn.active{background:#292109!important;border-color:#ffd23f!important;color:#ffd23f!important;}
+.lb-list{display:flex;flex-direction:column;gap:5px;max-height:50vh;overflow-y:auto;text-align:left;}
+.lb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#090e1c;border:1px solid #1e2d4a;border-radius:10px;padding:7px 9px;}
+.lb-row.me-row{border-color:#3ddc84;background:#0d1e1c;}
+.lb-pos{font-size:12px;font-weight:900;color:#8fa3c8;min-width:24px;text-align:center;}
+.lb-row:nth-child(1) .lb-pos{color:#ffd23f;}
+.lb-row:nth-child(2) .lb-pos{color:#d0dae8;}
+.lb-row:nth-child(3) .lb-pos{color:#d98a4e;}
+.lb-info{flex:1;min-width:0;}
+.lb-name{font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb-sub{font-size:10px;color:#8fa3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb-val{font-size:12px;font-weight:900;color:#3ddc84;flex-shrink:0;text-align:right;}
 
 .info-scroll{max-height:62vh;overflow-y:auto;text-align:left;display:flex;flex-direction:column;gap:8px;padding-right:2px;}
 .info-sec{background:#090e1c;border:1px solid #1e2d4a;border-radius:11px;padding:9px 10px;}
@@ -288,7 +306,8 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
 #lobby[hidden], #game[hidden], #hostRoomBox[hidden], #scoreLabel[hidden],
 #nameEditorBox[hidden], #mainMenuBox[hidden], #freeSoloSetupBox[hidden],
-#towerSetupBox[hidden], #infoBox[hidden], #vsSetupBox[hidden], #oppSideBox[hidden] {
+#towerSetupBox[hidden], #leaderboardBox[hidden], #infoBox[hidden],
+#vsSetupBox[hidden], #oppSideBox[hidden] {
   display: none !important;
 }
 </style>
@@ -332,10 +351,11 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       <button type="button" id="btnOpenFreeSolo" class="free-solo">Partida en Solitario</button>
       <button type="button" id="btnOpenTower" class="solo">Torre en Solitario</button>
       <button type="button" id="btnOpenVs" class="primary">Multijugador</button>
+      <button type="button" id="btnOpenLeaderboard" class="lb-btn">Tabla de Clasificación</button>
       <button type="button" id="btnOpenInfo" class="ghost">Información y Reglas</button>
     </div>
 
-    <!-- Partida en Solitario (modo libre por nivel/dificultad) -->
+    <!-- Partida en Solitario -->
     <div id="freeSoloSetupBox" class="subview-card" hidden>
       <div class="subview-header">
         <span class="subview-title">Partida en Solitario</span>
@@ -408,6 +428,23 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         <div class="room-list" id="publicRoomsList">
           <div class="empty-rooms">Cargando salas...</div>
         </div>
+      </div>
+    </div>
+
+    <!-- Tabla de Clasificación (Top 10 Global) -->
+    <div id="leaderboardBox" class="subview-card" hidden>
+      <div class="subview-header">
+        <span class="subview-title">Tabla de Clasificación</span>
+        <button type="button" id="btnBackFromLeaderboard" class="ghost mini-back">← Volver</button>
+      </div>
+      <div class="lb-tabs">
+        <button type="button" class="lb-tab-btn active" data-lb="wins">Victorias</button>
+        <button type="button" class="lb-tab-btn" data-lb="battles">Partidas</button>
+        <button type="button" class="lb-tab-btn" data-lb="solo">Récord Solitario</button>
+        <button type="button" class="lb-tab-btn" data-lb="tower">Torre</button>
+      </div>
+      <div class="lb-list" id="leaderboardList">
+        <div class="empty-rooms">Cargando clasificación...</div>
       </div>
     </div>
 
@@ -693,6 +730,7 @@ function saveTowerProgress(){
   localStorage.setItem(TOWER_STORAGE_KEY, JSON.stringify(towerProg));
   renderTowerUI();
   renderProfileUI();
+  syncLeaderboardEntry();
 }
 
 function getTowerLevelRoman(clearedFloors = towerProg.clearedFloors){
@@ -790,7 +828,9 @@ function cleanPlayerName(rawName){
 function loadProfile(){
   try {
     const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+    const cid = String(raw.clientId || '').trim() || ('p_' + Math.random().toString(36).slice(2, 10));
     return {
+      clientId: cid,
       name: cleanPlayerName(raw.name),
       hasCustomName: Boolean(raw.hasCustomName),
       wins: Math.max(0, parseInt(raw.wins || 0, 10) || 0),
@@ -798,21 +838,33 @@ function loadProfile(){
       retreats: Math.max(0, parseInt(raw.retreats || 0, 10) || 0)
     };
   } catch (e) {
-    return { name: 'JUGADOR', hasCustomName: false, wins: 0, losses: 0, retreats: 0 };
+    return {
+      clientId: 'p_' + Math.random().toString(36).slice(2, 10),
+      name: 'JUGADOR',
+      hasCustomName: false,
+      wins: 0,
+      losses: 0,
+      retreats: 0
+    };
   }
 }
 
 let profile = loadProfile();
-const myClientId = 'p_' + Math.random().toString(36).slice(2, 9);
+const myClientId = profile.clientId;
 
 function saveProfile(){
   localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
   renderProfileUI();
   syncRoomRoster();
+  syncLeaderboardEntry();
 }
 
 function getDecidedTotal(w = profile.wins, l = profile.losses){
   return Math.max(0, w) + Math.max(0, l);
+}
+
+function getSoloHighScore(){
+  return Math.max(0, parseInt(localStorage.getItem(HIGHSCORE_KEY) || '0', 10) || 0);
 }
 
 function getTitleForStats(wins, losses){
@@ -858,6 +910,139 @@ function renderProfileUI(){
   document.getElementById('statRetreats').textContent = profile.retreats;
   document.getElementById('statTotal').textContent = decided;
   document.getElementById('playerNameInput').value = profile.name;
+}
+
+/* =========================================================
+   TABLA DE CLASIFICACIÓN GLOBAL (TOP 10 EN FIREBASE)
+   ========================================================= */
+let currentLbTab = 'wins';
+let cachedLeaderboardRows = [];
+
+async function syncLeaderboardEntry(){
+  if (!myClientId) return;
+  const wins = Math.max(0, parseInt(profile.wins || 0, 10) || 0);
+  const losses = Math.max(0, parseInt(profile.losses || 0, 10) || 0);
+  const totalBattles = wins + losses; // excluye retiradas
+  const soloHighScore = getSoloHighScore();
+  const clearedFloors = Math.max(0, parseInt(towerProg.clearedFloors || 0, 10) || 0);
+  const currentFloor = Math.max(1, parseInt(towerProg.currentFloor || 1, 10) || 1);
+  const romanRank = getTowerLevelRoman(clearedFloors);
+
+  const payload = {
+    id: myClientId,
+    name: cleanPlayerName(profile.name),
+    title: getTitleForStats(wins, losses),
+    wins,
+    losses,
+    totalBattles,
+    soloHighScore,
+    clearedFloors,
+    currentFloor,
+    romanRank,
+    updatedAt: Date.now()
+  };
+
+  try {
+    await fetch(`${DB_URL}/leaderboard/${myClientId}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {}
+}
+
+async function fetchAndRenderLeaderboard(tab = currentLbTab){
+  currentLbTab = tab;
+  document.querySelectorAll('.lb-tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lb === tab);
+  });
+
+  const listEl = document.getElementById('leaderboardList');
+  if (!listEl) return;
+  listEl.innerHTML = '<div class="empty-rooms">Cargando Top 10...</div>';
+
+  await syncLeaderboardEntry();
+
+  try {
+    const res = await fetch(`${DB_URL}/leaderboard.json`);
+    if (!res.ok) throw new Error('HTTP');
+    const data = await res.json();
+    cachedLeaderboardRows = Object.values(data || {}).filter(x => x && x.id);
+  } catch (e) {
+    listEl.innerHTML = '<div class="empty-rooms">No se pudo cargar la clasificación ahora.</div>';
+    return;
+  }
+
+  renderLeaderboardTabRows();
+}
+
+function renderLeaderboardTabRows(){
+  const listEl = document.getElementById('leaderboardList');
+  if (!listEl) return;
+
+  if (!cachedLeaderboardRows.length){
+    listEl.innerHTML = '<div class="empty-rooms">Aún no hay registros en la tabla.</div>';
+    return;
+  }
+
+  const sorted = [...cachedLeaderboardRows].sort((a, b) => {
+    if (currentLbTab === 'wins'){
+      return (Number(b.wins || 0) - Number(a.wins || 0)) ||
+             (Number(b.totalBattles || 0) - Number(a.totalBattles || 0));
+    }
+    if (currentLbTab === 'battles'){
+      return (Number(b.totalBattles || 0) - Number(a.totalBattles || 0)) ||
+             (Number(b.wins || 0) - Number(a.wins || 0));
+    }
+    if (currentLbTab === 'solo'){
+      return (Number(b.soloHighScore || 0) - Number(a.soloHighScore || 0)) ||
+             (Number(b.wins || 0) - Number(a.wins || 0));
+    }
+    /* tower: ordena por pisos completados y luego piso actual */
+    return (Number(b.clearedFloors || 0) - Number(a.clearedFloors || 0)) ||
+           (Number(b.currentFloor || 1) - Number(a.currentFloor || 1));
+  }).slice(0, 10);
+
+  listEl.innerHTML = '';
+  sorted.forEach((entry, idx) => {
+    const isMe = entry.id === myClientId;
+    const row = document.createElement('div');
+    row.className = 'lb-row' + (isMe ? ' me-row' : '');
+
+    const w = Number(entry.wins || 0);
+    const l = Number(entry.losses || 0);
+    const battles = Number(entry.totalBattles ?? (w + l));
+    const soloPts = Number(entry.soloHighScore || 0);
+    const cleared = Number(entry.clearedFloors || 0);
+    const curFloor = Number(entry.currentFloor || 1);
+    const roman = escapeHtml(entry.romanRank || getTowerLevelRoman(cleared));
+
+    let valText = '';
+    let subText = '';
+    if (currentLbTab === 'wins'){
+      valText = `${w} V`;
+      subText = `${escapeHtml(entry.title || 'Grieta ★')} · ${battles} partidas`;
+    } else if (currentLbTab === 'battles'){
+      valText = `${battles} P`;
+      subText = `${w}V / ${l}D (sin retiradas)`;
+    } else if (currentLbTab === 'solo'){
+      valText = `${soloPts} pts`;
+      subText = `${escapeHtml(entry.name || 'JUGADOR')} · Rango ${roman}`;
+    } else {
+      valText = `${roman}`;
+      subText = `Completados: ${cleared}/100 · Actual: Piso ${curFloor}`;
+    }
+
+    row.innerHTML = `
+      <div class="lb-pos">#${idx + 1}</div>
+      <div class="lb-info">
+        <div class="lb-name">${escapeHtml(entry.name || 'JUGADOR')}${isMe ? ' (Tú)' : ''}</div>
+        <div class="lb-sub">${subText}</div>
+      </div>
+      <div class="lb-val">${valText}</div>
+    `;
+    listEl.appendChild(row);
+  });
 }
 
 function applyDifficulty(diffKey){
@@ -909,10 +1094,14 @@ function showLobbySubmenu(view){
   document.getElementById('freeSoloSetupBox').hidden = (view !== 'free_solo');
   document.getElementById('towerSetupBox').hidden = (view !== 'tower');
   document.getElementById('vsSetupBox').hidden = (view !== 'vs');
+  document.getElementById('leaderboardBox').hidden = (view !== 'leaderboard');
   document.getElementById('infoBox').hidden = (view !== 'info');
 
   if (view === 'tower') {
     renderTowerUI();
+  }
+  if (view === 'leaderboard') {
+    fetchAndRenderLeaderboard(currentLbTab);
   }
   if (view === 'vs') {
     startPublicRoomPolling();
@@ -972,7 +1161,7 @@ let bossSecondsLeft = 0;
 let bossTicker = null;
 
 let flash = null;
-let mode = 'free_solo'; // 'free_solo' | 'tower' | 'vs'
+let mode = 'free_solo';
 let score = 0;
 let resultRecorded = false;
 let myRematchWanted = false;
@@ -2716,9 +2905,10 @@ function doLose(){
   gameOver = true; playing = false; droppingPiece = false;
 
   if (mode === 'free_solo'){
-    const high = parseInt(localStorage.getItem(HIGHSCORE_KEY) || '0', 10);
+    const high = getSoloHighScore();
     if (score > high){
       localStorage.setItem(HIGHSCORE_KEY, String(score));
+      syncLeaderboardEntry();
       showOverlay('¡Récord! ' + score + ' pts', true);
     } else {
       showOverlay('Fin · ' + score + ' pts', true);
@@ -2803,6 +2993,7 @@ window.addEventListener('load', () => {
   applyPlayerMode(targetPlayers);
   applyVisibility(roomVisibility);
   showLobbySubmenu('main');
+  syncLeaderboardEntry();
 
   document.getElementById('btnEditName').addEventListener('click', () => {
     const box = document.getElementById('nameEditorBox');
@@ -2841,12 +3032,20 @@ window.addEventListener('load', () => {
   document.getElementById('btnOpenFreeSolo').addEventListener('click', () => showLobbySubmenu('free_solo'));
   document.getElementById('btnOpenTower').addEventListener('click', () => showLobbySubmenu('tower'));
   document.getElementById('btnOpenVs').addEventListener('click', () => showLobbySubmenu('vs'));
+  document.getElementById('btnOpenLeaderboard').addEventListener('click', () => showLobbySubmenu('leaderboard'));
   document.getElementById('btnOpenInfo').addEventListener('click', () => showLobbySubmenu('info'));
 
   document.getElementById('btnBackFromFreeSolo').addEventListener('click', () => showLobbySubmenu('main'));
   document.getElementById('btnBackFromTower').addEventListener('click', () => showLobbySubmenu('main'));
+  document.getElementById('btnBackFromLeaderboard').addEventListener('click', () => showLobbySubmenu('main'));
   document.getElementById('btnBackFromInfo').addEventListener('click', () => showLobbySubmenu('main'));
   document.getElementById('btnBackFromVs').addEventListener('click', () => goToMenu('main'));
+
+  document.querySelectorAll('.lb-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      fetchAndRenderLeaderboard(btn.dataset.lb);
+    });
+  });
 
   document.getElementById('btnStartFreeSolo').addEventListener('click', () => startGame('free_solo'));
 
