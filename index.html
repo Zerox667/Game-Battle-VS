@@ -485,7 +485,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       </div>
     </div>
 
-    <!-- Tabla de Clasificación (Top 10 Global) -->
+    <!-- Tabla de Clasificación (Top 20 Global con Requisitos) -->
     <div id="leaderboardBox" class="subview-card" hidden>
       <div class="subview-header">
         <span class="subview-title">Tabla de Clasificación</span>
@@ -750,6 +750,7 @@ const ROOM_LIST_POLL_MS = 3500;
 const MATCHUP_SECONDS = 7;
 const COMBAT_WINDOW_MAX = 25;
 const NAME_MAX_LEN = 15;
+const LEADERBOARD_TOP_LIMIT = 20;
 
 const TOWER_MAX_FLOOR = 100;
 const TOWER_STORAGE_KEY = 'prismclash-tower-v1';
@@ -977,11 +978,13 @@ function loadProfile(){
   try {
     const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
     const cid = String(raw.clientId || '').trim() || generateClientId();
+    const cleaned = cleanPlayerName(raw.name);
+    const hasCustom = Boolean(raw.hasCustomName) && cleaned.toUpperCase() !== 'JUGADOR';
     const cs = raw.combat || {};
     return {
       clientId: cid,
-      name: cleanPlayerName(raw.name),
-      hasCustomName: Boolean(raw.hasCustomName),
+      name: cleaned,
+      hasCustomName: hasCustom,
       wins: Math.max(0, parseInt(raw.wins || 0, 10) || 0),
       losses: Math.max(0, parseInt(raw.losses || 0, 10) || 0),
       retreats: Math.max(0, parseInt(raw.retreats || 0, 10) || 0),
@@ -1255,6 +1258,7 @@ function createBackupCode(){
     v: 3,
     clientId: profile.clientId,
     name: profile.name,
+    hasCustomName: profile.hasCustomName,
     wins: profile.wins,
     losses: profile.losses,
     retreats: profile.retreats,
@@ -1301,11 +1305,13 @@ async function applyRestoreCode(){
     const obj = parseBackupCode(txt);
     const prevId = myClientId;
     const cs = obj.combat || {};
+    const restoredName = cleanPlayerName(obj.name);
+    const hasCustom = (obj.hasCustomName !== undefined ? Boolean(obj.hasCustomName) : true) && restoredName.toUpperCase() !== 'JUGADOR';
 
     profile = {
       clientId: obj.clientId.trim().slice(0, 32),
-      name: cleanPlayerName(obj.name),
-      hasCustomName: true,
+      name: restoredName,
+      hasCustomName: hasCustom,
       wins: Math.max(0, parseInt(obj.wins || 0, 10) || 0),
       losses: Math.max(0, parseInt(obj.losses || 0, 10) || 0),
       retreats: Math.max(0, parseInt(obj.retreats || 0, 10) || 0),
@@ -1325,7 +1331,7 @@ async function applyRestoreCode(){
       extreme: Math.max(0, parseInt(sbd.extreme || 0, 10) || 0)
     };
     if (restoredHigh > Math.max(soloScoresByDiff.easy, soloScoresByDiff.normal, soloScoresByDiff.hard, soloScoresByDiff.extreme)){
-      soloScoresByDiff.normal = restoredHigh;
+      soloScoresByDiff.normal = Math.max(soloScoresByDiff.normal, restoredHigh);
     }
     localStorage.setItem(SOLO_DIFF_SCORES_KEY, JSON.stringify(soloScoresByDiff));
     localStorage.setItem(HIGHSCORE_KEY, String(getSoloHighScore()));
@@ -1410,11 +1416,33 @@ async function executeDeleteAccount(){
 }
 
 /* =========================================================
-   TABLA DE CLASIFICACIÓN GLOBAL (TOP 10 SIN DUPLICADOS)
+   TABLA DE CLASIFICACIÓN GLOBAL (TOP 20 + REQUISITOS MÍNIMOS)
    ========================================================= */
 let currentLbTab = 'wins';
 let currentSoloDiffFilter = 'all';
 let cachedLeaderboardRows = [];
+
+function isLeaderboardEligible(entry){
+  if (!entry || typeof entry !== 'object') return false;
+  const cleanName = cleanPlayerName(entry.name);
+  if (!cleanName || cleanName.toUpperCase() === 'JUGADOR') return false;
+  if (entry.hasCustomName === false) return false;
+
+  const wins = Number(entry.wins || 0);
+  const losses = Number(entry.losses || 0);
+  const soloScore = Math.max(
+    Number(entry.soloHighScore || 0),
+    Number(entry.soloByDiff?.easy || 0),
+    Number(entry.soloByDiff?.normal || 0),
+    Number(entry.soloByDiff?.hard || 0),
+    Number(entry.soloByDiff?.extreme || 0)
+  );
+  const clearedFloors = Number(entry.clearedFloors || 0);
+  const currentFloor = Number(entry.currentFloor || 1);
+  const towerAtLeastII = currentFloor >= 2 || clearedFloors >= 1;
+
+  return wins >= 1 && losses >= 1 && soloScore >= 1 && towerAtLeastII;
+}
 
 async function syncLeaderboardEntry(){
   if (!myClientId) return;
@@ -1423,13 +1451,14 @@ async function syncLeaderboardEntry(){
   const totalBattles = wins + losses;
   const soloHighScore = getSoloHighScore();
   const clearedFloors = Math.max(0, parseInt(towerProg.clearedFloors || 0, 10) || 0);
-  const currentFloor = Math.max(1, parseInt(towerProg.currentFloor || 1, 10) || 1);
-  const romanRank = getTowerLevelRoman(clearedFloors);
+  const currentFloor = Math.max(1, Math.min(TOWER_MAX_FLOOR, parseInt(towerProg.currentFloor || 1, 10) || 1));
+  const romanRank = toRoman(currentFloor);
   const combatSum = getCombatProfileSummary(profile.combat);
 
   const payload = {
     id: myClientId,
     name: cleanPlayerName(profile.name),
+    hasCustomName: Boolean(profile.hasCustomName) && cleanPlayerName(profile.name).toUpperCase() !== 'JUGADOR',
     title: getTitleForStats(wins, losses),
     combatRank: combatSum.rankName,
     combatRating: combatSum.rating,
@@ -1446,6 +1475,10 @@ async function syncLeaderboardEntry(){
   };
 
   try {
+    if (!isLeaderboardEligible(payload)){
+      await fetch(`${DB_URL}/leaderboard/${myClientId}.json`, { method: 'DELETE' });
+      return;
+    }
     await fetch(`${DB_URL}/leaderboard/${myClientId}.json`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -1465,7 +1498,7 @@ async function fetchAndRenderLeaderboard(tab = currentLbTab){
 
   const listEl = document.getElementById('leaderboardList');
   if (!listEl) return;
-  listEl.innerHTML = '<div class="empty-rooms">Cargando Top 10...</div>';
+  listEl.innerHTML = '<div class="empty-rooms">Cargando Top 20...</div>';
 
   await syncLeaderboardEntry();
 
@@ -1480,6 +1513,7 @@ async function fetchAndRenderLeaderboard(tab = currentLbTab){
       const entryId = String(rawEntry.id || key || '').trim();
       if (!entryId) continue;
       const normalized = { ...rawEntry, id: entryId };
+      if (!isLeaderboardEligible(normalized)) continue;
       const existing = byId.get(entryId);
       if (!existing || Number(normalized.updatedAt || 0) >= Number(existing.updatedAt || 0)){
         byId.set(entryId, normalized);
@@ -1509,12 +1543,13 @@ function renderLeaderboardTabRows(){
   const listEl = document.getElementById('leaderboardList');
   if (!listEl) return;
 
-  if (!cachedLeaderboardRows.length){
-    listEl.innerHTML = '<div class="empty-rooms">Aún no hay registros en la tabla.</div>';
+  const eligibleRows = cachedLeaderboardRows.filter(isLeaderboardEligible);
+  if (!eligibleRows.length){
+    listEl.innerHTML = '<div class="empty-rooms">Aún nadie cumple los requisitos para entrar al Top 20 (nombre propio, 1+ victoria, 1+ derrota, 1+ pt en Solitario y Torre II+).</div>';
     return;
   }
 
-  const sorted = [...cachedLeaderboardRows].sort((a, b) => {
+  const sorted = [...eligibleRows].sort((a, b) => {
     if (currentLbTab === 'wins'){
       return (Number(b.wins || 0) - Number(a.wins || 0)) ||
              (Number(b.totalBattles || 0) - Number(a.totalBattles || 0));
@@ -1533,7 +1568,7 @@ function renderLeaderboardTabRows(){
     }
     return (Number(b.clearedFloors || 0) - Number(a.clearedFloors || 0)) ||
            (Number(b.currentFloor || 1) - Number(a.currentFloor || 1));
-  }).slice(0, 10);
+  }).slice(0, LEADERBOARD_TOP_LIMIT);
 
   listEl.innerHTML = '';
   sorted.forEach((entry, idx) => {
@@ -1546,8 +1581,8 @@ function renderLeaderboardTabRows(){
     const battles = Number(entry.totalBattles ?? (w + l));
     const soloPts = getEntrySoloScoreForFilter(entry, currentSoloDiffFilter);
     const cleared = Number(entry.clearedFloors || 0);
-    const curFloor = Number(entry.currentFloor || 1);
-    const roman = escapeHtml(entry.romanRank || getTowerLevelRoman(cleared));
+    const curFloor = Math.max(2, Number(entry.currentFloor || 2));
+    const roman = escapeHtml(entry.romanRank || toRoman(curFloor));
     const cRank = escapeHtml(entry.combatRank || 'Rango E');
     const cRate = Number(entry.combatRating || 0);
 
@@ -3637,7 +3672,7 @@ window.addEventListener('load', () => {
     box.hidden = !box.hidden;
     if (!box.hidden) {
       const inp = document.getElementById('playerNameInput');
-      inp.value = profile.name;
+      inp.value = profile.hasCustomName ? profile.name : '';
       inp.focus();
     }
   });
@@ -3648,8 +3683,9 @@ window.addEventListener('load', () => {
 
   document.getElementById('btnSaveName').addEventListener('click', () => {
     const inp = document.getElementById('playerNameInput');
-    profile.name = cleanPlayerName(inp.value);
-    profile.hasCustomName = true;
+    const cleaned = cleanPlayerName(inp.value);
+    profile.name = cleaned;
+    profile.hasCustomName = cleaned.toUpperCase() !== 'JUGADOR';
     saveProfile();
     document.getElementById('nameEditorBox').hidden = true;
   });
