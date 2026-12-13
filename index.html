@@ -30,9 +30,9 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   background:#1d2a45;color:#e8eefc;font-size:14px;font-weight:700;cursor:pointer;}
 #lobby button:active{background:#26365a;}
 #lobby button.primary{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
-#lobby button.solo{background:linear-gradient(180deg,#b06dff,#7a41c4);color:#fff;}
-#lobby button.free-solo{background:linear-gradient(180deg,#22b8cf,#178599);color:#041418;}
-#lobby button.lb-btn{background:linear-gradient(180deg,#ffd23f,#d99b00);color:#171000;}
+#lobby button.solo{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
+#lobby button.free-solo{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
+#lobby button.lb-btn{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
 #lobby button.ghost{background:#121b2e;border:1px solid #243454;font-size:12px;padding:8px 11px;}
 #lobby button:disabled{opacity:0.45;cursor:not-allowed;}
 
@@ -45,13 +45,15 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .mini-back{width:auto!important;padding:6px 11px!important;font-size:12px!important;border-radius:10px!important;}
 
 .panel-row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:#9fb0cf;}
-.name-group{display:flex;align-items:center;gap:6px;min-width:0;}
-.panel-title{font-size:13.5px;font-weight:800;color:#e8eefc;text-align:left;
+.name-row{justify-content:space-between;}
+.badges-row{justify-content:flex-start;}
+.name-group{display:flex;align-items:center;gap:6px;min-width:0;flex:1;}
+.panel-title{font-size:14px;font-weight:800;color:#e8eefc;text-align:left;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .edit-name-btn{width:auto!important;padding:3px 7px!important;font-size:11px!important;
   border-radius:8px!important;background:#15223b!important;border:1px solid #2a406b!important;
   color:#a8c3f0!important;line-height:1.1!important;flex-shrink:0;}
-.rank-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;}
+.rank-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-start;}
 .badge-title{font-size:10.5px;font-weight:800;color:#ffd23f;background:#261f09;
   border:1px solid #5c4914;padding:3px 8px;border-radius:999px;letter-spacing:0.2px;cursor:pointer;}
 .badge-title:active{transform:scale(0.97);}
@@ -91,11 +93,18 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .lb-tab-btn{width:100%!important;padding:7px 4px!important;font-size:10.5px!important;border-radius:10px!important;
   background:#131d33!important;border:1px solid #243454!important;color:#b8c7e4!important;}
 .lb-tab-btn.active{background:#292109!important;border-color:#ffd23f!important;color:#ffd23f!important;}
-.lb-list{display:flex;flex-direction:column;gap:5px;max-height:48vh;overflow-y:auto;text-align:left;}
+
+.solo-diff-filter{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;}
+.solo-diff-filter[hidden]{display:none!important;}
+.solo-f-btn{width:auto!important;padding:5px 8px!important;font-size:10px!important;border-radius:8px!important;
+  background:#0e172a!important;border:1px solid #223454!important;color:#9fb2d4!important;white-space:nowrap;flex-shrink:0;}
+.solo-f-btn.active{background:#15325c!important;border-color:#3fa9ff!important;color:#fff!important;}
+
+.lb-list{display:flex;flex-direction:column;gap:5px;max-height:46vh;overflow-y:auto;text-align:left;}
 .lb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;
   background:#090e1c;border:1px solid #1e2d4a;border-radius:10px;padding:7px 9px;}
 .lb-row.me-row{border-color:#3ddc84;background:#0d1e1c;}
-.lb-pos{font-size:12px;font-weight:900;color:#8fa3c8;min-width:24px;text-align:center;}
+.lb-pos{font-size:12px;font-weight:900;color:#8fa3c8;min-width:22px;text-align:center;}
 .lb-row:nth-child(1) .lb-pos{color:#ffd23f;}
 .lb-row:nth-child(2) .lb-pos{color:#d0dae8;}
 .lb-row:nth-child(3) .lb-pos{color:#d98a4e;}
@@ -103,6 +112,24 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .lb-name{font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .lb-sub{font-size:10px;color:#8fa3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .lb-val{font-size:11.5px;font-weight:900;color:#3ddc84;flex-shrink:0;text-align:right;}
+
+@keyframes readyPulseGreen {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.85), 0 0 14px rgba(61, 220, 132, 0.55);
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(61, 220, 132, 0), 0 0 22px rgba(61, 220, 132, 0.95);
+    transform: scale(1.02);
+    filter: brightness(1.18);
+  }
+}
+.ready-blink-green{
+  animation: readyPulseGreen 1.05s ease-in-out infinite !important;
+  background: linear-gradient(180deg, #4ef094, #22a862) !important;
+  color: #04120a !important;
+}
 
 .info-scroll{max-height:62vh;overflow-y:auto;text-align:left;display:flex;flex-direction:column;gap:8px;padding-right:2px;}
 .info-sec{background:#090e1c;border:1px solid #1e2d4a;border-radius:11px;padding:9px 10px;}
@@ -337,11 +364,14 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
     <p class="sub">Cuadrados, diamantes y cadenas</p>
 
     <div class="panel-card" id="profilePanel">
-      <div class="panel-row">
+      <div class="panel-row name-row">
         <div class="name-group">
           <span class="panel-title" id="lobbyPlayerName">JUGADOR</span>
           <button type="button" id="btnEditName" class="edit-name-btn" title="Editar nombre">✎</button>
         </div>
+      </div>
+
+      <div class="panel-row badges-row">
         <div class="rank-pills">
           <span class="badge-title" id="lobbyPlayerTitle" title="Título por resultados online">Grieta ★</span>
           <span class="combat-pill tier-e" id="lobbyCombatRank" title="Rango de capacidad en combate (últimas 25 partidas)">Rango E</span>
@@ -350,7 +380,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       </div>
 
       <div id="nameEditorBox" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:2px;">
-        <input id="playerNameInput" class="name-input" maxlength="8" placeholder="TU NOMBRE (MÁX. 8)" autocomplete="off">
+        <input id="playerNameInput" class="name-input" maxlength="15" placeholder="TU NOMBRE (MÁX. 15)" autocomplete="off">
         <div style="display:flex;gap:6px;">
           <button type="button" id="btnSaveName" class="primary" style="flex:1;padding:8px;font-size:12.5px;border-radius:10px;">Guardar</button>
           <button type="button" id="btnCancelName" class="ghost" style="width:auto;padding:8px 11px;font-size:12px;border-radius:10px;">Cancelar</button>
@@ -467,6 +497,13 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         <button type="button" class="lb-tab-btn" data-lb="combat">Rango Combate</button>
         <button type="button" class="lb-tab-btn" data-lb="solo">Récord Solitario</button>
         <button type="button" class="lb-tab-btn" data-lb="tower">Torre</button>
+      </div>
+      <div class="solo-diff-filter" id="soloDiffFilterBar" hidden>
+        <button type="button" class="solo-f-btn active" data-sdiff="all">Todos</button>
+        <button type="button" class="solo-f-btn" data-sdiff="easy">Fácil</button>
+        <button type="button" class="solo-f-btn" data-sdiff="normal">Moderado</button>
+        <button type="button" class="solo-f-btn" data-sdiff="hard">Difícil</button>
+        <button type="button" class="solo-f-btn" data-sdiff="extreme">Extremo</button>
       </div>
       <div class="lb-list" id="leaderboardList">
         <div class="empty-rooms">Cargando clasificación...</div>
@@ -712,6 +749,7 @@ const ROOM_STALE_MS = 13000;
 const ROOM_LIST_POLL_MS = 3500;
 const MATCHUP_SECONDS = 7;
 const COMBAT_WINDOW_MAX = 25;
+const NAME_MAX_LEN = 15;
 
 const TOWER_MAX_FLOOR = 100;
 const TOWER_STORAGE_KEY = 'prismclash-tower-v1';
@@ -749,6 +787,7 @@ const QUEUE_LEN = 6;
 const MAX_GARBAGE = 12;
 const GARBAGE_LEAD_MS = 2300;
 const HIGHSCORE_KEY = 'prismclash-highscore';
+const SOLO_DIFF_SCORES_KEY = 'prismclash-solo-by-diff';
 const PROFILE_KEY = 'prismclash-profile';
 
 /* =========================================================
@@ -905,7 +944,7 @@ function openTowerBriefModal(){
    PERFIL, RANGO DE COMBATE (SS–E, ÚLTIMAS 25 PARTIDAS) Y RESPALDO
    ========================================================= */
 function cleanPlayerName(rawName){
-  return String(rawName || 'JUGADOR').replace(/[^a-zA-Z0-9 _-]/g, '').trim().slice(0, 8) || 'JUGADOR';
+  return String(rawName || 'JUGADOR').replace(/[^a-zA-Z0-9 _-]/g, '').trim().slice(0, NAME_MAX_LEN) || 'JUGADOR';
 }
 
 function generateClientId(){
@@ -967,7 +1006,6 @@ function loadProfile(){
 let profile = loadProfile();
 let myClientId = profile.clientId;
 
-/* Calcula el Rango de Combate (E, D, C, B, A, S, SS) redondeado sobre las últimas 25 partidas */
 function getCombatProfileSummary(combat = profile.combat){
   const list = sanitizeRecentMatches(combat && combat.recentMatches);
   if (!list.length){
@@ -997,18 +1035,14 @@ function getCombatProfileSummary(combat = profile.combat){
 
     const mins = Math.max(0.2, m.secondsPlayed / 60);
     const apm = (m.swaps + m.drops) / mins;
-    /* Velocidad de intercambio y colocación (0 - 25 pts) */
     const mSpeed = Math.min(25, (apm / 34) * 25);
 
-    /* Agresividad: basura enviada por minuto y por jugada + cadenas (0 - 30 pts) */
     const sentPerMin = m.garbageSent / mins;
     const sentPerDrop = m.garbageSent / m.drops;
     const mAggr = Math.min(30, (sentPerMin / 16) * 18 + (sentPerDrop / 1.4) * 8 + Math.min(4, m.chains * 0.6));
 
-    /* Dominio del tablero: qué tan libre y bajo logra mantenerlo (0 - 25 pts) */
     const mBoard = Math.min(25, Math.pow(m.avgFreeRatio, 1.15) * 25);
 
-    /* Manejo de basura recibida / supervivencia (0 - 20 pts) */
     let mDef = 10;
     if (m.garbageReceived > 0){
       if (m.won){
@@ -1033,7 +1067,6 @@ function getCombatProfileSummary(combat = profile.combat){
   const avgDef = sumDef / n;
   const rating = Math.round(avgSpeed + avgAggr + avgBoard + avgDef);
 
-  /* SS requiere casi perfección en todo (94+); S es la élite alcanzable (82+) */
   let tier = 'E';
   if (rating >= 94 && n >= 5) tier = 'SS';
   else if (rating >= 82 && n >= 3) tier = 'S';
@@ -1073,8 +1106,77 @@ function getDecidedTotal(w = profile.wins, l = profile.losses){
   return Math.max(0, w) + Math.max(0, l);
 }
 
+function loadSoloScoresByDiff(){
+  const baseHigh = Math.max(0, parseInt(localStorage.getItem(HIGHSCORE_KEY) || '0', 10) || 0);
+  try {
+    const raw = JSON.parse(localStorage.getItem(SOLO_DIFF_SCORES_KEY) || '{}');
+    const obj = {
+      easy: Math.max(0, parseInt(raw.easy || 0, 10) || 0),
+      normal: Math.max(0, parseInt(raw.normal || 0, 10) || 0),
+      hard: Math.max(0, parseInt(raw.hard || 0, 10) || 0),
+      extreme: Math.max(0, parseInt(raw.extreme || 0, 10) || 0)
+    };
+    if (baseHigh > Math.max(obj.easy, obj.normal, obj.hard, obj.extreme)){
+      obj.normal = Math.max(obj.normal, baseHigh);
+    }
+    return obj;
+  } catch (e) {
+    return { easy: 0, normal: baseHigh, hard: 0, extreme: 0 };
+  }
+}
+
+let soloScoresByDiff = loadSoloScoresByDiff();
+
+function saveSoloScoreForDiff(diffKey, pts){
+  const k = DIFFICULTIES[diffKey] ? diffKey : 'normal';
+  const val = Math.max(0, Math.floor(Number(pts) || 0));
+  if (val > (soloScoresByDiff[k] || 0)){
+    soloScoresByDiff[k] = val;
+    localStorage.setItem(SOLO_DIFF_SCORES_KEY, JSON.stringify(soloScoresByDiff));
+  }
+  const bestOverall = Math.max(
+    getSoloHighScore(),
+    soloScoresByDiff.easy,
+    soloScoresByDiff.normal,
+    soloScoresByDiff.hard,
+    soloScoresByDiff.extreme
+  );
+  localStorage.setItem(HIGHSCORE_KEY, String(bestOverall));
+  return bestOverall;
+}
+
 function getSoloHighScore(){
-  return Math.max(0, parseInt(localStorage.getItem(HIGHSCORE_KEY) || '0', 10) || 0);
+  const raw = Math.max(0, parseInt(localStorage.getItem(HIGHSCORE_KEY) || '0', 10) || 0);
+  if (!soloScoresByDiff) return raw;
+  return Math.max(
+    raw,
+    soloScoresByDiff.easy || 0,
+    soloScoresByDiff.normal || 0,
+    soloScoresByDiff.hard || 0,
+    soloScoresByDiff.extreme || 0
+  );
+}
+
+function getBestSoloDiffLabel(entry){
+  const byDiff = entry && entry.soloByDiff;
+  if (byDiff && typeof byDiff === 'object'){
+    let bestKey = null;
+    let bestVal = -1;
+    for (const k of ['extreme', 'hard', 'normal', 'easy']){
+      const v = Number(byDiff[k] || 0);
+      if (v > bestVal){
+        bestVal = v;
+        bestKey = k;
+      }
+    }
+    if (bestKey && bestVal > 0 && DIFFICULTIES[bestKey]){
+      return DIFFICULTIES[bestKey].label;
+    }
+  }
+  if (entry && entry.soloLastDiff && DIFFICULTIES[entry.soloLastDiff]){
+    return DIFFICULTIES[entry.soloLastDiff].label;
+  }
+  return 'Moderado';
 }
 
 function getTitleForStats(wins, losses){
@@ -1150,13 +1252,14 @@ function renderProfileUI(){
    ========================================================= */
 function createBackupCode(){
   const payload = {
-    v: 2,
+    v: 3,
     clientId: profile.clientId,
     name: profile.name,
     wins: profile.wins,
     losses: profile.losses,
     retreats: profile.retreats,
     soloHighScore: getSoloHighScore(),
+    soloByDiff: soloScoresByDiff,
     tower: towerProg,
     combat: profile.combat
   };
@@ -1214,7 +1317,18 @@ async function applyRestoreCode(){
     myClientId = profile.clientId;
 
     const restoredHigh = Math.max(0, parseInt(obj.soloHighScore || 0, 10) || 0);
-    localStorage.setItem(HIGHSCORE_KEY, String(restoredHigh));
+    const sbd = obj.soloByDiff || {};
+    soloScoresByDiff = {
+      easy: Math.max(0, parseInt(sbd.easy || 0, 10) || 0),
+      normal: Math.max(0, parseInt(sbd.normal || 0, 10) || 0),
+      hard: Math.max(0, parseInt(sbd.hard || 0, 10) || 0),
+      extreme: Math.max(0, parseInt(sbd.extreme || 0, 10) || 0)
+    };
+    if (restoredHigh > Math.max(soloScoresByDiff.easy, soloScoresByDiff.normal, soloScoresByDiff.hard, soloScoresByDiff.extreme)){
+      soloScoresByDiff.normal = restoredHigh;
+    }
+    localStorage.setItem(SOLO_DIFF_SCORES_KEY, JSON.stringify(soloScoresByDiff));
+    localStorage.setItem(HIGHSCORE_KEY, String(getSoloHighScore()));
 
     const tObj = obj.tower || {};
     towerProg = {
@@ -1279,6 +1393,8 @@ async function executeDeleteAccount(){
   myClientId = freshId;
 
   towerProg = { currentFloor: 1, clearedFloors: 0 };
+  soloScoresByDiff = { easy: 0, normal: 0, hard: 0, extreme: 0 };
+  localStorage.setItem(SOLO_DIFF_SCORES_KEY, JSON.stringify(soloScoresByDiff));
   localStorage.setItem(HIGHSCORE_KEY, '0');
   localStorage.setItem(TOWER_STORAGE_KEY, JSON.stringify(towerProg));
   localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
@@ -1297,6 +1413,7 @@ async function executeDeleteAccount(){
    TABLA DE CLASIFICACIÓN GLOBAL (TOP 10 SIN DUPLICADOS)
    ========================================================= */
 let currentLbTab = 'wins';
+let currentSoloDiffFilter = 'all';
 let cachedLeaderboardRows = [];
 
 async function syncLeaderboardEntry(){
@@ -1321,6 +1438,7 @@ async function syncLeaderboardEntry(){
     losses,
     totalBattles,
     soloHighScore,
+    soloByDiff: { ...soloScoresByDiff },
     clearedFloors,
     currentFloor,
     romanRank,
@@ -1341,6 +1459,9 @@ async function fetchAndRenderLeaderboard(tab = currentLbTab){
   document.querySelectorAll('.lb-tab-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.lb === tab);
   });
+
+  const soloBar = document.getElementById('soloDiffFilterBar');
+  if (soloBar) soloBar.hidden = (tab !== 'solo');
 
   const listEl = document.getElementById('leaderboardList');
   if (!listEl) return;
@@ -1373,6 +1494,17 @@ async function fetchAndRenderLeaderboard(tab = currentLbTab){
   renderLeaderboardTabRows();
 }
 
+function getEntrySoloScoreForFilter(entry, filterKey){
+  if (filterKey === 'all'){
+    return Number(entry.soloHighScore || 0);
+  }
+  const byDiff = entry && entry.soloByDiff;
+  if (byDiff && typeof byDiff === 'object' && byDiff[filterKey] !== undefined){
+    return Number(byDiff[filterKey] || 0);
+  }
+  return 0;
+}
+
 function renderLeaderboardTabRows(){
   const listEl = document.getElementById('leaderboardList');
   if (!listEl) return;
@@ -1392,8 +1524,8 @@ function renderLeaderboardTabRows(){
              (Number(b.wins || 0) - Number(a.wins || 0));
     }
     if (currentLbTab === 'solo'){
-      return (Number(b.soloHighScore || 0) - Number(a.soloHighScore || 0)) ||
-             (Number(b.wins || 0) - Number(a.wins || 0));
+      return (getEntrySoloScoreForFilter(b, currentSoloDiffFilter) - getEntrySoloScoreForFilter(a, currentSoloDiffFilter)) ||
+             (Number(b.soloHighScore || 0) - Number(a.soloHighScore || 0));
     }
     if (currentLbTab === 'combat'){
       return (Number(b.combatRating || 0) - Number(a.combatRating || 0)) ||
@@ -1412,7 +1544,7 @@ function renderLeaderboardTabRows(){
     const w = Number(entry.wins || 0);
     const l = Number(entry.losses || 0);
     const battles = Number(entry.totalBattles ?? (w + l));
-    const soloPts = Number(entry.soloHighScore || 0);
+    const soloPts = getEntrySoloScoreForFilter(entry, currentSoloDiffFilter);
     const cleared = Number(entry.clearedFloors || 0);
     const curFloor = Number(entry.currentFloor || 1);
     const roman = escapeHtml(entry.romanRank || getTowerLevelRoman(cleared));
@@ -1422,14 +1554,17 @@ function renderLeaderboardTabRows(){
     let valText = '';
     let subText = '';
     if (currentLbTab === 'wins'){
-      valText = `${w} V`;
+      valText = `${w}`;
       subText = `${escapeHtml(entry.title || 'Grieta ★')} · ${battles} partidas`;
     } else if (currentLbTab === 'battles'){
-      valText = `${battles} P`;
-      subText = `${w}V / ${l}D (sin retiradas)`;
+      valText = `${battles}`;
+      subText = `${w} victorias / ${l} Derrota`;
     } else if (currentLbTab === 'solo'){
       valText = `${soloPts} pts`;
-      subText = `${escapeHtml(entry.name || 'JUGADOR')} · Rango ${roman}`;
+      const diffLbl = currentSoloDiffFilter === 'all'
+        ? getBestSoloDiffLabel(entry)
+        : (DIFFICULTIES[currentSoloDiffFilter]?.label || 'Moderado');
+      subText = escapeHtml(diffLbl);
     } else if (currentLbTab === 'combat'){
       valText = `${cRank} (${cRate})`;
       subText = escapeHtml(entry.combatStyle || 'Promedio últimas 25 partidas');
@@ -1439,7 +1574,7 @@ function renderLeaderboardTabRows(){
     }
 
     row.innerHTML = `
-      <div class="lb-pos">#${idx + 1}</div>
+      <div class="lb-pos">${idx + 1}</div>
       <div class="lb-info">
         <div class="lb-name">${escapeHtml(entry.name || 'JUGADOR')}${isMe ? ' (Tú)' : ''}</div>
         <div class="lb-sub">${subText}</div>
@@ -1572,7 +1707,6 @@ let myRematchWanted = false;
 let rematchVotes = new Set();
 let lastOverlayBaseSub = '';
 
-/* Telemetría de la partida online actual (incluye dominio del tablero) */
 let matchTelemetry = null;
 
 function getBoardFreeRatio(){
@@ -1863,6 +1997,7 @@ function renderRoomRoster(){
     (!is4P || (getTeamCounts().a >= 1 && getTeamCounts().b >= 1));
   startBtn.hidden = !isRoomHost;
   startBtn.disabled = !canStart;
+  startBtn.classList.toggle('ready-blink-green', Boolean(canStart));
 
   if (isRoomHost){
     if (roomPlayers.length < 2){
@@ -1870,7 +2005,7 @@ function renderRoomRoster(){
     } else if (is4P && (getTeamCounts().a === 0 || getTeamCounts().b === 0)){
       startBtn.textContent = 'Se necesita al menos 1 en cada equipo';
     } else {
-      startBtn.textContent = `Iniciar partida (${roomPlayers.length} jugadores)`;
+      startBtn.textContent = `¡Iniciar partida! (${roomPlayers.length} jugadores)`;
     }
   }
 }
@@ -3407,10 +3542,10 @@ function doLose(){
   gameOver = true; playing = false; droppingPiece = false;
 
   if (mode === 'free_solo'){
-    const high = getSoloHighScore();
-    if (score > high){
-      localStorage.setItem(HIGHSCORE_KEY, String(score));
-      syncLeaderboardEntry();
+    const prevBest = getSoloHighScore();
+    saveSoloScoreForDiff(currentDiff, score);
+    syncLeaderboardEntry();
+    if (score > prevBest){
       showOverlay('¡Récord! ' + score + ' pts', true);
     } else {
       showOverlay('Fin · ' + score + ' pts', true);
@@ -3582,6 +3717,16 @@ window.addEventListener('load', () => {
   document.querySelectorAll('.lb-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       fetchAndRenderLeaderboard(btn.dataset.lb);
+    });
+  });
+
+  document.querySelectorAll('.solo-f-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentSoloDiffFilter = btn.dataset.sdiff || 'all';
+      document.querySelectorAll('.solo-f-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.sdiff === currentSoloDiffFilter);
+      });
+      renderLeaderboardTabRows();
     });
   });
 
