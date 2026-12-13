@@ -33,7 +33,6 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 #lobby button.solo{background:linear-gradient(180deg,#b06dff,#7a41c4);color:#fff;}
 #lobby button.free-solo{background:linear-gradient(180deg,#22b8cf,#178599);color:#041418;}
 #lobby button.lb-btn{background:linear-gradient(180deg,#ffd23f,#d99b00);color:#171000;}
-#lobby button.start-btn{background:linear-gradient(180deg,#3ddc84,#22a862);color:#04120a;}
 #lobby button.ghost{background:#121b2e;border:1px solid #243454;font-size:12px;padding:8px 11px;}
 #lobby button:disabled{opacity:0.45;cursor:not-allowed;}
 
@@ -52,13 +51,20 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .edit-name-btn{width:auto!important;padding:3px 7px!important;font-size:11px!important;
   border-radius:8px!important;background:#15223b!important;border:1px solid #2a406b!important;
   color:#a8c3f0!important;line-height:1.1!important;flex-shrink:0;}
-.rank-pills{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.rank-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;}
 .badge-title{font-size:10.5px;font-weight:800;color:#ffd23f;background:#261f09;
   border:1px solid #5c4914;padding:3px 8px;border-radius:999px;letter-spacing:0.2px;cursor:pointer;}
 .badge-title:active{transform:scale(0.97);}
+.combat-pill{font-size:10px;font-weight:800;color:#7ef9c0;background:#0b261d;
+  border:1px solid #236e54;padding:3px 8px;border-radius:999px;cursor:pointer;}
 .roman-box{font-size:11px;font-weight:900;color:#e8d9ff;background:#291847;
   border:1px solid #8c52ff;padding:3px 8px;border-radius:8px;letter-spacing:0.6px;
   box-shadow:inset 0 0 8px #9d6bff33;}
+
+.account-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+.acc-mini-btn{width:100%!important;padding:6px 5px!important;font-size:10.5px!important;
+  border-radius:9px!important;background:#121d33!important;border:1px solid #25385c!important;color:#c6d5f2!important;}
+.acc-mini-btn.danger-txt{border-color:#6b2937!important;color:#ff9aa8!important;background:#240e15!important;}
 
 .stats-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center;}
 .stat-box{background:#070b14;border-radius:10px;padding:6px 3px;}
@@ -74,11 +80,11 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .tower-rules-box{background:#090e1c;border:1px solid #223254;border-radius:11px;
   padding:8px 10px;text-align:left;font-size:11px;color:#a8b9d8;line-height:1.42;}
 
-.lb-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
-.lb-tab-btn{width:100%!important;padding:8px 6px!important;font-size:11.5px!important;border-radius:10px!important;
+.lb-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+.lb-tab-btn{width:100%!important;padding:7px 5px!important;font-size:11px!important;border-radius:10px!important;
   background:#131d33!important;border:1px solid #243454!important;color:#b8c7e4!important;}
 .lb-tab-btn.active{background:#292109!important;border-color:#ffd23f!important;color:#ffd23f!important;}
-.lb-list{display:flex;flex-direction:column;gap:5px;max-height:50vh;overflow-y:auto;text-align:left;}
+.lb-list{display:flex;flex-direction:column;gap:5px;max-height:48vh;overflow-y:auto;text-align:left;}
 .lb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;
   background:#090e1c;border:1px solid #1e2d4a;border-radius:10px;padding:7px 9px;}
 .lb-row.me-row{border-color:#3ddc84;background:#0d1e1c;}
@@ -89,7 +95,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .lb-info{flex:1;min-width:0;}
 .lb-name{font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .lb-sub{font-size:10px;color:#8fa3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.lb-val{font-size:12px;font-weight:900;color:#3ddc84;flex-shrink:0;text-align:right;}
+.lb-val{font-size:11.5px;font-weight:900;color:#3ddc84;flex-shrink:0;text-align:right;}
 
 .info-scroll{max-height:62vh;overflow-y:auto;text-align:left;display:flex;flex-direction:column;gap:8px;padding-right:2px;}
 .info-sec{background:#090e1c;border:1px solid #1e2d4a;border-radius:11px;padding:9px 10px;}
@@ -108,17 +114,22 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .diff-info{font-size:11px;color:#7d8aa5;text-align:center;}
 
 .name-input{width:100%;padding:9px 11px;border-radius:10px;border:1px solid #283a5e;
-  background:#070b14;color:#fff;font-size:14px;font-weight:700;letter-spacing:1px;}
+  background:#070b14;color:#fff;font-size:13px;font-weight:700;letter-spacing:0.6px;}
 .name-input:focus{outline:none;border-color:#3fa9ff;}
+.backup-area{width:100%;min-height:78px;padding:8px;border-radius:10px;border:1px solid #283a5e;
+  background:#070b14;color:#cfe0ff;font-size:11px;font-family:monospace;resize:vertical;user-select:text;}
+.strict-check-row{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:#ffb4bf;line-height:1.35;}
+.strict-check-row input{margin-top:2px;width:16px;height:16px;flex-shrink:0;}
 
 .modal-backdrop{position:fixed;inset:0;background:#04070ed9;backdrop-filter:blur(5px);
   display:flex;align-items:center;justify-content:center;padding:16px;z-index:60;}
 .modal-backdrop[hidden]{display:none!important;}
 .modal-card{width:min(344px,95%);background:#0d1526;border:1px solid #2d426b;
   border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:10px;
-  box-shadow:0 16px 38px #000000aa;text-align:left;}
+  box-shadow:0 16px 38px #000000aa;text-align:left;max-height:88vh;overflow-y:auto;}
 .modal-card button{width:100%;padding:11px 14px;border:0;border-radius:12px;
   background:#1d2a45;color:#e8eefc;font-size:13.5px;font-weight:700;cursor:pointer;}
+.modal-card button:disabled{opacity:0.45;cursor:not-allowed;}
 .modal-card button.primary{background:linear-gradient(180deg,#3fa9ff,#2a7fd4);color:#04101f;}
 .modal-card button.start-btn{background:linear-gradient(180deg,#3ddc84,#22a862);color:#04120a;}
 .modal-card button.danger-btn{background:linear-gradient(180deg,#ff5c72,#c92a42);color:#fff;}
@@ -211,7 +222,6 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .qcell.dia{clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);border-radius:0;box-shadow:none;
   background:linear-gradient(135deg,#ffffffaa,transparent 55%),var(--c);}
 
-/* Columna lateral de rivales */
 #oppSideBox{position:absolute;right:0;width:98px;
   display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;
   z-index:10;pointer-events:none;gap:4px;}
@@ -326,7 +336,8 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
           <button type="button" id="btnEditName" class="edit-name-btn" title="Editar nombre">✎</button>
         </div>
         <div class="rank-pills">
-          <span class="badge-title" id="lobbyPlayerTitle" title="Toca para ver cómo se calcula">Grieta ★</span>
+          <span class="badge-title" id="lobbyPlayerTitle" title="Título por resultados online">Grieta ★</span>
+          <span class="combat-pill" id="lobbyCombatRank" title="Rango de capacidad en combate online">Novato</span>
           <span class="roman-box" id="lobbyPlayerRoman">I</span>
         </div>
       </div>
@@ -337,6 +348,12 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
           <button type="button" id="btnSaveName" class="primary" style="flex:1;padding:8px;font-size:12.5px;border-radius:10px;">Guardar</button>
           <button type="button" id="btnCancelName" class="ghost" style="width:auto;padding:8px 11px;font-size:12px;border-radius:10px;">Cancelar</button>
         </div>
+      </div>
+
+      <div class="account-bar">
+        <button type="button" id="btnOpenBackup" class="acc-mini-btn">Respaldar</button>
+        <button type="button" id="btnOpenRestore" class="acc-mini-btn">Recuperar</button>
+        <button type="button" id="btnOpenDeleteAccount" class="acc-mini-btn danger-txt">Borrar ID</button>
       </div>
 
       <div class="stats-mini">
@@ -468,8 +485,8 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
           <p>Explotar cuadrados conectados a diamantes envía bloques basura de esos mismos colores a los rivales. En 4P juegan 2 vs 2; en 3P todos contra todos. Si te retiras de una partida en curso se marca como retirada y el rival gana.</p>
         </div>
         <div class="info-sec">
-          <h3>Rangos Romanos y Títulos Online</h3>
-          <p><strong>Rango Romano:</strong> refleja tu nivel de avance en la Torre (I, II, III... hasta C). <strong>Título Online:</strong> se calcula con tus victorias y derrotas en multijugador (Grieta, Ruptura, Devastación y Apocalipsis).</p>
+          <h3>Rangos, Títulos y Capacidad Online</h3>
+          <p><strong>Rango Romano:</strong> avance en Torre (I–C). <strong>Título:</strong> victorias/derrotas online. <strong>Capacidad de Combate:</strong> se calcula con tu ritmo de intercambio/caída, basura enviada al rival y manejo de basura recibida en partidas online.</p>
         </div>
         <div class="info-sec">
           <h3>Creadores</h3>
@@ -585,6 +602,63 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   </div>
 </div>
 
+<!-- Modal Detalle de Capacidad de Combate Online -->
+<div id="combatInfoModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="subview-header">
+      <span class="subview-title">Capacidad en Combate Online</span>
+      <button type="button" id="btnCloseCombatModal" class="ghost mini-back">✕</button>
+    </div>
+    <div class="title-breakdown" id="combatInfoBody"></div>
+    <button type="button" id="btnOkCombatModal" class="primary">Entendido</button>
+  </div>
+</div>
+
+<!-- Modal Respaldar Cuenta -->
+<div id="backupModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="subview-header">
+      <span class="subview-title">Respaldar cuenta e ID</span>
+      <button type="button" id="btnCloseBackupModal" class="ghost mini-back">✕</button>
+    </div>
+    <p class="room-sub" style="text-align:left;">Copia y guarda este código. Incluye tu ID único, estadísticas, Torre y capacidad online.</p>
+    <textarea id="backupCodeText" class="backup-area" readonly></textarea>
+    <button type="button" id="btnCopyBackupCode" class="primary">Copiar código de respaldo</button>
+  </div>
+</div>
+
+<!-- Modal Recuperar Cuenta -->
+<div id="restoreModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="subview-header">
+      <span class="subview-title">Recuperar cuenta</span>
+      <button type="button" id="btnCloseRestoreModal" class="ghost mini-back">✕</button>
+    </div>
+    <p class="room-sub" style="text-align:left;">Pega aquí un código de respaldo válido para restaurar tu ID y progreso en este dispositivo.</p>
+    <textarea id="restoreCodeInput" class="backup-area" placeholder="Pega tu código aquí..."></textarea>
+    <button type="button" id="btnApplyRestoreCode" class="start-btn">Restaurar cuenta</button>
+  </div>
+</div>
+
+<!-- Modal Eliminar Cuenta (Confirmación Estricta) -->
+<div id="deleteAccountModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="subview-header">
+      <span class="subview-title" style="color:#ff9aa8;">Eliminar cuenta e ID</span>
+      <button type="button" id="btnCloseDeleteModal" class="ghost mini-back">✕</button>
+    </div>
+    <div class="brief-box" style="border-color:#7d293b;">
+      <div><strong>Acción irreversible:</strong> se borrarán tu ID actual, victorias, derrotas, retiradas, récord solitario, Torre, capacidad de combate y tu entrada en la Tabla de Clasificación. Se creará un ID nuevo vacío.</div>
+    </div>
+    <label class="strict-check-row">
+      <input type="checkbox" id="chkDeleteUnderstand">
+      <span>Entiendo que perderé mi ID actual y mi puesto será eliminado de la clasificación online.</span>
+    </label>
+    <input id="deleteConfirmPhrase" class="name-input" placeholder='Escribe ELIMINAR para confirmar' autocomplete="off">
+    <button type="button" id="btnExecuteDeleteAccount" class="danger-btn" disabled>Eliminar definitivamente</button>
+  </div>
+</div>
+
 <!-- Modal Propio de Confirmación / Aviso -->
 <div id="customDialogModal" class="modal-backdrop" hidden>
   <div class="modal-card">
@@ -669,7 +743,7 @@ const HIGHSCORE_KEY = 'prismclash-highscore';
 const PROFILE_KEY = 'prismclash-profile';
 
 /* =========================================================
-   MODAL PROPIO (REEMPLAZA VENTANAS NATIVAS DEL NAVEGADOR)
+   MODAL PROPIO
    ========================================================= */
 let pendingDialogCallback = null;
 
@@ -819,40 +893,104 @@ function openTowerBriefModal(){
 }
 
 /* =========================================================
-   PERFIL, HISTORIAL (V / D / RETIRADAS) Y TÍTULOS ONLINE
+   PERFIL, HISTORIAL, CAPACIDAD EN COMBATE ONLINE Y RESPALDO
    ========================================================= */
 function cleanPlayerName(rawName){
   return String(rawName || 'JUGADOR').replace(/[^a-zA-Z0-9 _-]/g, '').trim().slice(0, 8) || 'JUGADOR';
 }
 
+function generateClientId(){
+  return 'p_' + Math.random().toString(36).slice(2, 10);
+}
+
+function defaultCombatStats(){
+  return {
+    matches: 0,
+    swaps: 0,
+    drops: 0,
+    garbageSent: 0,
+    garbageReceived: 0,
+    chains: 0,
+    secondsPlayed: 0,
+    survivalsUnderGarbage: 0,
+    rating: 0
+  };
+}
+
 function loadProfile(){
   try {
     const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
-    const cid = String(raw.clientId || '').trim() || ('p_' + Math.random().toString(36).slice(2, 10));
+    const cid = String(raw.clientId || '').trim() || generateClientId();
+    const cs = raw.combat || {};
     return {
       clientId: cid,
       name: cleanPlayerName(raw.name),
       hasCustomName: Boolean(raw.hasCustomName),
       wins: Math.max(0, parseInt(raw.wins || 0, 10) || 0),
       losses: Math.max(0, parseInt(raw.losses || 0, 10) || 0),
-      retreats: Math.max(0, parseInt(raw.retreats || 0, 10) || 0)
+      retreats: Math.max(0, parseInt(raw.retreats || 0, 10) || 0),
+      combat: {
+        matches: Math.max(0, parseInt(cs.matches || 0, 10) || 0),
+        swaps: Math.max(0, parseInt(cs.swaps || 0, 10) || 0),
+        drops: Math.max(0, parseInt(cs.drops || 0, 10) || 0),
+        garbageSent: Math.max(0, parseInt(cs.garbageSent || 0, 10) || 0),
+        garbageReceived: Math.max(0, parseInt(cs.garbageReceived || 0, 10) || 0),
+        chains: Math.max(0, parseInt(cs.chains || 0, 10) || 0),
+        secondsPlayed: Math.max(0, parseInt(cs.secondsPlayed || 0, 10) || 0),
+        survivalsUnderGarbage: Math.max(0, parseInt(cs.survivalsUnderGarbage || 0, 10) || 0),
+        rating: Math.max(0, parseInt(cs.rating || 0, 10) || 0)
+      }
     };
   } catch (e) {
     return {
-      clientId: 'p_' + Math.random().toString(36).slice(2, 10),
+      clientId: generateClientId(),
       name: 'JUGADOR',
       hasCustomName: false,
       wins: 0,
       losses: 0,
-      retreats: 0
+      retreats: 0,
+      combat: defaultCombatStats()
     };
   }
 }
 
 let profile = loadProfile();
-const myClientId = profile.clientId;
+let myClientId = profile.clientId;
+
+function getCombatProfileSummary(combat = profile.combat){
+  const c = combat || defaultCombatStats();
+  if (!c.matches || c.matches <= 0){
+    return { rankName: 'Novato', styleTag: 'Sin duelos aún', rating: 0 };
+  }
+  const mins = Math.max(0.25, (c.secondsPlayed || 20) / 60);
+  const actionsPerMin = ((c.swaps || 0) + (c.drops || 0)) / mins;
+  const avgSentPerDrop = (c.garbageSent || 0) / Math.max(1, c.drops || 1);
+  const resilienceRatio = (c.survivalsUnderGarbage || 0) / Math.max(1, Math.ceil((c.garbageReceived || 0) / 4));
+
+  const speedPts = Math.min(40, actionsPerMin * 1.4);
+  const aggrPts = Math.min(40, (c.garbageSent || 0) * 0.45 + avgSentPerDrop * 12);
+  const resPts = Math.min(20, resilienceRatio * 20);
+  const rating = Math.round(speedPts + aggrPts + resPts);
+
+  let rankName = 'Iniciador';
+  if (rating >= 80) rankName = 'Titán';
+  else if (rating >= 58) rankName = 'Vanguardia';
+  else if (rating >= 36) rankName = 'Asaltante';
+  else if (rating >= 16) rankName = 'Táctico';
+
+  const paceLabel = actionsPerMin >= 22 ? 'Rápido' : (actionsPerMin >= 12 ? 'Ágil' : 'Pausado');
+  const aggrLabel = avgSentPerDrop >= 0.9 ? 'Agresivo' : (avgSentPerDrop >= 0.35 ? 'Ofensivo' : 'Conservador');
+  const resLabel = (c.garbageReceived || 0) > 0 && resilienceRatio >= 0.5 ? 'Resiliente' : 'En prueba';
+
+  return {
+    rankName,
+    styleTag: `${paceLabel} · ${aggrLabel} · ${resLabel}`,
+    rating
+  };
+}
 
 function saveProfile(){
+  myClientId = profile.clientId;
   localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
   renderProfileUI();
   syncRoomRoster();
@@ -900,10 +1038,27 @@ function openTitleInfoModal(){
   document.getElementById('titleInfoModal').hidden = false;
 }
 
+function openCombatInfoModal(){
+  const c = profile.combat || defaultCombatStats();
+  const sum = getCombatProfileSummary(c);
+  document.getElementById('combatInfoBody').innerHTML = `
+    <div class="title-current-line">Rango de Combate: ${escapeHtml(sum.rankName)} (${sum.rating} pts)</div>
+    <div><strong>Estilo detectado:</strong> ${escapeHtml(sum.styleTag)}</div>
+    <div><strong>Métricas acumuladas online:</strong><br>
+    • Duelos online: <strong>${c.matches}</strong><br>
+    • Intercambios (swap): <strong>${c.swaps}</strong> · Caídas: <strong>${c.drops}</strong><br>
+    • Basura enviada al rival: <strong>${c.garbageSent}</strong> bloques<br>
+    • Basura recibida: <strong>${c.garbageReceived}</strong> bloques · Aguantes: <strong>${c.survivalsUnderGarbage}</strong></div>
+  `;
+  document.getElementById('combatInfoModal').hidden = false;
+}
+
 function renderProfileUI(){
   const decided = getDecidedTotal(profile.wins, profile.losses);
+  const combatSum = getCombatProfileSummary(profile.combat);
   document.getElementById('lobbyPlayerName').textContent = profile.name;
   document.getElementById('lobbyPlayerTitle').textContent = getTitleForStats(profile.wins, profile.losses);
+  document.getElementById('lobbyCombatRank').textContent = combatSum.rankName;
   document.getElementById('lobbyPlayerRoman').textContent = getTowerLevelRoman();
   document.getElementById('statWins').textContent = profile.wins;
   document.getElementById('statLosses').textContent = profile.losses;
@@ -913,7 +1068,162 @@ function renderProfileUI(){
 }
 
 /* =========================================================
-   TABLA DE CLASIFICACIÓN GLOBAL (TOP 10 EN FIREBASE)
+   RESPALDO, RECUPERACIÓN Y BORRADO ESTRICTO DE CUENTA
+   ========================================================= */
+function createBackupCode(){
+  const payload = {
+    v: 1,
+    clientId: profile.clientId,
+    name: profile.name,
+    wins: profile.wins,
+    losses: profile.losses,
+    retreats: profile.retreats,
+    soloHighScore: getSoloHighScore(),
+    tower: towerProg,
+    combat: profile.combat
+  };
+  const jsonStr = JSON.stringify(payload);
+  const bytes = new TextEncoder().encode(jsonStr);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return 'PC1.' + btoa(bin);
+}
+
+function parseBackupCode(rawStr){
+  const trimmed = String(rawStr || '').trim();
+  if (!trimmed.startsWith('PC1.')) throw new Error('Formato de código no válido.');
+  const b64 = trimmed.slice(4);
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const jsonStr = new TextDecoder().decode(bytes);
+  const obj = JSON.parse(jsonStr);
+  if (!obj || typeof obj.clientId !== 'string' || obj.clientId.length < 3){
+    throw new Error('Código incompleto o corrupto.');
+  }
+  return obj;
+}
+
+function openBackupModal(){
+  document.getElementById('backupCodeText').value = createBackupCode();
+  document.getElementById('backupModal').hidden = false;
+}
+
+function openRestoreModal(){
+  document.getElementById('restoreCodeInput').value = '';
+  document.getElementById('restoreModal').hidden = false;
+}
+
+async function applyRestoreCode(){
+  const txt = document.getElementById('restoreCodeInput').value;
+  try {
+    const obj = parseBackupCode(txt);
+    const prevId = myClientId;
+    const cs = obj.combat || {};
+
+    profile = {
+      clientId: obj.clientId.trim().slice(0, 32),
+      name: cleanPlayerName(obj.name),
+      hasCustomName: true,
+      wins: Math.max(0, parseInt(obj.wins || 0, 10) || 0),
+      losses: Math.max(0, parseInt(obj.losses || 0, 10) || 0),
+      retreats: Math.max(0, parseInt(obj.retreats || 0, 10) || 0),
+      combat: {
+        matches: Math.max(0, parseInt(cs.matches || 0, 10) || 0),
+        swaps: Math.max(0, parseInt(cs.swaps || 0, 10) || 0),
+        drops: Math.max(0, parseInt(cs.drops || 0, 10) || 0),
+        garbageSent: Math.max(0, parseInt(cs.garbageSent || 0, 10) || 0),
+        garbageReceived: Math.max(0, parseInt(cs.garbageReceived || 0, 10) || 0),
+        chains: Math.max(0, parseInt(cs.chains || 0, 10) || 0),
+        secondsPlayed: Math.max(0, parseInt(cs.secondsPlayed || 0, 10) || 0),
+        survivalsUnderGarbage: Math.max(0, parseInt(cs.survivalsUnderGarbage || 0, 10) || 0),
+        rating: Math.max(0, parseInt(cs.rating || 0, 10) || 0)
+      }
+    };
+    myClientId = profile.clientId;
+
+    const restoredHigh = Math.max(0, parseInt(obj.soloHighScore || 0, 10) || 0);
+    localStorage.setItem(HIGHSCORE_KEY, String(restoredHigh));
+
+    const tObj = obj.tower || {};
+    towerProg = {
+      currentFloor: Math.max(1, Math.min(TOWER_MAX_FLOOR, parseInt(tObj.currentFloor || 1, 10) || 1)),
+      clearedFloors: Math.max(0, Math.min(TOWER_MAX_FLOOR, parseInt(tObj.clearedFloors || 0, 10) || 0))
+    };
+    localStorage.setItem(TOWER_STORAGE_KEY, JSON.stringify(towerProg));
+
+    if (prevId && prevId !== myClientId){
+      try { await fetch(`${DB_URL}/leaderboard/${prevId}.json`, { method: 'DELETE' }); } catch (e) {}
+    }
+
+    saveProfile();
+    renderTowerUI();
+    document.getElementById('restoreModal').hidden = true;
+    document.getElementById('status').style.color = '#3ddc84';
+    document.getElementById('status').textContent = 'Cuenta restaurada con éxito.';
+  } catch (err) {
+    openCustomDialog({
+      title: 'Código inválido',
+      message: err.message || 'No se pudo leer el código de respaldo.',
+      confirmText: 'Cerrar',
+      cancelText: '',
+      danger: false
+    });
+  }
+}
+
+function openDeleteAccountModal(){
+  document.getElementById('chkDeleteUnderstand').checked = false;
+  document.getElementById('deleteConfirmPhrase').value = '';
+  document.getElementById('btnExecuteDeleteAccount').disabled = true;
+  document.getElementById('deleteAccountModal').hidden = false;
+}
+
+function validateDeleteForm(){
+  const checked = document.getElementById('chkDeleteUnderstand').checked;
+  const phrase = document.getElementById('deleteConfirmPhrase').value.trim().toUpperCase();
+  document.getElementById('btnExecuteDeleteAccount').disabled = !(checked && phrase === 'ELIMINAR');
+}
+
+async function executeDeleteAccount(){
+  const oldId = myClientId;
+  document.getElementById('deleteAccountModal').hidden = true;
+
+  try {
+    if (oldId){
+      await fetch(`${DB_URL}/leaderboard/${oldId}.json`, { method: 'DELETE' });
+    }
+  } catch (e) {}
+
+  const freshId = generateClientId();
+  profile = {
+    clientId: freshId,
+    name: 'JUGADOR',
+    hasCustomName: false,
+    wins: 0,
+    losses: 0,
+    retreats: 0,
+    combat: defaultCombatStats()
+  };
+  myClientId = freshId;
+
+  towerProg = { currentFloor: 1, clearedFloors: 0 };
+  localStorage.setItem(HIGHSCORE_KEY, '0');
+  localStorage.setItem(TOWER_STORAGE_KEY, JSON.stringify(towerProg));
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+
+  renderProfileUI();
+  renderTowerUI();
+  await syncLeaderboardEntry();
+  if (!document.getElementById('leaderboardBox').hidden){
+    fetchAndRenderLeaderboard(currentLbTab);
+  }
+  document.getElementById('status').style.color = '#ffd23f';
+  document.getElementById('status').textContent = 'Cuenta eliminada de la clasificación. Nuevo ID creado.';
+}
+
+/* =========================================================
+   TABLA DE CLASIFICACIÓN GLOBAL (TOP 10 SIN DUPLICADOS)
    ========================================================= */
 let currentLbTab = 'wins';
 let cachedLeaderboardRows = [];
@@ -922,16 +1232,20 @@ async function syncLeaderboardEntry(){
   if (!myClientId) return;
   const wins = Math.max(0, parseInt(profile.wins || 0, 10) || 0);
   const losses = Math.max(0, parseInt(profile.losses || 0, 10) || 0);
-  const totalBattles = wins + losses; // excluye retiradas
+  const totalBattles = wins + losses;
   const soloHighScore = getSoloHighScore();
   const clearedFloors = Math.max(0, parseInt(towerProg.clearedFloors || 0, 10) || 0);
   const currentFloor = Math.max(1, parseInt(towerProg.currentFloor || 1, 10) || 1);
   const romanRank = getTowerLevelRoman(clearedFloors);
+  const combatSum = getCombatProfileSummary(profile.combat);
 
   const payload = {
     id: myClientId,
     name: cleanPlayerName(profile.name),
     title: getTitleForStats(wins, losses),
+    combatRank: combatSum.rankName,
+    combatRating: combatSum.rating,
+    combatStyle: combatSum.styleTag,
     wins,
     losses,
     totalBattles,
@@ -967,7 +1281,20 @@ async function fetchAndRenderLeaderboard(tab = currentLbTab){
     const res = await fetch(`${DB_URL}/leaderboard.json`);
     if (!res.ok) throw new Error('HTTP');
     const data = await res.json();
-    cachedLeaderboardRows = Object.values(data || {}).filter(x => x && x.id);
+
+    /* Deduplica estrictamente por id para que cada cuenta aparezca una sola vez */
+    const byId = new Map();
+    for (const [key, rawEntry] of Object.entries(data || {})){
+      if (!rawEntry || typeof rawEntry !== 'object') continue;
+      const entryId = String(rawEntry.id || key || '').trim();
+      if (!entryId) continue;
+      const normalized = { ...rawEntry, id: entryId };
+      const existing = byId.get(entryId);
+      if (!existing || Number(normalized.updatedAt || 0) >= Number(existing.updatedAt || 0)){
+        byId.set(entryId, normalized);
+      }
+    }
+    cachedLeaderboardRows = Array.from(byId.values());
   } catch (e) {
     listEl.innerHTML = '<div class="empty-rooms">No se pudo cargar la clasificación ahora.</div>';
     return;
@@ -998,7 +1325,10 @@ function renderLeaderboardTabRows(){
       return (Number(b.soloHighScore || 0) - Number(a.soloHighScore || 0)) ||
              (Number(b.wins || 0) - Number(a.wins || 0));
     }
-    /* tower: ordena por pisos completados y luego piso actual */
+    if (currentLbTab === 'combat'){
+      return (Number(b.combatRating || 0) - Number(a.combatRating || 0)) ||
+             (Number(b.wins || 0) - Number(a.wins || 0));
+    }
     return (Number(b.clearedFloors || 0) - Number(a.clearedFloors || 0)) ||
            (Number(b.currentFloor || 1) - Number(a.currentFloor || 1));
   }).slice(0, 10);
@@ -1016,6 +1346,8 @@ function renderLeaderboardTabRows(){
     const cleared = Number(entry.clearedFloors || 0);
     const curFloor = Number(entry.currentFloor || 1);
     const roman = escapeHtml(entry.romanRank || getTowerLevelRoman(cleared));
+    const cRank = escapeHtml(entry.combatRank || 'Novato');
+    const cRate = Number(entry.combatRating || 0);
 
     let valText = '';
     let subText = '';
@@ -1028,6 +1360,9 @@ function renderLeaderboardTabRows(){
     } else if (currentLbTab === 'solo'){
       valText = `${soloPts} pts`;
       subText = `${escapeHtml(entry.name || 'JUGADOR')} · Rango ${roman}`;
+    } else if (currentLbTab === 'combat'){
+      valText = `${cRank} (${cRate})`;
+      subText = escapeHtml(entry.combatStyle || 'Ritmo y basura online');
     } else {
       valText = `${roman}`;
       subText = `Completados: ${cleared}/100 · Actual: Piso ${curFloor}`;
@@ -1109,6 +1444,7 @@ function showLobbySubmenu(view){
   } else {
     stopPublicRoomPolling();
   }
+  document.getElementById('status').style.color = '#ff6b7a';
   document.getElementById('status').textContent = '';
 }
 
@@ -1144,17 +1480,15 @@ window.addEventListener('popstate', () => {
 });
 
 /* =========================================================
-   ESTADO DEL JUEGO Y MULTI-JUGADOR (2P / 3P / 4P)
+   ESTADO DEL JUEGO, TELEMETRÍA DE COMBATE ONLINE Y MULTI-JUGADOR
    ========================================================= */
 let board, queue, sel = 0;
 let playing = false, gameOver = false, droppingPiece = false;
 let fallingPieces = [];
 
-/* Cada oleada en incomingWaves tiene: { id, blocks: [colorIdx, ...], ready: boolean, timer } */
 let incomingWaves = [];
 let drainingGarbage = false;
 
-/* Estado de Torre */
 let towerFloorCfg = null;
 let movesUsed = 0;
 let bossSecondsLeft = 0;
@@ -1167,6 +1501,40 @@ let resultRecorded = false;
 let myRematchWanted = false;
 let rematchVotes = new Set();
 let lastOverlayBaseSub = '';
+
+/* Telemetría de la sesión online actual */
+let matchTelemetry = null;
+function resetMatchTelemetry(){
+  matchTelemetry = {
+    startedAt: Date.now(),
+    swaps: 0,
+    drops: 0,
+    garbageSent: 0,
+    garbageReceived: 0,
+    chains: 0,
+    survivalsUnderGarbage: 0
+  };
+}
+
+function commitMatchTelemetry(won){
+  if (mode !== 'vs' || !matchTelemetry) return;
+  const elapsedSec = Math.max(5, Math.round((Date.now() - matchTelemetry.startedAt) / 1000));
+  const c = profile.combat || defaultCombatStats();
+  c.matches += 1;
+  c.swaps += matchTelemetry.swaps;
+  c.drops += matchTelemetry.drops;
+  c.garbageSent += matchTelemetry.garbageSent;
+  c.garbageReceived += matchTelemetry.garbageReceived;
+  c.chains += matchTelemetry.chains;
+  c.secondsPlayed += elapsedSec;
+  if (won && matchTelemetry.garbageReceived > 0){
+    c.survivalsUnderGarbage += 1;
+  }
+  const sum = getCombatProfileSummary(c);
+  c.rating = sum.rating;
+  profile.combat = c;
+  matchTelemetry = null;
+}
 
 let isRoomHost = false;
 let activeRoomCode = '';
@@ -1367,10 +1735,11 @@ function renderRoomRoster(){
     const meTag = p.id === myClientId ? ' (Tú)' : '';
     const pRet = Math.max(0, parseInt(p.retreats || 0, 10) || 0);
     const pRoman = escapeHtml(p.roman || 'I');
+    const cRank = escapeHtml(p.combatRank || 'Novato');
     item.innerHTML = `
       <div>
         <div class="roster-name">${escapeHtml(p.name)}${meTag} <span class="mini-roman">${pRoman}</span></div>
-        <div class="roster-meta">${escapeHtml(getTitleForStats(p.wins, p.losses))} · ${p.wins}V/${p.losses}D · ${pRet}R</div>
+        <div class="roster-meta">${escapeHtml(getTitleForStats(p.wins, p.losses))} · ${cRank} · ${p.wins}V/${p.losses}D/${pRet}R</div>
       </div>
       ${badge}
     `;
@@ -1414,6 +1783,7 @@ function broadcastRoomState(){
     losses: p.losses,
     retreats: p.retreats || 0,
     roman: p.roman || 'I',
+    combatRank: p.combatRank || 'Novato',
     team: p.team,
     alive: p.alive !== false
   }));
@@ -1436,6 +1806,7 @@ function broadcastRoomState(){
 
 function syncRoomRoster(){
   if (!activeRoomCode) return;
+  const sum = getCombatProfileSummary(profile.combat);
   const meEntry = {
     id: myClientId,
     name: profile.name,
@@ -1443,6 +1814,7 @@ function syncRoomRoster(){
     losses: profile.losses,
     retreats: profile.retreats,
     roman: getTowerLevelRoman(),
+    combatRank: sum.rankName,
     team: activeRoomMaxPlayers === 4 ? myTeam : 'FFA',
     alive: !gameOver
   };
@@ -1658,6 +2030,8 @@ async function resolveChains(){
     const wave = computeWave();
     if (!wave) break;
     chain++;
+    if (mode === 'vs' && matchTelemetry) matchTelemetry.chains += 1;
+
     const chainLabel = document.getElementById('chainLabel');
     if (chainLabel) chainLabel.textContent = chain > 1 ? ('CADENA x'+chain) : '';
 
@@ -1692,6 +2066,7 @@ async function resolveChains(){
 
 function emitBurstGarbage(blocks){
   if (mode !== 'vs' || !Array.isArray(blocks) || !blocks.length) return;
+  if (matchTelemetry) matchTelemetry.garbageSent += blocks.length;
   if (isRoomHost){
     routeGarbageBurstFromSender(myClientId, blocks);
   } else if (hostConn && hostConn.open){
@@ -1722,6 +2097,10 @@ function enqueueIncomingWave(blocks, leadMs = GARBAGE_LEAD_MS){
     .slice(0, MAX_GARBAGE)
     .map(c => Math.max(0, Number(c) || 0));
   if (!cleanBlocks.length) return;
+
+  if (mode === 'vs' && matchTelemetry){
+    matchTelemetry.garbageReceived += cleanBlocks.length;
+  }
 
   const wave = {
     id: 'w_' + Math.random().toString(36).slice(2, 8),
@@ -1919,6 +2298,8 @@ async function doDrop(){
   }
 
   droppingPiece = true;
+  if (mode === 'vs' && matchTelemetry) matchTelemetry.drops += 1;
+
   try {
     const p1 = queue[sel];
     const p2 = queue[sel + 1];
@@ -2208,6 +2589,7 @@ function renderQueue(){
 
 function doSwap(){
   if (!playing || gameOver || !queue) return;
+  if (mode === 'vs' && matchTelemetry) matchTelemetry.swaps += 1;
   const tmp = queue[sel];
   queue[sel] = queue[sel+1];
   queue[sel+1] = tmp;
@@ -2354,6 +2736,7 @@ async function hostGame(){
   activeRoomDiff = currentDiff;
   isRoomHost = true;
   myTeam = chooseBalancedTeam('A');
+  const sum = getCombatProfileSummary(profile.combat);
   roomPlayers = [{
     id: myClientId,
     name: profile.name,
@@ -2361,6 +2744,7 @@ async function hostGame(){
     losses: profile.losses,
     retreats: profile.retreats,
     roman: getTowerLevelRoman(),
+    combatRank: sum.rankName,
     team: activeRoomMaxPlayers === 4 ? myTeam : 'FFA',
     alive: true,
     boardData: null
@@ -2428,6 +2812,7 @@ function attachGuestConnToHost(c){
         losses: Math.max(0, parseInt(d.losses || 0, 10) || 0),
         retreats: Math.max(0, parseInt(d.retreats || 0, 10) || 0),
         roman: String(d.roman || 'I').slice(0, 10),
+        combatRank: String(d.combatRank || 'Novato').slice(0, 14),
         team: assignedTeam,
         alive: true,
         boardData: existing ? existing.boardData : null
@@ -2446,6 +2831,7 @@ function attachGuestConnToHost(c){
         p.losses = Math.max(0, parseInt(d.player.losses || 0, 10) || 0);
         p.retreats = Math.max(0, parseInt(d.player.retreats || 0, 10) || 0);
         if (d.player.roman) p.roman = String(d.player.roman).slice(0, 10);
+        if (d.player.combatRank) p.combatRank = String(d.player.combatRank).slice(0, 14);
         if (activeRoomMaxPlayers === 4 && (d.player.team === 'A' || d.player.team === 'B')){
           p.team = d.player.team;
         }
@@ -2559,6 +2945,7 @@ function attachHostConnOnGuest(c){
     document.getElementById('roomCode').textContent = activeRoomCode;
     document.getElementById('status').textContent = 'Conectado a la sala';
 
+    const sum = getCombatProfileSummary(profile.combat);
     try {
       c.send({
         t: 'join_hello',
@@ -2568,6 +2955,7 @@ function attachHostConnOnGuest(c){
         losses: profile.losses,
         retreats: profile.retreats,
         roman: getTowerLevelRoman(),
+        combatRank: sum.rankName,
         preferredTeam: myTeam
       });
     } catch (e) {}
@@ -2690,7 +3078,8 @@ function hostTriggerMatchStart(){
 
   const rosterClean = roomPlayers.map(p => ({
     id: p.id, name: p.name, wins: p.wins, losses: p.losses,
-    retreats: p.retreats || 0, roman: p.roman || 'I', team: p.team, alive: true
+    retreats: p.retreats || 0, roman: p.roman || 'I',
+    combatRank: p.combatRank || 'Novato', team: p.team, alive: true
   }));
 
   for (const c of Object.values(guestConns)){
@@ -2730,6 +3119,7 @@ function showMatchupAndStart(){
     const r = Math.max(0, parseInt(p.retreats || 0, 10) || 0);
     const decided = w + l;
     const pRoman = escapeHtml(p.roman || 'I');
+    const cRank = escapeHtml(p.combatRank || 'Novato');
 
     card.className = 'match-p-card' +
       (isMe ? ' me-card' : '') +
@@ -2740,6 +3130,7 @@ function showMatchupAndStart(){
         <div class="match-p-name">${escapeHtml(p.name)}${isMe ? ' (Tú)' : ''}${tLabel}</div>
         <div class="match-p-sub">
           <span>${escapeHtml(getTitleForStats(w, l))}</span>
+          <span class="mini-roman">${cRank}</span>
           <span class="mini-roman">${pRoman}</span>
         </div>
       </div>
@@ -2865,6 +3256,12 @@ function resetGame(){
   score = 0;
   movesUsed = 0;
 
+  if (mode === 'vs'){
+    resetMatchTelemetry();
+  } else {
+    matchTelemetry = null;
+  }
+
   if (mode === 'tower'){
     towerFloorCfg = getFloorConfig(towerProg.currentFloor);
     startBossTimerIfNeeded();
@@ -2888,6 +3285,7 @@ function recordMatchOutcome(won){
   resultRecorded = true;
   if (won) profile.wins += 1;
   else profile.losses += 1;
+  commitMatchTelemetry(won);
   saveProfile();
 }
 
@@ -2895,6 +3293,7 @@ function recordMatchRetreat(){
   if (mode !== 'vs' || resultRecorded) return;
   resultRecorded = true;
   profile.retreats += 1;
+  commitMatchTelemetry(false);
   saveProfile();
 }
 
@@ -3024,6 +3423,42 @@ window.addEventListener('load', () => {
   document.getElementById('btnOkTitleModal').addEventListener('click', () => {
     document.getElementById('titleInfoModal').hidden = true;
   });
+
+  document.getElementById('lobbyCombatRank').addEventListener('click', openCombatInfoModal);
+  document.getElementById('btnCloseCombatModal').addEventListener('click', () => {
+    document.getElementById('combatInfoModal').hidden = true;
+  });
+  document.getElementById('btnOkCombatModal').addEventListener('click', () => {
+    document.getElementById('combatInfoModal').hidden = true;
+  });
+
+  document.getElementById('btnOpenBackup').addEventListener('click', openBackupModal);
+  document.getElementById('btnCloseBackupModal').addEventListener('click', () => {
+    document.getElementById('backupModal').hidden = true;
+  });
+  document.getElementById('btnCopyBackupCode').addEventListener('click', async () => {
+    const ta = document.getElementById('backupCodeText');
+    ta.select();
+    try { await navigator.clipboard.writeText(ta.value); } catch (e) {
+      try { document.execCommand('copy'); } catch (err) {}
+    }
+    document.getElementById('btnCopyBackupCode').textContent = '¡Copiado!';
+    setTimeout(() => { document.getElementById('btnCopyBackupCode').textContent = 'Copiar código de respaldo'; }, 1400);
+  });
+
+  document.getElementById('btnOpenRestore').addEventListener('click', openRestoreModal);
+  document.getElementById('btnCloseRestoreModal').addEventListener('click', () => {
+    document.getElementById('restoreModal').hidden = true;
+  });
+  document.getElementById('btnApplyRestoreCode').addEventListener('click', applyRestoreCode);
+
+  document.getElementById('btnOpenDeleteAccount').addEventListener('click', openDeleteAccountModal);
+  document.getElementById('btnCloseDeleteModal').addEventListener('click', () => {
+    document.getElementById('deleteAccountModal').hidden = true;
+  });
+  document.getElementById('chkDeleteUnderstand').addEventListener('change', validateDeleteForm);
+  document.getElementById('deleteConfirmPhrase').addEventListener('input', validateDeleteForm);
+  document.getElementById('btnExecuteDeleteAccount').addEventListener('click', executeDeleteAccount);
 
   document.getElementById('btnDialogConfirm').addEventListener('click', () => closeCustomDialog(true));
   document.getElementById('btnDialogCancel').addEventListener('click', () => closeCustomDialog(false));
@@ -3207,6 +3642,10 @@ function goToMenu(targetView = 'main'){
   document.getElementById('privateRoomModal').hidden = true;
   document.getElementById('towerBriefModal').hidden = true;
   document.getElementById('titleInfoModal').hidden = true;
+  document.getElementById('combatInfoModal').hidden = true;
+  document.getElementById('backupModal').hidden = true;
+  document.getElementById('restoreModal').hidden = true;
+  document.getElementById('deleteAccountModal').hidden = true;
   document.getElementById('customDialogModal').hidden = true;
   document.getElementById('game').hidden = true;
   document.getElementById('lobby').hidden = false;
