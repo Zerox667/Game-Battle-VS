@@ -444,7 +444,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       </div>
 
       <div class="tower-rules-box">
-        <strong>Reglas de la Torre (Pisos 1–100):</strong> Avanzas piso a piso cumpliendo su meta o sobreviviendo al cronómetro. Pisos 1–20 sin basura; desde el 21 entra basura suave; pisos 20, 40, 60, 80 y 100 son pruebas de resistencia con basura. Tu progreso se guarda automáticamente.
+        <strong>Reglas de la Torre (Pisos 1–100):</strong> Cada piso tiene semilla fija idéntica para todos. Avanzas piso a piso cumpliendo su meta o sobreviviendo al cronómetro. Pisos 1–20 sin basura; desde el 21 entra basura suave; pisos 20, 40, 60, 80 y 100 son pruebas de resistencia con basura.
       </div>
 
       <button type="button" id="btnEnterTowerBrief" class="start-btn" style="width:100%;">Continuar en Piso 1</button>
@@ -523,7 +523,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         </div>
         <div class="info-sec">
           <h3>Torre en Solitario (Pisos 1–100)</h3>
-          <p>Progresión guardada con dificultad base Moderada. Los pisos 1–20 no tienen basura; desde el piso 21 cae basura periódica suave; cada 20 pisos (20, 40, 60, 80 y 100) hay prueba de resistencia cronometrada con basura.</p>
+          <p>Progresión guardada con dificultad base Moderada y semilla fija por piso (igual para todos). Los pisos 1–20 no tienen basura; desde el piso 21 cae basura periódica suave; cada 20 pisos (20, 40, 60, 80 y 100) hay prueba de resistencia cronometrada con basura.</p>
         </div>
         <div class="info-sec">
           <h3>Multijugador (1v1, 3P y 4P 2v2)</h3>
@@ -806,6 +806,18 @@ function generateMatchSeed(){
   return ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
 }
 
+/* Semilla fija por piso de Torre: igual para todos y en cada intento */
+function getTowerFloorSeed(floor){
+  const f = Math.max(1, Math.min(TOWER_MAX_FLOOR, Math.floor(Number(floor) || 1)));
+  let h = (Math.imul(f, 0x9e3779b9) ^ 0x517cc1b7) >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return (h >>> 0) || 1;
+}
+
 let currentMatchSeed = null;
 let matchRng = null;
 
@@ -820,7 +832,7 @@ function clearMatchSeed(){
 }
 
 function nextRand(){
-  if (mode === 'vs' && matchRng){
+  if ((mode === 'vs' || mode === 'tower') && matchRng){
     return matchRng();
   }
   return Math.random();
@@ -916,8 +928,8 @@ function getFloorConfig(floor){
     };
   }
 
-  const targetScore = Math.round(110 + (f - 1) * 42 + Math.pow(f - 1, 1.32) * 4);
-  const movesLimit = Math.max(18, 28 - Math.floor((f - 1) / 15));
+  const targetScore = Math.round(110 + (f - 1) * 34 + Math.pow(f - 1, 1.2) * 3);
+  const movesLimit = Math.max(20, 29 - Math.floor((f - 1) / 18));
   const softGarbage = f > 20;
   const dropEveryMoves = softGarbage ? Math.max(6, 11 - Math.floor((f - 20) / 14)) : 0;
   const garbageCount = softGarbage ? (f >= 60 ? 2 : 1) : 0;
@@ -3534,8 +3546,8 @@ function startGame(newMode){
   mode = newMode || 'free_solo';
   if (mode === 'tower') {
     applyDifficulty('normal');
-  }
-  if (mode === 'vs' && !matchRng){
+    setMatchSeed(getTowerFloorSeed(towerProg.currentFloor));
+  } else if (mode === 'vs' && !matchRng){
     setMatchSeed(generateMatchSeed());
   }
   armBackGuard();
@@ -3570,7 +3582,9 @@ function resetGame(){
   if (rematchTimeout) { clearTimeout(rematchTimeout); rematchTimeout = null; }
   document.getElementById('overlay').hidden = true;
 
-  if (mode === 'vs'){
+  if (mode === 'tower'){
+    setMatchSeed(getTowerFloorSeed(towerProg.currentFloor));
+  } else if (mode === 'vs'){
     if (currentMatchSeed != null){
       matchRng = createSeededRng(currentMatchSeed);
     } else {
