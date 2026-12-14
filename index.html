@@ -444,7 +444,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       </div>
 
       <div class="tower-rules-box">
-        <strong>Reglas de la Torre (Pisos 1–100):</strong> Semilla fija por piso. Pisos 1–20 sin basura; desde el 21 cae basura periódica por tiempo (6 s → 3 s); pisos 20, 40, 60, 80 y 100 son pruebas de resistencia cronometradas con basura (5 s → 1 s).
+        <strong>Reglas de la Torre (Pisos 1–100):</strong> Semilla fija por piso. Pisos 1–20 sin basura; desde el 21 cae basura periódica por tiempo (15 s → 6 s); pisos 20, 40, 60, 80 y 100 son pruebas de resistencia cronometradas con basura (5 s → 1 s).
       </div>
 
       <button type="button" id="btnEnterTowerBrief" class="start-btn" style="width:100%;">Continuar en Piso 1</button>
@@ -523,7 +523,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         </div>
         <div class="info-sec">
           <h3>Torre en Solitario (Pisos 1–100)</h3>
-          <p>Progresión guardada con dificultad base Moderada y semilla fija por piso. Los pisos 1–20 no tienen basura; desde el piso 21 cae basura periódica cada 6 s hasta 3 s; los pisos 20, 40, 60, 80 y 100 son pruebas de resistencia cronometradas con basura de 5 s hasta 1 s.</p>
+          <p>Progresión guardada con dificultad base Moderada y semilla fija por piso. Los pisos 1–20 no tienen basura; desde el piso 21 cae basura periódica cada 15 s hasta 6 s; los pisos 20, 40, 60, 80 y 100 son pruebas de resistencia cronometradas con basura de 5 s hasta 1 s.</p>
         </div>
         <div class="info-sec">
           <h3>Multijugador (1v1, 3P y 4P 2v2)</h3>
@@ -919,7 +919,7 @@ function getTowerLevelRoman(clearedFloors = towerProg.clearedFloors){
 function getFloorConfig(floor){
   const f = Math.max(1, Math.min(TOWER_MAX_FLOOR, floor));
   if (BOSS_TIMERS[f]){
-    const bossIndex = Math.max(0, Math.min(4, (f / 20) - 1)); // 0..4 para pisos 20,40,60,80,100
+    const bossIndex = Math.max(0, Math.min(4, (f / 20) - 1));
     const intervalsSec = [5, 4, 3, 2, 1];
     const intervalSec = intervalsSec[bossIndex];
     const garbageCount = bossIndex >= 3 ? 2 : 1;
@@ -940,9 +940,9 @@ function getFloorConfig(floor){
   let garbageCount = 0;
 
   if (hasGarbage){
-    // Piso 21 -> 6s; baja progresivamente hasta 3s alrededor del piso 80+
+    // Piso 21 -> 15s; baja suavemente hasta mínimo 6s en pisos altos
     const progress = Math.min(1, (f - 21) / 60);
-    garbageIntervalSec = Math.max(3, Math.round((6 - progress * 3) * 10) / 10);
+    garbageIntervalSec = Math.max(6, Math.round((15 - progress * 9) * 10) / 10);
     garbageCount = f >= 60 ? 2 : 1;
   }
 
