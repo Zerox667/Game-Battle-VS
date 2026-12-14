@@ -174,7 +174,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   display:flex;flex-direction:column;gap:6px;font-size:12px;color:#c7d5f0;line-height:1.42;}
 .brief-badge{display:inline-block;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;
   background:#2a174d;color:#e4ceff;border:1px solid #7f4df0;width:fit-content;}
-.brief-badge.boss{background:#471422;color:#ff9aa8;border-color:#d93852;}
+.brief-badge.boss{background:#471422;color:#ff9aa8;border:1px solid #d93852;}
 .title-breakdown{background:#090f1d;border:1px solid #25385c;border-radius:12px;padding:10px;
   display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:#b8c8e6;line-height:1.4;}
 .title-current-line{font-size:13px;font-weight:800;color:#ffd23f;}
@@ -444,7 +444,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       </div>
 
       <div class="tower-rules-box">
-        <strong>Reglas de la Torre (Pisos 1–100):</strong> Cada piso tiene semilla fija idéntica para todos. Avanzas piso a piso cumpliendo su meta o sobreviviendo al cronómetro. Pisos 1–20 sin basura; desde el 21 entra basura suave; pisos 20, 40, 60, 80 y 100 son pruebas de resistencia con basura.
+        <strong>Reglas de la Torre (Pisos 1–100):</strong> Semilla fija por piso. Pisos 1–20 sin basura; desde el 21 cae basura periódica por tiempo (6 s → 3 s); pisos 20, 40, 60, 80 y 100 son pruebas de resistencia cronometradas con basura (5 s → 1 s).
       </div>
 
       <button type="button" id="btnEnterTowerBrief" class="start-btn" style="width:100%;">Continuar en Piso 1</button>
@@ -523,7 +523,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         </div>
         <div class="info-sec">
           <h3>Torre en Solitario (Pisos 1–100)</h3>
-          <p>Progresión guardada con dificultad base Moderada y semilla fija por piso (igual para todos). Los pisos 1–20 no tienen basura; desde el piso 21 cae basura periódica suave; cada 20 pisos (20, 40, 60, 80 y 100) hay prueba de resistencia cronometrada con basura.</p>
+          <p>Progresión guardada con dificultad base Moderada y semilla fija por piso. Los pisos 1–20 no tienen basura; desde el piso 21 cae basura periódica cada 6 s hasta 3 s; los pisos 20, 40, 60, 80 y 100 son pruebas de resistencia cronometradas con basura de 5 s hasta 1 s.</p>
         </div>
         <div class="info-sec">
           <h3>Multijugador (1v1, 3P y 4P 2v2)</h3>
@@ -915,32 +915,45 @@ function getTowerLevelRoman(clearedFloors = towerProg.clearedFloors){
   return toRoman(lv);
 }
 
+/* Ritmo de basura por tiempo (ms) y cantidad por tanda en Torre */
 function getFloorConfig(floor){
   const f = Math.max(1, Math.min(TOWER_MAX_FLOOR, floor));
   if (BOSS_TIMERS[f]){
-    const tier = f / 20;
+    const bossIndex = Math.max(0, Math.min(4, (f / 20) - 1)); // 0..4 para pisos 20,40,60,80,100
+    const intervalsSec = [5, 4, 3, 2, 1];
+    const intervalSec = intervalsSec[bossIndex];
+    const garbageCount = bossIndex >= 3 ? 2 : 1;
     return {
       floor: f,
       isBoss: true,
       seconds: BOSS_TIMERS[f],
-      dropEveryMoves: Math.max(6, 11 - tier),
-      garbageCount: Math.min(3, 1 + Math.floor(tier / 2))
+      garbageIntervalMs: intervalSec * 1000,
+      garbageIntervalSec: intervalSec,
+      garbageCount
     };
   }
 
   const targetScore = Math.round(95 + (f - 1) * 16.5);
   const movesLimit = Math.max(24, 34 - Math.floor((f - 1) / 25));
-  const softGarbage = f > 20;
-  const dropEveryMoves = softGarbage ? Math.max(7, 12 - Math.floor((f - 20) / 16)) : 0;
-  const garbageCount = softGarbage ? (f >= 65 ? 2 : 1) : 0;
+  const hasGarbage = f > 20;
+  let garbageIntervalSec = 0;
+  let garbageCount = 0;
+
+  if (hasGarbage){
+    // Piso 21 -> 6s; baja progresivamente hasta 3s alrededor del piso 80+
+    const progress = Math.min(1, (f - 21) / 60);
+    garbageIntervalSec = Math.max(3, Math.round((6 - progress * 3) * 10) / 10);
+    garbageCount = f >= 60 ? 2 : 1;
+  }
 
   return {
     floor: f,
     isBoss: false,
     targetScore,
     movesLimit,
-    softGarbage,
-    dropEveryMoves,
+    hasGarbage,
+    garbageIntervalMs: hasGarbage ? Math.round(garbageIntervalSec * 1000) : 0,
+    garbageIntervalSec,
     garbageCount
   };
 }
@@ -959,7 +972,10 @@ function renderTowerUI(){
   document.getElementById('towerFloorSub').textContent = `Piso ${f}`;
   if (cfg.isBoss){
     document.getElementById('towerGoalSummary').textContent =
-      `Resiste ${formatClock(cfg.seconds)} con basura`;
+      `Resiste ${formatClock(cfg.seconds)} · basura c/${cfg.garbageIntervalSec}s`;
+  } else if (cfg.hasGarbage){
+    document.getElementById('towerGoalSummary').textContent =
+      `Meta: ${cfg.targetScore} pts · ${cfg.movesLimit}j · c/${cfg.garbageIntervalSec}s`;
   } else {
     document.getElementById('towerGoalSummary').textContent =
       `Meta: ${cfg.targetScore} pts · ${cfg.movesLimit} jugadas`;
@@ -977,7 +993,7 @@ function openTowerBriefModal(){
     body.innerHTML = `
       <span class="brief-badge boss">PRUEBA DE RESISTENCIA · ${formatClock(cfg.seconds)}</span>
       <div><strong>Objetivo:</strong> aguanta hasta que el cronómetro llegue a 0:00 sin que se llene el tablero.</div>
-      <div><strong>A qué te enfrentas:</strong> caen ${cfg.garbageCount} bloque(s) de basura cada ${cfg.dropEveryMoves} jugadas a ritmo sostenido.</div>
+      <div><strong>A qué te enfrentas:</strong> cae(n) ${cfg.garbageCount} bloque(s) de basura cada <strong>${cfg.garbageIntervalSec}s</strong> de forma continua.</div>
     `;
   } else if (f <= 20){
     body.innerHTML = `
@@ -987,9 +1003,9 @@ function openTowerBriefModal(){
     `;
   } else {
     body.innerHTML = `
-      <span class="brief-badge">PISO NORMAL · BASURA SUAVE</span>
+      <span class="brief-badge">PISO NORMAL · BASURA CADA ${cfg.garbageIntervalSec}S</span>
       <div><strong>Objetivo:</strong> alcanza ${cfg.targetScore} puntos en máximo ${cfg.movesLimit} jugadas.</div>
-      <div><strong>A qué te enfrentas:</strong> caen ${cfg.garbageCount} bloque(s) de basura cada ${cfg.dropEveryMoves} jugadas mientras buscas llegar a la meta.</div>
+      <div><strong>A qué te enfrentas:</strong> cae(n) ${cfg.garbageCount} bloque(s) de basura cada <strong>${cfg.garbageIntervalSec}s</strong> mientras buscas llegar a la meta.</div>
     `;
   }
   document.getElementById('towerBriefModal').hidden = false;
@@ -1787,6 +1803,7 @@ let towerFloorCfg = null;
 let movesUsed = 0;
 let bossSecondsLeft = 0;
 let bossTicker = null;
+let towerGarbageTicker = null;
 
 let flash = null;
 let mode = 'free_solo';
@@ -2245,6 +2262,7 @@ function hasActiveOpponentCounterpart(){
 
 function concludeLocalVsMatch(won){
   stopBossTimer();
+  stopTowerGarbageTimer();
   clearIncomingWaves();
   gameOver = true;
   playing = false;
@@ -2400,7 +2418,7 @@ function emitBurstGarbage(blocks){
 }
 
 /* =========================================================
-   COLA DE BASURA ENTRANTE Y BASURA DE TORRE
+   COLA DE BASURA ENTRANTE Y TEMPORIZADOR DE BASURA DE TORRE
    ========================================================= */
 function renderIncomingWavesUI(){
   const box = document.getElementById('oppGarbageQueue');
@@ -2559,13 +2577,39 @@ async function processReadyIncomingWaves(){
 }
 
 /* =========================================================
-   CRONÓMETRO DE JEFE Y PROGRESIÓN DE TORRE (1-100)
+   CRONÓMETRO DE JEFE, BASURA POR TIEMPO Y PROGRESIÓN DE TORRE
    ========================================================= */
 function stopBossTimer(){
   if (bossTicker){
     clearInterval(bossTicker);
     bossTicker = null;
   }
+}
+
+function stopTowerGarbageTimer(){
+  if (towerGarbageTicker){
+    clearInterval(towerGarbageTicker);
+    towerGarbageTicker = null;
+  }
+}
+
+function startTowerGarbageTimerIfNeeded(){
+  stopTowerGarbageTimer();
+  if (mode !== 'tower' || !towerFloorCfg) return;
+  const activeGarbage = towerFloorCfg.isBoss || towerFloorCfg.hasGarbage;
+  if (!activeGarbage || !towerFloorCfg.garbageIntervalMs) return;
+
+  towerGarbageTicker = setInterval(() => {
+    if (!playing || gameOver) return;
+    let count = towerFloorCfg.garbageCount;
+    if (towerFloorCfg.isBoss && towerFloorCfg.floor === 20 && bossSecondsLeft <= 90){
+      count = 2;
+    }
+    const blocks = Array.from({ length: count }, () =>
+      Math.floor(nextRand() * activeColors.length)
+    );
+    enqueueIncomingWave(blocks, 450);
+  }, towerFloorCfg.garbageIntervalMs);
 }
 
 function startBossTimerIfNeeded(){
@@ -2587,6 +2631,7 @@ function startBossTimerIfNeeded(){
 function completeTowerFloor(){
   if (gameOver || !playing) return;
   stopBossTimer();
+  stopTowerGarbageTimer();
   clearIncomingWaves();
   playing = false;
   droppingPiece = false;
@@ -2671,12 +2716,6 @@ async function doDrop(){
 
     if (mode === 'tower' && towerFloorCfg){
       movesUsed += 1;
-      if (towerFloorCfg.dropEveryMoves > 0 && movesUsed % towerFloorCfg.dropEveryMoves === 0){
-        const blocks = Array.from({ length: towerFloorCfg.garbageCount }, () =>
-          Math.floor(nextRand() * activeColors.length)
-        );
-        enqueueIncomingWave(blocks, 700);
-      }
       if (!towerFloorCfg.isBoss && movesUsed >= towerFloorCfg.movesLimit && score < towerFloorCfg.targetScore){
         doLose();
         return;
@@ -3578,6 +3617,7 @@ function startGame(newMode){
 
 function resetGame(){
   stopBossTimer();
+  stopTowerGarbageTimer();
   clearIncomingWaves();
   if (rematchTimeout) { clearTimeout(rematchTimeout); rematchTimeout = null; }
   document.getElementById('overlay').hidden = true;
@@ -3612,6 +3652,7 @@ function resetGame(){
   if (mode === 'tower'){
     towerFloorCfg = getFloorConfig(towerProg.currentFloor);
     startBossTimerIfNeeded();
+    startTowerGarbageTimerIfNeeded();
   } else {
     towerFloorCfg = null;
   }
@@ -3647,6 +3688,7 @@ function recordMatchRetreat(){
 function doLose(){
   if (gameOver) return;
   stopBossTimer();
+  stopTowerGarbageTimer();
   clearIncomingWaves();
   gameOver = true; playing = false; droppingPiece = false;
 
@@ -3988,6 +4030,7 @@ function goToMenu(targetView = 'main'){
   disarmBackGuard();
   clearMatchSeed();
   stopBossTimer();
+  stopTowerGarbageTimer();
   stopRoomHeartbeat();
   clearIncomingWaves();
   if (isRoomHost && activeRoomCode) removePublicRoom(activeRoomCode);
