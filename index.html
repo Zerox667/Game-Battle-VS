@@ -142,6 +142,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .diff-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
 .mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
 .vis-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.colors-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
 .choice-btn{width:100%!important;padding:8px 6px!important;font-size:11.5px!important;border-radius:10px!important;
   background:#131d33!important;border:1px solid #243454!important;color:#b8c7e4!important;}
 .choice-btn.active{background:#1f3b66!important;border-color:#3fa9ff!important;color:#fff!important;}
@@ -290,9 +291,13 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;margin-bottom:2px;}
 .opp-card canvas{width:100%;flex:1;min-height:0;border-radius:4px;background:#070b14;display:block;}
 
-#controls{display:flex;gap:6px;align-items:center;justify-content:center;height:54px;flex-shrink:0;}
-#controls button{border:0;border-radius:14px;background:#1d2a45;color:#e8eefc;
+/* Botones de control con rango táctil invisible hacia arriba (~2.5x alto total) */
+#controls{position:relative;display:flex;gap:6px;align-items:center;justify-content:center;
+  height:54px;flex-shrink:0;overflow:visible;z-index:20;}
+#controls button{position:relative;border:0;border-radius:14px;background:#1d2a45;color:#e8eefc;
   font-size:18px;font-weight:700;height:100%;flex:0 0 52px;cursor:pointer;}
+#controls button::before{content:"";position:absolute;left:0;right:0;bottom:0;height:250%;
+  background:transparent;pointer-events:auto;}
 #controls button:active{background:#2a3c63;}
 #btnSwap{flex:1!important;background:linear-gradient(180deg,#3ddc84,#22a862)!important;
   color:#04120a!important;font-size:13px!important;letter-spacing:0.5px;}
@@ -415,14 +420,21 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         <span class="subview-title">Partida en Solitario</span>
         <button type="button" id="btnBackFromFreeSolo" class="ghost mini-back">← Volver</button>
       </div>
-      <div class="panel-title">Elige la dificultad</div>
+      <div class="panel-title">Dificultad (cuota del diamante)</div>
       <div class="diff-grid">
         <button type="button" class="choice-btn diff-btn" data-diff="easy">Fácil</button>
         <button type="button" class="choice-btn diff-btn active" data-diff="normal">Moderado</button>
         <button type="button" class="choice-btn diff-btn" data-diff="hard">Difícil</button>
         <button type="button" class="choice-btn diff-btn" data-diff="extreme">Extremo</button>
       </div>
-      <div class="diff-info" id="diffInfoFree">5 colores · Diamantes 28%</div>
+      <div class="panel-title">Cantidad de colores (3 a 6)</div>
+      <div class="colors-grid">
+        <button type="button" class="choice-btn color-btn" data-colors="3">3 col</button>
+        <button type="button" class="choice-btn color-btn" data-colors="4">4 col</button>
+        <button type="button" class="choice-btn color-btn active" data-colors="5">5 col</button>
+        <button type="button" class="choice-btn color-btn" data-colors="6">6 col</button>
+      </div>
+      <div class="diff-info" id="diffInfoFree">Diamante cada 9 cuadrados · 5 colores</div>
       <button type="button" id="btnStartFreeSolo" class="start-btn" style="width:100%;">Iniciar partida</button>
     </div>
 
@@ -444,7 +456,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       </div>
 
       <div class="tower-rules-box">
-        <strong>Reglas de la Torre (Pisos 1–100):</strong> Semilla fija por piso. Pisos 1–20 sin basura; desde el 21 cae basura periódica por tiempo (15 s → 6 s); pisos 20, 40, 60, 80 y 100 son pruebas de resistencia cronometradas con basura (5 s → 1 s).
+        <strong>Reglas de la Torre (Pisos 1–100):</strong> Semilla fija por piso, dificultad moderada (diamante cada 9 por color). Colores por tramo: 3 (1–40), 4 (41–60), 5 (61–80) y 6 (81–100). Pisos 1–20 sin basura; desde el 21 cae basura periódica por tiempo (15 s → 6 s); pisos 20, 40, 60, 80 y 100 son pruebas cronometradas (5 s → 1 s).
       </div>
 
       <button type="button" id="btnEnterTowerBrief" class="start-btn" style="width:100%;">Continuar en Piso 1</button>
@@ -519,11 +531,11 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       <div class="info-scroll">
         <div class="info-sec">
           <h3>Partida en Solitario</h3>
-          <p>Modo libre sin pisos ni límite de tiempo. Eliges dificultad y buscas la mayor puntuación posible haciendo cadenas con diamantes.</p>
+          <p>Modo libre sin pisos ni límite de tiempo. Eliges dificultad (cuota de cuadrados por color antes de cada diamante: 7, 9, 12 o 16) y cantidad de colores (3 a 6) por separado.</p>
         </div>
         <div class="info-sec">
           <h3>Torre en Solitario (Pisos 1–100)</h3>
-          <p>Progresión guardada con dificultad base Moderada y semilla fija por piso. Los pisos 1–20 no tienen basura; desde el piso 21 cae basura periódica cada 15 s hasta 6 s; los pisos 20, 40, 60, 80 y 100 son pruebas de resistencia cronometradas con basura de 5 s hasta 1 s.</p>
+          <p>Semilla fija por piso y dificultad moderada (diamante cada 9 por color). Colores: 3 (pisos 1–40), 4 (41–60), 5 (61–80) y 6 (81–100). Pisos 1–20 sin basura; desde el 21 basura cada 15 s hasta 6 s; pisos 20, 40, 60, 80 y 100 pruebas cronometradas (5 s → 1 s).</p>
         </div>
         <div class="info-sec">
           <h3>Multijugador (1v1, 3P y 4P 2v2)</h3>
@@ -531,7 +543,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         </div>
         <div class="info-sec">
           <h3>Rangos, Títulos y Capacidad Online (SS–E)</h3>
-          <p><strong>Rango Romano:</strong> avance en Torre (I–C). <strong>Título:</strong> victorias/derrotas online. <strong>Rango de Combate (E a SS):</strong> evalúa tus <strong>últimas 25 partidas online</strong> según velocidad de intercambio/caída, dominio de tablero (qué tan bajo lo mantienes), basura enviada y resistencia bajo basura.</p>
+          <p><strong>Rango Romano:</strong> avance en Torre (I–C). <strong>Título:</strong> victorias/derrotas online. <strong>Rango de Combate (E a SS):</strong> evalúa tus <strong>últimas 25 partidas online</strong> según velocidad de intercambio/caída, dominio de tablero, basura enviada y resistencia bajo basura.</p>
         </div>
         <div class="info-sec">
           <h3>Creadores</h3>
@@ -597,14 +609,22 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       <button type="button" class="choice-btn vis-btn" data-vis="private">Privada (Código)</button>
     </div>
 
-    <div class="panel-title">Dificultad</div>
+    <div class="panel-title">Dificultad (cuota del diamante)</div>
     <div class="diff-grid">
       <button type="button" class="choice-btn diff-btn" data-diff="easy">Fácil</button>
       <button type="button" class="choice-btn diff-btn active" data-diff="normal">Moderado</button>
       <button type="button" class="choice-btn diff-btn" data-diff="hard">Difícil</button>
       <button type="button" class="choice-btn diff-btn" data-diff="extreme">Extremo</button>
     </div>
-    <div class="diff-info" id="diffInfoVs">5 colores · Diamantes 28%</div>
+
+    <div class="panel-title">Cantidad de colores (3 a 6)</div>
+    <div class="colors-grid">
+      <button type="button" class="choice-btn color-btn" data-colors="3">3 col</button>
+      <button type="button" class="choice-btn color-btn" data-colors="4">4 col</button>
+      <button type="button" class="choice-btn color-btn active" data-colors="5">5 col</button>
+      <button type="button" class="choice-btn color-btn" data-colors="6">6 col</button>
+    </div>
+    <div class="diff-info" id="diffInfoVs">Diamante cada 9 cuadrados · 5 colores</div>
 
     <button type="button" id="btnHost" class="start-btn">Crear sala ahora</button>
   </div>
@@ -741,7 +761,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
 <script>
 /* =========================================================
-   CONFIGURACIÓN, FIREBASE, DIFICULTADES, SEMILLA Y TORRE (1-100)
+   CONFIGURACIÓN, FIREBASE, DIFICULTADES, COLORES (3-6), SEMILLA Y TORRE
    ========================================================= */
 const DB_URL = 'https://prism-clash-default-rtdb.firebaseio.com';
 const ROOM_HEARTBEAT_MS = 5000;
@@ -766,23 +786,26 @@ const BOSS_TIMERS = {
 const COLS = 6, ROWS = 12;
 const ALL_COLORS = [
   '#ffd23f', '#ff4d5e', '#3fa9ff', '#3ddc84',
-  '#b06dff', '#ff8a2b', '#22d3ee', '#f472b6'
+  '#b06dff', '#ff8a2b'
 ];
 
 const DIFFICULTIES = {
-  easy:    { label: 'Fácil',    short: 'FÁC', colors: 3, diaChance: 0.36 },
-  normal:  { label: 'Moderado', short: 'MOD', colors: 5, diaChance: 0.28 },
-  hard:    { label: 'Difícil',  short: 'DIF', colors: 6, diaChance: 0.22 },
-  extreme: { label: 'Extremo',  short: 'EXT', colors: 8, diaChance: 0.16 }
+  easy:    { label: 'Fácil',    short: 'FÁC', diamondEvery: 7 },
+  normal:  { label: 'Moderado', short: 'MOD', diamondEvery: 9 },
+  hard:    { label: 'Difícil',  short: 'DIF', diamondEvery: 12 },
+  extreme: { label: 'Extremo',  short: 'EXT', diamondEvery: 16 }
 };
 
 let currentDiff = 'normal';
+let currentColorCount = 5;
 let targetPlayers = 2;
 let roomVisibility = 'public';
 let myTeam = 'A';
 
-let activeColors = ALL_COLORS.slice(0, DIFFICULTIES.normal.colors);
-let diaChance = DIFFICULTIES.normal.diaChance;
+let activeColors = ALL_COLORS.slice(0, currentColorCount);
+let diamondQuota = DIFFICULTIES.normal.diamondEvery;
+let colorSquareCounters = [];
+let laneColumns = [];
 
 /* PRNG Determinista por Semilla (Mulberry32) */
 function createSeededRng(seedInput){
@@ -836,6 +859,55 @@ function nextRand(){
     return matchRng();
   }
   return Math.random();
+}
+
+/* =========================================================
+   RESERVA POR COLUMNA Y CUOTA DE DIAMANTES POR COLOR
+   ========================================================= */
+function resetLaneGenerator(){
+  const nColors = Math.max(3, Math.min(6, activeColors.length || 3));
+  colorSquareCounters = Array(nColors).fill(0);
+  laneColumns = Array.from({ length: COLS }, () => []);
+  for (let col = 0; col < COLS; col++){
+    fillLaneUpTo(col, 10);
+  }
+}
+
+function generateNextLanePiece(){
+  const nColors = Math.max(3, Math.min(6, activeColors.length || 3));
+  if (colorSquareCounters.length !== nColors){
+    colorSquareCounters = Array(nColors).fill(0);
+  }
+  const colorIdx = Math.floor(nextRand() * nColors);
+  colorSquareCounters[colorIdx] = (colorSquareCounters[colorIdx] || 0) + 1;
+
+  if (colorSquareCounters[colorIdx] >= diamondQuota){
+    colorSquareCounters[colorIdx] = 0;
+    return { c: colorIdx, t: 'dia' };
+  }
+  return { c: colorIdx, t: 'sq' };
+}
+
+function fillLaneUpTo(col, targetLen){
+  if (!laneColumns[col]) laneColumns[col] = [];
+  while (laneColumns[col].length < targetLen){
+    laneColumns[col].push(generateNextLanePiece());
+  }
+}
+
+function popLanePiece(col){
+  fillLaneUpTo(col, 2);
+  const piece = laneColumns[col].shift();
+  fillLaneUpTo(col, 10);
+  return piece || { c: 0, t: 'sq' };
+}
+
+function syncQueueFromLanes(){
+  queue = [];
+  for (let c = 0; c < COLS; c++){
+    fillLaneUpTo(c, 1);
+    queue.push(laneColumns[c][0]);
+  }
 }
 
 const QUEUE_LEN = 6;
@@ -915,9 +987,19 @@ function getTowerLevelRoman(clearedFloors = towerProg.clearedFloors){
   return toRoman(lv);
 }
 
+/* Colores por piso de Torre: 1-40 -> 3, 41-60 -> 4, 61-80 -> 5, 81-100 -> 6 */
+function getTowerFloorColorCount(floor){
+  const f = Math.max(1, Math.min(TOWER_MAX_FLOOR, Math.floor(Number(floor) || 1)));
+  if (f <= 40) return 3;
+  if (f <= 60) return 4;
+  if (f <= 80) return 5;
+  return 6;
+}
+
 /* Ritmo de basura por tiempo (ms) y cantidad por tanda en Torre */
 function getFloorConfig(floor){
   const f = Math.max(1, Math.min(TOWER_MAX_FLOOR, floor));
+  const colorCount = getTowerFloorColorCount(f);
   if (BOSS_TIMERS[f]){
     const bossIndex = Math.max(0, Math.min(4, (f / 20) - 1));
     const intervalsSec = [5, 4, 3, 2, 1];
@@ -925,6 +1007,7 @@ function getFloorConfig(floor){
     const garbageCount = bossIndex >= 3 ? 2 : 1;
     return {
       floor: f,
+      colorCount,
       isBoss: true,
       seconds: BOSS_TIMERS[f],
       garbageIntervalMs: intervalSec * 1000,
@@ -940,7 +1023,6 @@ function getFloorConfig(floor){
   let garbageCount = 0;
 
   if (hasGarbage){
-    // Piso 21 -> 15s; baja suavemente hasta mínimo 6s en pisos altos
     const progress = Math.min(1, (f - 21) / 60);
     garbageIntervalSec = Math.max(6, Math.round((15 - progress * 9) * 10) / 10);
     garbageCount = f >= 60 ? 2 : 1;
@@ -948,6 +1030,7 @@ function getFloorConfig(floor){
 
   return {
     floor: f,
+    colorCount,
     isBoss: false,
     targetScore,
     movesLimit,
@@ -969,10 +1052,10 @@ function renderTowerUI(){
   const f = towerProg.currentFloor;
   const cfg = getFloorConfig(f);
   document.getElementById('towerRomanHero').textContent = toRoman(f);
-  document.getElementById('towerFloorSub').textContent = `Piso ${f}`;
+  document.getElementById('towerFloorSub').textContent = `Piso ${f} · ${cfg.colorCount} col`;
   if (cfg.isBoss){
     document.getElementById('towerGoalSummary').textContent =
-      `Resiste ${formatClock(cfg.seconds)} · basura c/${cfg.garbageIntervalSec}s`;
+      `Resiste ${formatClock(cfg.seconds)} · c/${cfg.garbageIntervalSec}s`;
   } else if (cfg.hasGarbage){
     document.getElementById('towerGoalSummary').textContent =
       `Meta: ${cfg.targetScore} pts · ${cfg.movesLimit}j · c/${cfg.garbageIntervalSec}s`;
@@ -986,26 +1069,26 @@ function renderTowerUI(){
 function openTowerBriefModal(){
   const f = towerProg.currentFloor;
   const cfg = getFloorConfig(f);
-  document.getElementById('briefTitle').textContent = `Piso ${f}`;
+  document.getElementById('briefTitle').textContent = `Piso ${f} (${cfg.colorCount} colores)`;
   const body = document.getElementById('briefBody');
 
   if (cfg.isBoss){
     body.innerHTML = `
       <span class="brief-badge boss">PRUEBA DE RESISTENCIA · ${formatClock(cfg.seconds)}</span>
       <div><strong>Objetivo:</strong> aguanta hasta que el cronómetro llegue a 0:00 sin que se llene el tablero.</div>
-      <div><strong>A qué te enfrentas:</strong> cae(n) ${cfg.garbageCount} bloque(s) de basura cada <strong>${cfg.garbageIntervalSec}s</strong> de forma continua.</div>
+      <div><strong>A qué te enfrentas:</strong> ${cfg.colorCount} colores, diamante cada 9 por color y cae(n) ${cfg.garbageCount} bloque(s) de basura cada <strong>${cfg.garbageIntervalSec}s</strong>.</div>
     `;
   } else if (f <= 20){
     body.innerHTML = `
       <span class="brief-badge">PISO NORMAL · SIN BASURA</span>
       <div><strong>Objetivo:</strong> alcanza ${cfg.targetScore} puntos en máximo ${cfg.movesLimit} jugadas.</div>
-      <div><strong>A qué te enfrentas:</strong> tablero limpio sin basura entrante; enfócate en conectar diamantes y encadenar colores.</div>
+      <div><strong>A qué te enfrentas:</strong> ${cfg.colorCount} colores, diamante cada 9 cuadrados del mismo color y sin basura entrante.</div>
     `;
   } else {
     body.innerHTML = `
       <span class="brief-badge">PISO NORMAL · BASURA CADA ${cfg.garbageIntervalSec}S</span>
       <div><strong>Objetivo:</strong> alcanza ${cfg.targetScore} puntos en máximo ${cfg.movesLimit} jugadas.</div>
-      <div><strong>A qué te enfrentas:</strong> cae(n) ${cfg.garbageCount} bloque(s) de basura cada <strong>${cfg.garbageIntervalSec}s</strong> mientras buscas llegar a la meta.</div>
+      <div><strong>A qué te enfrentas:</strong> ${cfg.colorCount} colores, diamante cada 9 por color y cae(n) ${cfg.garbageCount} bloque(s) de basura cada <strong>${cfg.garbageIntervalSec}s</strong>.</div>
     `;
   }
   document.getElementById('towerBriefModal').hidden = false;
@@ -1690,21 +1773,37 @@ function renderLeaderboardTabRows(){
   });
 }
 
+function applyColorCount(count){
+  const n = Math.max(3, Math.min(6, parseInt(count, 10) || 5));
+  currentColorCount = n;
+  activeColors = ALL_COLORS.slice(0, n);
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.colors, 10) === n);
+  });
+  refreshDifficultyInfoLabels();
+  updateOppSideMeta();
+}
+
 function applyDifficulty(diffKey){
   if (!DIFFICULTIES[diffKey]) diffKey = 'normal';
   currentDiff = diffKey;
   const cfg = DIFFICULTIES[diffKey];
-  const colorCount = Math.max(3, Math.min(8, cfg.colors));
-  activeColors = ALL_COLORS.slice(0, colorCount);
-  diaChance = cfg.diaChance;
+  diamondQuota = cfg.diamondEvery;
 
   document.querySelectorAll('.diff-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.diff === diffKey);
   });
-  const infoText = `${colorCount} colores · Diamantes ${Math.round(diaChance * 100)}%`;
-  document.getElementById('diffInfoFree').textContent = infoText;
-  document.getElementById('diffInfoVs').textContent = infoText;
+  refreshDifficultyInfoLabels();
   updateOppSideMeta();
+}
+
+function refreshDifficultyInfoLabels(){
+  const cfg = DIFFICULTIES[currentDiff] || DIFFICULTIES.normal;
+  const infoText = `Diamante cada ${cfg.diamondEvery} cuadrados · ${currentColorCount} colores`;
+  const fEl = document.getElementById('diffInfoFree');
+  const vEl = document.getElementById('diffInfoVs');
+  if (fEl) fEl.textContent = infoText;
+  if (vEl) vEl.textContent = infoText;
 }
 
 function applyPlayerMode(count){
@@ -1881,6 +1980,7 @@ let isRoomHost = false;
 let activeRoomCode = '';
 let activeRoomMaxPlayers = 2;
 let activeRoomDiff = 'normal';
+let activeRoomColors = 5;
 let roomPlayers = [];
 let guestConns = {};
 let hostConn = null;
@@ -1918,6 +2018,7 @@ async function publishPublicRoom(status = 'waiting'){
     playersCount: roomPlayers.length,
     maxPlayers: activeRoomMaxPlayers,
     diff: activeRoomDiff,
+    colorCount: activeRoomColors,
     status,
     updatedAt: Date.now()
   };
@@ -1980,12 +2081,13 @@ async function fetchPublicRooms(){
       const row = document.createElement('div');
       row.className = 'room-row' + (isMine ? ' own-room' : '');
       const dCfg = DIFFICULTIES[r.diff] || DIFFICULTIES.normal;
+      const colsNum = Math.max(3, Math.min(6, Number(r.colorCount || 5)));
       const modeLabel = Number(r.maxPlayers) === 4 ? '4P 2v2' : (Number(r.maxPlayers) === 3 ? '3P' : '1v1');
       const rRoman = escapeHtml(r.hostRoman || 'I');
       row.innerHTML = `
         <div class="room-row-info">
           <div class="room-row-title">${escapeHtml(r.hostName || 'HOST')} <span class="mini-roman">${rRoman}</span> · ${modeLabel}</div>
-          <div class="room-row-sub">${dCfg.label} · ${r.playersCount || 1}/${r.maxPlayers || 2} jugadores</div>
+          <div class="room-row-sub">${dCfg.label} (${dCfg.diamondEvery}) · ${colsNum} col · ${r.playersCount || 1}/${r.maxPlayers || 2}j</div>
         </div>
         ${isMine
           ? '<span class="own-tag">Tu sala</span>'
@@ -2136,7 +2238,8 @@ function broadcastRoomState(){
           t: 'roster',
           players: rosterPayload,
           maxPlayers: activeRoomMaxPlayers,
-          diff: activeRoomDiff
+          diff: activeRoomDiff,
+          colorCount: activeRoomColors
         });
       } catch (e) {}
     }
@@ -2280,11 +2383,6 @@ function concludeLocalVsMatch(won){
    ========================================================= */
 function emptyBoard(){
   return Array.from({length:ROWS}, () => Array(COLS).fill(null));
-}
-function rndPiece(){
-  const c = Math.floor(nextRand() * activeColors.length);
-  const t = nextRand() < diaChance ? 'dia' : 'sq';
-  return {c, t};
 }
 function applyGravity(){
   for (let c=0;c<COLS;c++){
@@ -2654,7 +2752,7 @@ function completeTowerFloor(){
 }
 
 /* =========================================================
-   CAÍDA SEGURA SIN PIEZAS FLOTANTES
+   CAÍDA POR COLUMNA INDEPENDIENTE SIN MOVER LAS DEMÁS
    ========================================================= */
 async function doDrop(){
   if (!playing || gameOver || droppingPiece || drainingGarbage) return;
@@ -2672,12 +2770,9 @@ async function doDrop(){
   if (mode === 'vs' && matchTelemetry) matchTelemetry.drops += 1;
 
   try {
-    const p1 = queue[sel];
-    const p2 = queue[sel + 1];
-
-    queue.splice(sel, 2);
-    queue.push(rndPiece(), rndPiece());
-    if (sel > QUEUE_LEN - 2) sel = Math.max(0, QUEUE_LEN - 2);
+    const p1 = popLanePiece(col1);
+    const p2 = popLanePiece(col2);
+    syncQueueFromLanes();
     renderQueue();
 
     function findTarget(c, reservedRow = -1) {
@@ -2954,11 +3049,14 @@ function renderQueue(){
 }
 
 function doSwap(){
-  if (!playing || gameOver || !queue) return;
+  if (!playing || gameOver || !laneColumns || laneColumns.length < COLS) return;
   if (mode === 'vs' && matchTelemetry) matchTelemetry.swaps += 1;
-  const tmp = queue[sel];
-  queue[sel] = queue[sel+1];
-  queue[sel+1] = tmp;
+  fillLaneUpTo(sel, 1);
+  fillLaneUpTo(sel + 1, 1);
+  const tmp = laneColumns[sel][0];
+  laneColumns[sel][0] = laneColumns[sel + 1][0];
+  laneColumns[sel + 1][0] = tmp;
+  syncQueueFromLanes();
   renderQueue();
   if (navigator.vibrate) navigator.vibrate(8);
 }
@@ -3100,6 +3198,7 @@ async function hostGame(){
   activeRoomCode = makeCode();
   activeRoomMaxPlayers = targetPlayers;
   activeRoomDiff = currentDiff;
+  activeRoomColors = currentColorCount;
   isRoomHost = true;
   myTeam = chooseBalancedTeam('A');
   const sum = getCombatProfileSummary(profile.combat);
@@ -3334,6 +3433,8 @@ function attachHostConnOnGuest(c){
     if (d.t === 'roster'){
       activeRoomMaxPlayers = Number(d.maxPlayers || 2);
       activeRoomDiff = d.diff || 'normal';
+      activeRoomColors = Math.max(3, Math.min(6, Number(d.colorCount || 5)));
+      applyColorCount(activeRoomColors);
       applyDifficulty(activeRoomDiff);
       const prevBoards = {};
       for (const old of roomPlayers) if (old.boardData) prevBoards[old.id] = old.boardData;
@@ -3361,7 +3462,14 @@ function attachHostConnOnGuest(c){
       enqueueIncomingWave(d.blocks);
     }
     else if (d.t === 'match_start'){
-      if (d.diff) applyDifficulty(d.diff);
+      if (d.colorCount) {
+        activeRoomColors = Math.max(3, Math.min(6, Number(d.colorCount)));
+        applyColorCount(activeRoomColors);
+      }
+      if (d.diff) {
+        activeRoomDiff = d.diff;
+        applyDifficulty(d.diff);
+      }
       if (d.maxPlayers) activeRoomMaxPlayers = Number(d.maxPlayers);
       if (d.seed !== undefined) setMatchSeed(d.seed);
       if (Array.isArray(d.players)){
@@ -3459,6 +3567,7 @@ function hostTriggerMatchStart(){
         c.send({
           t: 'match_start',
           diff: activeRoomDiff,
+          colorCount: activeRoomColors,
           maxPlayers: activeRoomMaxPlayers,
           seed: matchSeed,
           players: rosterClean
@@ -3584,11 +3693,20 @@ function startGame(newMode){
   if (playing) return;
   mode = newMode || 'free_solo';
   if (mode === 'tower') {
+    const fCfg = getFloorConfig(towerProg.currentFloor);
     applyDifficulty('normal');
+    applyColorCount(fCfg.colorCount);
     setMatchSeed(getTowerFloorSeed(towerProg.currentFloor));
-  } else if (mode === 'vs' && !matchRng){
-    setMatchSeed(generateMatchSeed());
+  } else if (mode === 'free_solo') {
+    clearMatchSeed();
+    applyDifficulty(currentDiff);
+    applyColorCount(currentColorCount);
+  } else if (mode === 'vs') {
+    applyDifficulty(activeRoomDiff || currentDiff);
+    applyColorCount(activeRoomColors || currentColorCount);
+    if (!matchRng) setMatchSeed(generateMatchSeed());
   }
+
   armBackGuard();
   document.getElementById('lobby').hidden = true;
   document.getElementById('game').hidden  = false;
@@ -3623,6 +3741,9 @@ function resetGame(){
   document.getElementById('overlay').hidden = true;
 
   if (mode === 'tower'){
+    const fCfg = getFloorConfig(towerProg.currentFloor);
+    applyDifficulty('normal');
+    applyColorCount(fCfg.colorCount);
     setMatchSeed(getTowerFloorSeed(towerProg.currentFloor));
   } else if (mode === 'vs'){
     if (currentMatchSeed != null){
@@ -3630,10 +3751,13 @@ function resetGame(){
     } else {
       setMatchSeed(generateMatchSeed());
     }
+  } else {
+    clearMatchSeed();
   }
 
   board = emptyBoard();
-  queue = Array.from({length:QUEUE_LEN}, rndPiece);
+  resetLaneGenerator();
+  syncQueueFromLanes();
   sel = 0; droppingPiece = false; drainingGarbage = false; gameOver = false; playing = true;
   resultRecorded = false;
   myRematchWanted = false;
@@ -3780,6 +3904,7 @@ window.addEventListener('load', () => {
   renderProfileUI();
   renderTowerUI();
   applyDifficulty('normal');
+  applyColorCount(5);
   applyPlayerMode(targetPlayers);
   applyVisibility(roomVisibility);
   showLobbySubmenu('main');
@@ -3923,6 +4048,10 @@ window.addEventListener('load', () => {
 
   document.querySelectorAll('.diff-btn').forEach(btn => {
     btn.addEventListener('click', () => applyDifficulty(btn.dataset.diff));
+  });
+
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyColorCount(parseInt(btn.dataset.colors, 10)));
   });
 
   document.getElementById('btnPickTeamA').addEventListener('click', () => {
