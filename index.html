@@ -94,10 +94,10 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   background:#131d33!important;border:1px solid #243454!important;color:#b8c7e4!important;}
 .lb-tab-btn.active{background:#292109!important;border-color:#ffd23f!important;color:#ffd23f!important;}
 
-.solo-diff-filter{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;}
+.solo-diff-filter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-bottom:2px;}
 .solo-diff-filter[hidden]{display:none!important;}
-.solo-f-btn{width:auto!important;padding:5px 8px!important;font-size:10px!important;border-radius:8px!important;
-  background:#0e172a!important;border:1px solid #223454!important;color:#9fb2d4!important;white-space:nowrap;flex-shrink:0;}
+.solo-f-btn{width:100%!important;padding:5px 4px!important;font-size:10px!important;border-radius:8px!important;
+  background:#0e172a!important;border:1px solid #223454!important;color:#9fb2d4!important;white-space:nowrap;}
 .solo-f-btn.active{background:#15325c!important;border-color:#3fa9ff!important;color:#fff!important;}
 
 .lb-list{display:flex;flex-direction:column;gap:5px;max-height:46vh;overflow-y:auto;text-align:left;}
@@ -511,8 +511,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         <button type="button" class="lb-tab-btn" data-lb="tower">Torre</button>
       </div>
       <div class="solo-diff-filter" id="soloDiffFilterBar" hidden>
-        <button type="button" class="solo-f-btn active" data-sdiff="all">Todos</button>
-        <button type="button" class="solo-f-btn" data-sdiff="easy">Fácil</button>
+        <button type="button" class="solo-f-btn active" data-sdiff="easy">Fácil</button>
         <button type="button" class="solo-f-btn" data-sdiff="normal">Moderado</button>
         <button type="button" class="solo-f-btn" data-sdiff="hard">Difícil</button>
         <button type="button" class="solo-f-btn" data-sdiff="extreme">Extremo</button>
@@ -539,7 +538,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         </div>
         <div class="info-sec">
           <h3>Multijugador (1v1, 3P y 4P 2v2)</h3>
-          <p>Explotar cuadrados conectados a diamantes envía bloques basura de esos mismos colores a los rivales. En 4P juegan 2 vs 2; en 3P todos contra todos. Si te retiras de una partida en curso se marca como retirada y el rival gana.</p>
+          <p>Explotar cuadrados conectados a diamantes envía bloques basura de esos mismos colores (tope 6). En 3P va de 1 a 3; en 4P 2v2 va de 1 a 3 con +1 extra a rivales en explosiones dobles/múltiples.</p>
         </div>
         <div class="info-sec">
           <h3>Rangos, Títulos y Capacidad Online (SS–E)</h3>
@@ -911,10 +910,11 @@ function syncQueueFromLanes(){
 }
 
 const QUEUE_LEN = 6;
-const MAX_GARBAGE = 12;
+const MAX_GARBAGE = 6;
 const GARBAGE_LEAD_MS = 2300;
 const HIGHSCORE_KEY = 'prismclash-highscore';
 const SOLO_DIFF_SCORES_KEY = 'prismclash-solo-by-diff';
+const SOLO_DIFF_COLORS_KEY = 'prismclash-solo-colors-by-diff';
 const PROFILE_KEY = 'prismclash-profile';
 
 /* =========================================================
@@ -1281,15 +1281,42 @@ function loadSoloScoresByDiff(){
   }
 }
 
-let soloScoresByDiff = loadSoloScoresByDiff();
+function loadSoloColorsByDiff(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(SOLO_DIFF_COLORS_KEY) || '{}');
+    const norm = (v) => {
+      const n = parseInt(v, 10);
+      return (n >= 3 && n <= 6) ? n : null;
+    };
+    return {
+      easy: norm(raw.easy),
+      normal: norm(raw.normal),
+      hard: norm(raw.hard),
+      extreme: norm(raw.extreme)
+    };
+  } catch (e) {
+    return { easy: null, normal: null, hard: null, extreme: null };
+  }
+}
 
-function saveSoloScoreForDiff(diffKey, pts){
+let soloScoresByDiff = loadSoloScoresByDiff();
+let soloColorsByDiff = loadSoloColorsByDiff();
+
+function saveSoloScoreForDiff(diffKey, pts, colorCountUsed){
   const k = DIFFICULTIES[diffKey] ? diffKey : 'normal';
   const val = Math.max(0, Math.floor(Number(pts) || 0));
+  const cols = Math.max(3, Math.min(6, parseInt(colorCountUsed || currentColorCount || 5, 10) || 5));
+
   if (val > (soloScoresByDiff[k] || 0)){
     soloScoresByDiff[k] = val;
+    soloColorsByDiff[k] = cols;
     localStorage.setItem(SOLO_DIFF_SCORES_KEY, JSON.stringify(soloScoresByDiff));
+    localStorage.setItem(SOLO_DIFF_COLORS_KEY, JSON.stringify(soloColorsByDiff));
+  } else if (!soloColorsByDiff[k] && val > 0){
+    soloColorsByDiff[k] = cols;
+    localStorage.setItem(SOLO_DIFF_COLORS_KEY, JSON.stringify(soloColorsByDiff));
   }
+
   const bestOverall = Math.max(
     getSoloHighScore(),
     soloScoresByDiff.easy,
@@ -1311,28 +1338,6 @@ function getSoloHighScore(){
     soloScoresByDiff.hard || 0,
     soloScoresByDiff.extreme || 0
   );
-}
-
-function getBestSoloDiffLabel(entry){
-  const byDiff = entry && entry.soloByDiff;
-  if (byDiff && typeof byDiff === 'object'){
-    let bestKey = null;
-    let bestVal = -1;
-    for (const k of ['extreme', 'hard', 'normal', 'easy']){
-      const v = Number(byDiff[k] || 0);
-      if (v > bestVal){
-        bestVal = v;
-        bestKey = k;
-      }
-    }
-    if (bestKey && bestVal > 0 && DIFFICULTIES[bestKey]){
-      return DIFFICULTIES[bestKey].label;
-    }
-  }
-  if (entry && entry.soloLastDiff && DIFFICULTIES[entry.soloLastDiff]){
-    return DIFFICULTIES[entry.soloLastDiff].label;
-  }
-  return 'Moderado';
 }
 
 function getTitleForStats(wins, losses){
@@ -1408,7 +1413,7 @@ function renderProfileUI(){
    ========================================================= */
 function createBackupCode(){
   const payload = {
-    v: 3,
+    v: 4,
     clientId: profile.clientId,
     name: profile.name,
     hasCustomName: profile.hasCustomName,
@@ -1417,6 +1422,7 @@ function createBackupCode(){
     retreats: profile.retreats,
     soloHighScore: getSoloHighScore(),
     soloByDiff: soloScoresByDiff,
+    soloColorsByDiff: soloColorsByDiff,
     tower: towerProg,
     combat: profile.combat
   };
@@ -1486,7 +1492,21 @@ async function applyRestoreCode(){
     if (restoredHigh > Math.max(soloScoresByDiff.easy, soloScoresByDiff.normal, soloScoresByDiff.hard, soloScoresByDiff.extreme)){
       soloScoresByDiff.normal = Math.max(soloScoresByDiff.normal, restoredHigh);
     }
+
+    const scbd = obj.soloColorsByDiff || {};
+    const normC = (v) => {
+      const n = parseInt(v, 10);
+      return (n >= 3 && n <= 6) ? n : null;
+    };
+    soloColorsByDiff = {
+      easy: normC(scbd.easy),
+      normal: normC(scbd.normal),
+      hard: normC(scbd.hard),
+      extreme: normC(scbd.extreme)
+    };
+
     localStorage.setItem(SOLO_DIFF_SCORES_KEY, JSON.stringify(soloScoresByDiff));
+    localStorage.setItem(SOLO_DIFF_COLORS_KEY, JSON.stringify(soloColorsByDiff));
     localStorage.setItem(HIGHSCORE_KEY, String(getSoloHighScore()));
 
     const tObj = obj.tower || {};
@@ -1553,7 +1573,9 @@ async function executeDeleteAccount(){
 
   towerProg = { currentFloor: 1, clearedFloors: 0 };
   soloScoresByDiff = { easy: 0, normal: 0, hard: 0, extreme: 0 };
+  soloColorsByDiff = { easy: null, normal: null, hard: null, extreme: null };
   localStorage.setItem(SOLO_DIFF_SCORES_KEY, JSON.stringify(soloScoresByDiff));
+  localStorage.setItem(SOLO_DIFF_COLORS_KEY, JSON.stringify(soloColorsByDiff));
   localStorage.setItem(HIGHSCORE_KEY, '0');
   localStorage.setItem(TOWER_STORAGE_KEY, JSON.stringify(towerProg));
   localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
@@ -1572,7 +1594,7 @@ async function executeDeleteAccount(){
    TABLA DE CLASIFICACIÓN GLOBAL (TOP 20 + REQUISITOS MÍNIMOS)
    ========================================================= */
 let currentLbTab = 'wins';
-let currentSoloDiffFilter = 'all';
+let currentSoloDiffFilter = 'easy';
 let cachedLeaderboardRows = [];
 
 function isLeaderboardEligible(entry){
@@ -1621,6 +1643,7 @@ async function syncLeaderboardEntry(){
     totalBattles,
     soloHighScore,
     soloByDiff: { ...soloScoresByDiff },
+    soloColorsByDiff: { ...soloColorsByDiff },
     clearedFloors,
     currentFloor,
     romanRank,
@@ -1682,14 +1705,22 @@ async function fetchAndRenderLeaderboard(tab = currentLbTab){
 }
 
 function getEntrySoloScoreForFilter(entry, filterKey){
-  if (filterKey === 'all'){
-    return Number(entry.soloHighScore || 0);
-  }
+  const k = DIFFICULTIES[filterKey] ? filterKey : 'easy';
   const byDiff = entry && entry.soloByDiff;
-  if (byDiff && typeof byDiff === 'object' && byDiff[filterKey] !== undefined){
-    return Number(byDiff[filterKey] || 0);
+  if (byDiff && typeof byDiff === 'object' && byDiff[k] !== undefined){
+    return Number(byDiff[k] || 0);
   }
   return 0;
+}
+
+function getEntrySoloColorsForFilter(entry, filterKey){
+  const k = DIFFICULTIES[filterKey] ? filterKey : 'easy';
+  const cMap = entry && entry.soloColorsByDiff;
+  if (cMap && typeof cMap === 'object'){
+    const n = parseInt(cMap[k], 10);
+    if (n >= 3 && n <= 6) return n;
+  }
+  return null;
 }
 
 function renderLeaderboardTabRows(){
@@ -1733,6 +1764,7 @@ function renderLeaderboardTabRows(){
     const l = Number(entry.losses || 0);
     const battles = Number(entry.totalBattles ?? (w + l));
     const soloPts = getEntrySoloScoreForFilter(entry, currentSoloDiffFilter);
+    const soloCols = getEntrySoloColorsForFilter(entry, currentSoloDiffFilter);
     const cleared = Number(entry.clearedFloors || 0);
     const curFloor = Math.max(2, Number(entry.currentFloor || 2));
     const roman = escapeHtml(entry.romanRank || toRoman(curFloor));
@@ -1749,10 +1781,8 @@ function renderLeaderboardTabRows(){
       subText = `${w} victorias / ${l} Derrota`;
     } else if (currentLbTab === 'solo'){
       valText = `${soloPts} pts`;
-      const diffLbl = currentSoloDiffFilter === 'all'
-        ? getBestSoloDiffLabel(entry)
-        : (DIFFICULTIES[currentSoloDiffFilter]?.label || 'Moderado');
-      subText = escapeHtml(diffLbl);
+      const diffLbl = DIFFICULTIES[currentSoloDiffFilter]?.label || 'Fácil';
+      subText = soloCols ? `${diffLbl} · ${soloCols} col` : diffLbl;
     } else if (currentLbTab === 'combat'){
       valText = `${cRank} (${cRate})`;
       subText = escapeHtml(entry.combatStyle || 'Promedio últimas 25 partidas');
@@ -2136,7 +2166,7 @@ function loadPeerJS() {
 }
 
 /* =========================================================
-   LÓGICA DE EQUIPOS Y BASURA EXACTA POR COLOR
+   LÓGICA DE EQUIPOS Y BASURA POR FORMATO (3P / 4P 2v2 / 1v1)
    ========================================================= */
 function getTeamCounts(){
   let a = 0, b = 0;
@@ -2289,14 +2319,43 @@ function getRecipientIdsForSender(senderId){
     .map(p => p.id);
 }
 
-function routeGarbageBurstFromSender(senderId, rawBlocks){
+/* Normaliza la cantidad de basura según formato:
+   - Base general: máx. 6
+   - 3P: mín. 1 y máx. 3
+   - 4P (2v2): mín. 1 y máx. 3, más +1 extra a rivales en explosiones dobles/múltiples (tope 6) */
+function shapeGarbageForMode(rawBlocks, explosionCount = 1){
+  const baseList = (Array.isArray(rawBlocks) && rawBlocks.length ? rawBlocks : [0])
+    .slice(0, MAX_GARBAGE)
+    .map(c => Math.max(0, Number(c) || 0));
+
+  const expCount = Math.max(1, Number(explosionCount) || 1);
+
+  if (activeRoomMaxPlayers === 3){
+    const count = Math.max(1, Math.min(3, baseList.length));
+    return baseList.slice(0, count);
+  }
+
+  if (activeRoomMaxPlayers === 4){
+    let count = Math.max(1, Math.min(3, baseList.length));
+    if (expCount >= 2){
+      count = Math.min(MAX_GARBAGE, count + 1);
+    }
+    const out = baseList.slice(0, count);
+    while (out.length < count){
+      out.push(baseList[out.length % baseList.length] || 0);
+    }
+    return out;
+  }
+
+  return baseList.slice(0, MAX_GARBAGE);
+}
+
+function routeGarbageBurstFromSender(senderId, rawBlocks, explosionCount = 1){
   if (!isRoomHost || !Array.isArray(rawBlocks) || !rawBlocks.length) return;
   const targets = getRecipientIdsForSender(senderId);
   if (!targets.length) return;
 
-  const cleanBlocks = rawBlocks
-    .slice(0, MAX_GARBAGE)
-    .map(c => Math.max(0, Number(c) || 0));
+  const cleanBlocks = shapeGarbageForMode(rawBlocks, explosionCount);
 
   if (targets.length === 1){
     const targetId = targets[0];
@@ -2408,6 +2467,7 @@ const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
 function computeWave(){
   const remove = new Set();
   const explodedBlocks = [];
+  let explosionsCount = 0;
 
   for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
     const d = board[r][c];
@@ -2422,6 +2482,8 @@ function computeWave(){
       }
     }
     if (!hasMatchingSquare) continue;
+
+    explosionsCount += 1;
 
     const seen = new Set();
     const stack = [[r, c]];
@@ -2462,7 +2524,7 @@ function computeWave(){
   if (!remove.size) return null;
 
   const blocks = explodedBlocks.length ? explodedBlocks.slice(0, MAX_GARBAGE) : [0];
-  return { remove, blocks };
+  return { remove, blocks, explosionsCount };
 }
 
 async function resolveChains(){
@@ -2493,7 +2555,7 @@ async function resolveChains(){
         return;
       }
     } else {
-      emitBurstGarbage(wave.blocks);
+      emitBurstGarbage(wave.blocks, wave.explosionsCount);
     }
 
     applyGravity();
@@ -2505,13 +2567,14 @@ async function resolveChains(){
   if (chainLabel) chainLabel.textContent = '';
 }
 
-function emitBurstGarbage(blocks){
+function emitBurstGarbage(blocks, explosionsCount = 1){
   if (mode !== 'vs' || !Array.isArray(blocks) || !blocks.length) return;
-  if (matchTelemetry) matchTelemetry.garbageSent += blocks.length;
+  const shaped = shapeGarbageForMode(blocks, explosionsCount);
+  if (matchTelemetry) matchTelemetry.garbageSent += shaped.length;
   if (isRoomHost){
-    routeGarbageBurstFromSender(myClientId, blocks);
+    routeGarbageBurstFromSender(myClientId, shaped, explosionsCount);
   } else if (hostConn && hostConn.open){
-    try { hostConn.send({ t: 'garbage_burst', blocks }); } catch (e) {}
+    try { hostConn.send({ t: 'garbage_burst', blocks: shaped, explosionsCount }); } catch (e) {}
   }
 }
 
@@ -3313,7 +3376,7 @@ function attachGuestConnToHost(c){
       drawAllMiniBoards();
     }
     else if (d.t === 'garbage_burst' && boundClientId){
-      routeGarbageBurstFromSender(boundClientId, d.blocks);
+      routeGarbageBurstFromSender(boundClientId, d.blocks, d.explosionsCount || 1);
     }
     else if (d.t === 'lose' && boundClientId){
       const p = roomPlayers.find(x => x.id === boundClientId);
@@ -3818,7 +3881,7 @@ function doLose(){
 
   if (mode === 'free_solo'){
     const prevBest = getSoloHighScore();
-    saveSoloScoreForDiff(currentDiff, score);
+    saveSoloScoreForDiff(currentDiff, score, currentColorCount);
     syncLeaderboardEntry();
     if (score > prevBest){
       showOverlay('¡Récord! ' + score + ' pts', true);
@@ -4001,7 +4064,7 @@ window.addEventListener('load', () => {
 
   document.querySelectorAll('.solo-f-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      currentSoloDiffFilter = btn.dataset.sdiff || 'all';
+      currentSoloDiffFilter = btn.dataset.sdiff || 'easy';
       document.querySelectorAll('.solo-f-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.sdiff === currentSoloDiffFilter);
       });
