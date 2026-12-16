@@ -2662,17 +2662,20 @@ function concludeLocalVsMatch(won){
 }
 
 /* =========================================================
-   TABLERO, CONDICIÓN DE DERROTA HORIZONTAL Y CADENAS
+   TABLERO, CONDICIÓN DE DERROTA CON CONEXIONES Y CADENAS
    ========================================================= */
 function emptyBoard(){
   return Array.from({length:ROWS}, () => Array(COLS).fill(null));
 }
-function applyGravity(){
+function applyGravityToGrid(grid){
   for (let c=0;c<COLS;c++){
     const stack = [];
-    for (let r=ROWS-1;r>=0;r--) if (board[r][c]) stack.push(board[r][c]);
-    for (let r=ROWS-1,i=0;r>=0;r--,i++) board[r][c] = stack[i] || null;
+    for (let r=ROWS-1;r>=0;r--) if (grid[r][c]) stack.push(grid[r][c]);
+    for (let r=ROWS-1,i=0;r>=0;r--,i++) grid[r][c] = stack[i] || null;
   }
+}
+function applyGravity(){
+  applyGravityToGrid(board);
 }
 
 function canDropHorizontalPair(){
@@ -2682,26 +2685,33 @@ function canDropHorizontalPair(){
   return false;
 }
 
-function checkNoMoves(){
-  return !canDropHorizontalPair();
+function findDropTargetsInGrid(grid, c1, c2){
+  function findTarget(c, reservedRow = -1){
+    for (let r = ROWS - 1; r >= 0; r--){
+      if (r !== reservedRow && !grid[r][c]) return r;
+    }
+    return -1;
+  }
+  const t1 = findTarget(c1);
+  if (t1 < 0) return null;
+  const t2 = findTarget(c2, c1 === c2 ? t1 : -1);
+  return { t1, t2 };
 }
 
-const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
-
-function computeWave(){
+function computeWaveOnGrid(grid){
   const remove = new Set();
   const colorPalette = [];
   let totalSquaresExploded = 0;
   let explosionsCount = 0;
 
   for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
-    const d = board[r][c];
+    const d = grid[r][c];
     if (!d || d.t !== 'dia') continue;
 
     let hasMatchingSquare = false;
     for (const [dr,dc] of DIRS){
       const nr=r+dr, nc=c+dc;
-      if (inb(nr,nc) && board[nr][nc] && board[nr][nc].t==='sq' && board[nr][nc].c===d.c){
+      if (inb(nr,nc) && grid[nr][nc] && grid[nr][nc].t==='sq' && grid[nr][nc].c===d.c){
         hasMatchingSquare = true;
         break;
       }
@@ -2721,7 +2731,7 @@ function computeWave(){
       if (seen.has(k)) continue;
       seen.add(k);
 
-      const cellPiece = board[cr][cc];
+      const cellPiece = grid[cr][cc];
       if (!cellPiece || cellPiece.c !== d.c) continue;
 
       if (cellPiece.t === 'sq') squaresToRemove.push([cr, cc]);
@@ -2730,7 +2740,7 @@ function computeWave(){
       for (const [dr,dc] of DIRS){
         const nr=cr+dr, nc=cc+dc;
         const nk = nr*COLS+nc;
-        if (inb(nr,nc) && !seen.has(nk) && board[nr][nc] && board[nr][nc].c===d.c){
+        if (inb(nr,nc) && !seen.has(nk) && grid[nr][nc] && grid[nr][nc].c===d.c){
           stack.push([nr, nc]);
         }
       }
@@ -2752,6 +2762,30 @@ function computeWave(){
   const baseGarbageCount = getBaseGarbageCountFromSquares(totalSquaresExploded);
   const blocks = colorPalette.length ? colorPalette : [0];
   return { remove, blocks, explosionsCount, baseGarbageCount };
+}
+
+function nextPairCreatesConnection(){
+  if (!board || !queue || !queue[sel] || !queue[sel + 1]) return false;
+  const sim = board.map(row => row.map(cellObj => (cellObj ? { ...cellObj } : null)));
+  const targets = findDropTargetsInGrid(sim, sel, sel + 1);
+  if (!targets) return false;
+  sim[targets.t1][sel] = { ...queue[sel] };
+  if (targets.t2 >= 0) sim[targets.t2][sel + 1] = { ...queue[sel + 1] };
+  applyGravityToGrid(sim);
+  return Boolean(computeWaveOnGrid(sim));
+}
+
+function checkNoMoves(){
+  if (canDropHorizontalPair()) return false;
+  if (computeWaveOnGrid(board)) return false;
+  if (nextPairCreatesConnection()) return false;
+  return true;
+}
+
+const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+
+function computeWave(){
+  return computeWaveOnGrid(board);
 }
 
 async function resolveChains(){
@@ -2787,7 +2821,6 @@ async function resolveChains(){
 
     applyGravity();
     sendBoardState(true);
-    if (checkNoMoves()) { doLose(); return; }
     await sleep(110);
   }
   const chainLabel = document.getElementById('chainLabel');
@@ -2920,8 +2953,14 @@ async function processReadyIncomingWaves(){
 
       const slots = pickGarbageSlotsBatch(wave.blocks.length);
       if (slots.length < wave.blocks.length){
-        doLose();
-        return;
+        if (computeWaveOnGrid(board)){
+          await resolveChains();
+        }
+        if (checkNoMoves()){
+          doLose();
+          return;
+        }
+        continue;
       }
 
       const dropItems = [];
@@ -2947,11 +2986,6 @@ async function processReadyIncomingWaves(){
 
       if (navigator.vibrate) navigator.vibrate(8);
       sendBoardState(true);
-
-      if (checkNoMoves()){
-        doLose();
-        return;
-      }
 
       await resolveChains();
       sampleBoardControl();
@@ -3054,13 +3088,28 @@ function completeTowerFloor(){
    ========================================================= */
 async function doDrop(){
   if (!playing || gameOver || droppingPiece || drainingGarbage) return;
+
+  if (computeWaveOnGrid(board)){
+    droppingPiece = true;
+    try {
+      await resolveChains();
+      sampleBoardControl();
+      sendBoardState(true);
+      if (playing && !gameOver && checkNoMoves()) doLose();
+    } finally {
+      droppingPiece = false;
+    }
+    return;
+  }
+
   if (checkNoMoves()) { doLose(); return; }
 
   const col1 = sel;
   const col2 = sel + 1;
 
-  if (board[0][col1] || board[0][col2]){
-    if (navigator.vibrate) navigator.vibrate([12, 24, 12]);
+  const targets = findDropTargetsInGrid(board, col1, col2);
+  if (!targets){
+    if (checkNoMoves()) doLose();
     return;
   }
 
@@ -3073,19 +3122,8 @@ async function doDrop(){
     syncQueueFromLanes();
     renderQueue();
 
-    function findTarget(c, reservedRow = -1) {
-      for (let r = ROWS - 1; r >= 0; r--) {
-        if (r !== reservedRow && !board[r][c]) return r;
-      }
-      return -1;
-    }
-
-    const target1 = findTarget(col1);
-    if (target1 < 0) { if (checkNoMoves()) doLose(); return; }
-    const target2 = findTarget(col2, col1 === col2 ? target1 : -1);
-
-    const items = [{ p: p1, col: col1, y: -1, target: target1 }];
-    if (target2 >= 0) items.push({ p: p2, col: col2, y: -1, target: target2 });
+    const items = [{ p: p1, col: col1, y: -1, target: targets.t1 }];
+    if (targets.t2 >= 0) items.push({ p: p2, col: col2, y: -1, target: targets.t2 });
 
     fallingPieces.push(...items);
     await animateFallItems(items);
@@ -3099,7 +3137,6 @@ async function doDrop(){
     if (navigator.vibrate) navigator.vibrate(6);
     sendBoardState(true);
 
-    if (checkNoMoves()) { doLose(); return; }
     await resolveChains();
     sampleBoardControl();
     sendBoardState(true);
