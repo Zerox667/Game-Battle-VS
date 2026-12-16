@@ -291,7 +291,6 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;margin-bottom:2px;}
 .opp-card canvas{width:100%;flex:1;min-height:0;border-radius:4px;background:#070b14;display:block;}
 
-/* Botones de control con rango táctil invisible hacia arriba (~2.5x alto total) */
 #controls{position:relative;display:flex;gap:6px;align-items:center;justify-content:center;
   height:54px;flex-shrink:0;overflow:visible;z-index:20;}
 #controls button{position:relative;border:0;border-radius:14px;background:#1d2a45;color:#e8eefc;
@@ -306,14 +305,34 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 
 #overlay, #matchupOverlay{position:fixed;inset:0;background:radial-gradient(circle at center,#0d172cEB 0%,#04070eF5 100%);
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:11px;z-index:50;backdrop-filter:blur(6px);padding:16px;overflow-y:auto;}
+  gap:10px;z-index:50;backdrop-filter:blur(6px);padding:16px;overflow-y:auto;}
 #overlay[hidden], #matchupOverlay[hidden]{display:none;}
-#overlayTitle{font-size:26px;font-weight:800;text-align:center;}
-#overlaySub{font-size:13px;color:#ffd23f;font-weight:700;text-align:center;min-height:18px;margin-top:-2px;}
+#overlayTitle{font-size:25px;font-weight:900;text-align:center;}
+#overlaySub{font-size:12.5px;color:#ffd23f;font-weight:700;text-align:center;min-height:16px;margin-top:-2px;}
 #overlaySub[hidden]{display:none;}
+
+.post-combat-box{width:min(365px,96%);background:#0d1526e8;border:1px solid #2b4069;
+  border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:7px;text-align:left;
+  max-height:52vh;overflow-y:auto;}
+.post-combat-box[hidden]{display:none!important;}
+.post-combat-head{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font-size:11px;font-weight:900;color:#9fb6e0;letter-spacing:0.4px;text-transform:uppercase;}
+.post-combat-row{background:#080d1a;border:1px solid #1e2d4a;border-radius:10px;padding:7px 9px;
+  display:flex;flex-direction:column;gap:4px;}
+.post-combat-row.is-me{border-color:#3ddc84;background:#0a1919;}
+.post-combat-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.post-combat-name{font-size:12px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.post-combat-grade{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;flex-shrink:0;}
+.post-combat-style{font-size:10px;color:#ffd23f;font-weight:700;}
+.post-combat-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;}
+.post-metric-cell{background:#0d1628;border-radius:7px;padding:4px 2px;}
+.post-metric-v{font-size:11px;font-weight:800;color:#e8eefc;line-height:1.1;}
+.post-metric-l{font-size:8px;color:#8295b8;}
+.post-combat-bars{display:grid;grid-template-columns:repeat(2,1fr);gap:3px 8px;font-size:9.5px;color:#a8b9d8;}
+
 #overlay .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
-#overlay button{padding:13px 22px;border:0;border-radius:14px;
-  background:linear-gradient(180deg,#ffd23f,#e0a800);color:#1a1200;font-size:14px;font-weight:700;cursor:pointer;}
+#overlay button{padding:12px 20px;border:0;border-radius:14px;
+  background:linear-gradient(180deg,#ffd23f,#e0a800);color:#1a1200;font-size:13.5px;font-weight:800;cursor:pointer;}
 #overlay button:disabled{opacity:0.55;}
 #overlay button[hidden]{display:none!important;}
 #overlay #btnMenu{background:#1d2a45;color:#e8eefc;}
@@ -538,7 +557,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         </div>
         <div class="info-sec">
           <h3>Multijugador (1v1, 3P y 4P 2v2)</h3>
-          <p>Basura por tamaño de explosión (sin contar el diamante): 4–5→1, 6–7→2, 8–9→3, 10–11→4, 12–13→5, 14+→6. En 3P va de 1 a 3; en 4P 2v2 va de 1 a 3 con +1 extra a rivales en explosiones dobles/múltiples.</p>
+          <p>Basura por cuadrados explotados (sin contar diamante): 1 cuad.→0, 2–3→1, 4–5→2, 6–7→3, 8–9→4, 10–11→5, 12+→6. En 3P va de 1 a 3; en 4P 2v2 va de 1 a 3 con +1 extra a rivales en explosiones dobles/múltiples.</p>
         </div>
         <div class="info-sec">
           <h3>Rangos, Títulos y Capacidad Online (SS–E)</h3>
@@ -752,6 +771,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 <div id="overlay" hidden>
   <div id="overlayTitle">¡Ganaste!</div>
   <div id="overlaySub" hidden></div>
+  <div class="post-combat-box" id="postMatchCombatBox" hidden></div>
   <div class="btns">
     <button type="button" id="btnRematch">Revancha</button>
     <button type="button" id="btnMenu">Menú</button>
@@ -828,7 +848,6 @@ function generateMatchSeed(){
   return ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0) || 1;
 }
 
-/* Semilla fija por piso de Torre: igual para todos y en cada intento */
 function getTowerFloorSeed(floor){
   const f = Math.max(1, Math.min(TOWER_MAX_FLOOR, Math.floor(Number(floor) || 1)));
   let h = (Math.imul(f, 0x9e3779b9) ^ 0x517cc1b7) >>> 0;
@@ -987,7 +1006,6 @@ function getTowerLevelRoman(clearedFloors = towerProg.clearedFloors){
   return toRoman(lv);
 }
 
-/* Colores por piso de Torre: 1-40 -> 3, 41-60 -> 4, 61-80 -> 5, 81-100 -> 6 */
 function getTowerFloorColorCount(floor){
   const f = Math.max(1, Math.min(TOWER_MAX_FLOOR, Math.floor(Number(floor) || 1)));
   if (f <= 40) return 3;
@@ -996,7 +1014,6 @@ function getTowerFloorColorCount(floor){
   return 6;
 }
 
-/* Ritmo de basura por tiempo (ms) y cantidad por tanda en Torre */
 function getFloorConfig(floor){
   const f = Math.max(1, Math.min(TOWER_MAX_FLOOR, floor));
   const colorCount = getTowerFloorColorCount(f);
@@ -1095,7 +1112,7 @@ function openTowerBriefModal(){
 }
 
 /* =========================================================
-   PERFIL, RANGO DE COMBATE (SS–E, ÚLTIMAS 25 PARTIDAS) Y RESPALDO
+   PERFIL, EVALUACIÓN DE CAPACIDAD DE COMBATE Y RESPALDO
    ========================================================= */
 function cleanPlayerName(rawName){
   return String(rawName || 'JUGADOR').replace(/[^a-zA-Z0-9 _-]/g, '').trim().slice(0, NAME_MAX_LEN) || 'JUGADOR';
@@ -1112,9 +1129,9 @@ function defaultCombatStats(){
   };
 }
 
-function sanitizeRecentMatches(arr){
-  if (!Array.isArray(arr)) return [];
-  return arr.slice(-COMBAT_WINDOW_MAX).map(m => ({
+function sanitizeMatchRecord(m){
+  if (!m || typeof m !== 'object') return null;
+  return {
     swaps: Math.max(0, Number(m.swaps || 0)),
     drops: Math.max(1, Number(m.drops || 1)),
     garbageSent: Math.max(0, Number(m.garbageSent || 0)),
@@ -1124,7 +1141,93 @@ function sanitizeRecentMatches(arr){
     avgFreeRatio: Math.max(0, Math.min(1, Number(m.avgFreeRatio ?? 0.5))),
     won: Boolean(m.won),
     retreated: Boolean(m.retreated)
-  }));
+  };
+}
+
+function sanitizeRecentMatches(arr){
+  if (!Array.isArray(arr)) return [];
+  return arr.slice(-COMBAT_WINDOW_MAX).map(sanitizeMatchRecord).filter(Boolean);
+}
+
+function evaluateSingleMatchPerformance(m){
+  const rec = sanitizeMatchRecord(m) || {
+    swaps: 0, drops: 1, garbageSent: 0, garbageReceived: 0,
+    chains: 0, secondsPlayed: 10, avgFreeRatio: 0.5, won: false, retreated: false
+  };
+
+  if (rec.retreated){
+    return {
+      tier: 'E',
+      rankName: 'Rango E',
+      rating: 13,
+      styleTag: 'Retirada · Interrumpida',
+      summaryLine: 'Abandonó la partida antes de concluir.',
+      breakdown: { speed: 4, aggr: 4, boardCtrl: 5, defense: 0 },
+      metrics: rec
+    };
+  }
+
+  const mins = Math.max(0.2, rec.secondsPlayed / 60);
+  const apm = (rec.swaps + rec.drops) / mins;
+  const speed = Math.min(25, (apm / 34) * 25);
+
+  const sentPerMin = rec.garbageSent / mins;
+  const sentPerDrop = rec.garbageSent / rec.drops;
+  const aggr = Math.min(30, (sentPerMin / 16) * 18 + (sentPerDrop / 1.4) * 8 + Math.min(4, rec.chains * 0.6));
+
+  const boardCtrl = Math.min(25, Math.pow(rec.avgFreeRatio, 1.15) * 25);
+
+  let defense = 10;
+  if (rec.garbageReceived > 0){
+    if (rec.won){
+      defense = Math.min(20, 14 + Math.min(6, rec.garbageReceived * 0.45));
+    } else {
+      defense = Math.min(13, 5 + (rec.drops / Math.max(1, rec.garbageReceived)) * 4);
+    }
+  } else if (rec.won){
+    defense = 16;
+  }
+
+  const rating = Math.round(speed + aggr + boardCtrl + defense);
+  let tier = 'E';
+  if (rating >= 94) tier = 'SS';
+  else if (rating >= 82) tier = 'S';
+  else if (rating >= 66) tier = 'A';
+  else if (rating >= 50) tier = 'B';
+  else if (rating >= 34) tier = 'C';
+  else if (rating >= 18) tier = 'D';
+
+  const paceTxt = speed >= 18 ? 'Veloz' : (speed >= 11 ? 'Ágil' : 'Pausado');
+  const aggrTxt = aggr >= 21 ? 'Letal' : (aggr >= 12 ? 'Ofensivo' : 'Suave');
+  const ctrlTxt = boardCtrl >= 18 ? 'Tablero limpio' : (boardCtrl >= 11 ? 'Estable' : 'Presionado');
+
+  let summaryLine = '';
+  if (rec.garbageSent >= 8 && rec.avgFreeRatio >= 0.6) {
+    summaryLine = 'Presión constante manteniendo el tablero bajo control.';
+  } else if (rec.garbageReceived >= 6 && rec.won) {
+    summaryLine = 'Sobrevivió a una avalancha de basura y remontó.';
+  } else if (rec.garbageReceived >= 6 && !rec.won) {
+    summaryLine = 'Sufrió mucha basura rival y perdió espacio clave.';
+  } else if (apm >= 28) {
+    summaryLine = 'Ritmo alto de intercambio y caída de piezas.';
+  } else {
+    summaryLine = 'Juego metódico y controlado.';
+  }
+
+  return {
+    tier,
+    rankName: `Rango ${tier}`,
+    rating,
+    styleTag: `${paceTxt} · ${aggrTxt} · ${ctrlTxt}`,
+    summaryLine,
+    breakdown: {
+      speed: Math.round(speed),
+      aggr: Math.round(aggr),
+      boardCtrl: Math.round(boardCtrl),
+      defense: Math.round(defense)
+    },
+    metrics: rec
+  };
 }
 
 function loadProfile(){
@@ -1175,45 +1278,13 @@ function getCombatProfileSummary(combat = profile.combat){
     };
   }
 
-  let sumSpeed = 0;
-  let sumAggr = 0;
-  let sumBoard = 0;
-  let sumDef = 0;
-
+  let sumSpeed = 0, sumAggr = 0, sumBoard = 0, sumDef = 0;
   for (const m of list){
-    if (m.retreated){
-      sumSpeed += 4;
-      sumAggr += 4;
-      sumBoard += 5;
-      sumDef += 2;
-      continue;
-    }
-
-    const mins = Math.max(0.2, m.secondsPlayed / 60);
-    const apm = (m.swaps + m.drops) / mins;
-    const mSpeed = Math.min(25, (apm / 34) * 25);
-
-    const sentPerMin = m.garbageSent / mins;
-    const sentPerDrop = m.garbageSent / m.drops;
-    const mAggr = Math.min(30, (sentPerMin / 16) * 18 + (sentPerDrop / 1.4) * 8 + Math.min(4, m.chains * 0.6));
-
-    const mBoard = Math.min(25, Math.pow(m.avgFreeRatio, 1.15) * 25);
-
-    let mDef = 10;
-    if (m.garbageReceived > 0){
-      if (m.won){
-        mDef = Math.min(20, 14 + Math.min(6, m.garbageReceived * 0.45));
-      } else {
-        mDef = Math.min(13, 5 + (m.drops / Math.max(1, m.garbageReceived)) * 4);
-      }
-    } else if (m.won){
-      mDef = 16;
-    }
-
-    sumSpeed += mSpeed;
-    sumAggr += mAggr;
-    sumBoard += mBoard;
-    sumDef += mDef;
+    const ev = evaluateSingleMatchPerformance(m);
+    sumSpeed += ev.breakdown.speed;
+    sumAggr += ev.breakdown.aggr;
+    sumBoard += ev.breakdown.boardCtrl;
+    sumDef += ev.breakdown.defense;
   }
 
   const n = list.length;
@@ -1943,6 +2014,7 @@ let rematchVotes = new Set();
 let lastOverlayBaseSub = '';
 
 let matchTelemetry = null;
+let lastMatchReportMap = {};
 
 function getBoardFreeRatio(){
   if (!board) return 0.5;
@@ -1955,7 +2027,14 @@ function getBoardFreeRatio(){
   return Math.max(0, Math.min(1, 1 - occupied / (ROWS * COLS)));
 }
 
+function estimateBoardFreeRatioFromSnapshot(boardData){
+  if (!Array.isArray(boardData)) return 0.5;
+  const occupied = Math.min(ROWS * COLS, boardData.length);
+  return Math.max(0, Math.min(1, 1 - occupied / (ROWS * COLS)));
+}
+
 function resetMatchTelemetry(){
+  lastMatchReportMap = {};
   matchTelemetry = {
     startedAt: Date.now(),
     swaps: 0,
@@ -1975,24 +2054,59 @@ function sampleBoardControl(){
   }
 }
 
-function commitMatchTelemetry(won, retreated = false){
-  if (mode !== 'vs' || !matchTelemetry) return;
-  const elapsedSec = Math.max(5, Math.round((Date.now() - matchTelemetry.startedAt) / 1000));
-  const avgFreeRatio = matchTelemetry.freeSamples > 0
-    ? (matchTelemetry.freeRatioSum / matchTelemetry.freeSamples)
+function buildLocalMatchRecord(won, retreated = false){
+  const tel = matchTelemetry || {
+    startedAt: Date.now(),
+    swaps: 0,
+    drops: 1,
+    garbageSent: 0,
+    garbageReceived: 0,
+    chains: 0,
+    freeRatioSum: 0,
+    freeSamples: 0
+  };
+  const elapsedSec = Math.max(5, Math.round((Date.now() - (tel.startedAt || Date.now())) / 1000));
+  const avgFreeRatio = tel.freeSamples > 0
+    ? (tel.freeRatioSum / tel.freeSamples)
     : getBoardFreeRatio();
 
-  const record = {
-    swaps: matchTelemetry.swaps,
-    drops: Math.max(1, matchTelemetry.drops),
-    garbageSent: matchTelemetry.garbageSent,
-    garbageReceived: matchTelemetry.garbageReceived,
-    chains: matchTelemetry.chains,
+  return {
+    swaps: Math.max(0, Number(tel.swaps || 0)),
+    drops: Math.max(1, Number(tel.drops || 1)),
+    garbageSent: Math.max(0, Number(tel.garbageSent || 0)),
+    garbageReceived: Math.max(0, Number(tel.garbageReceived || 0)),
+    chains: Math.max(0, Number(tel.chains || 0)),
     secondsPlayed: elapsedSec,
     avgFreeRatio,
     won: Boolean(won),
     retreated: Boolean(retreated)
   };
+}
+
+function shareMyMatchStatsToRoom(rec){
+  if (mode !== 'vs' || !rec) return;
+  const payload = {
+    playerId: myClientId,
+    name: profile.name,
+    team: activeRoomMaxPlayers === 4 ? myTeam : 'FFA',
+    record: rec
+  };
+  lastMatchReportMap[myClientId] = payload;
+
+  if (isRoomHost){
+    for (const c of Object.values(guestConns)){
+      if (c && c.open){
+        try { c.send({ t: 'match_stats', report: payload }); } catch (e) {}
+      }
+    }
+  } else if (hostConn && hostConn.open){
+    try { hostConn.send({ t: 'match_stats', report: payload }); } catch (e) {}
+  }
+}
+
+function commitMatchTelemetry(won, retreated = false){
+  if (mode !== 'vs' || !matchTelemetry) return;
+  const record = buildLocalMatchRecord(won, retreated);
 
   const c = profile.combat || defaultCombatStats();
   const list = sanitizeRecentMatches(c.recentMatches);
@@ -2004,6 +2118,102 @@ function commitMatchTelemetry(won, retreated = false){
   c.rating = sum.rating;
   profile.combat = c;
   matchTelemetry = null;
+
+  shareMyMatchStatsToRoom(record);
+}
+
+function renderPostMatchCombatBox(){
+  const box = document.getElementById('postMatchCombatBox');
+  if (!box) return;
+  if (mode !== 'vs'){
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+
+  if (!lastMatchReportMap[myClientId]){
+    lastMatchReportMap[myClientId] = {
+      playerId: myClientId,
+      name: profile.name,
+      team: activeRoomMaxPlayers === 4 ? myTeam : 'FFA',
+      record: buildLocalMatchRecord(false, false)
+    };
+  }
+
+  for (const p of roomPlayers){
+    if (p.id !== myClientId && !lastMatchReportMap[p.id]){
+      const estSec = matchTelemetry
+        ? Math.max(5, Math.round((Date.now() - matchTelemetry.startedAt) / 1000))
+        : 20;
+      lastMatchReportMap[p.id] = {
+        playerId: p.id,
+        name: p.name || 'RIVAL',
+        team: p.team || 'FFA',
+        record: {
+          swaps: 0,
+          drops: 1,
+          garbageSent: 0,
+          garbageReceived: 0,
+          chains: 0,
+          secondsPlayed: estSec,
+          avgFreeRatio: estimateBoardFreeRatioFromSnapshot(p.boardData),
+          won: Boolean(p.alive !== false),
+          retreated: false
+        }
+      };
+    }
+  }
+
+  const entries = Object.values(lastMatchReportMap);
+  if (!entries.length){
+    box.hidden = true;
+    return;
+  }
+
+  entries.sort((a, b) => {
+    if (a.playerId === myClientId) return -1;
+    if (b.playerId === myClientId) return 1;
+    const ra = evaluateSingleMatchPerformance(a.record).rating;
+    const rb = evaluateSingleMatchPerformance(b.record).rating;
+    return rb - ra;
+  });
+
+  const rowsHtml = entries.map(item => {
+    const isMe = item.playerId === myClientId;
+    const ev = evaluateSingleMatchPerformance(item.record);
+    const m = ev.metrics;
+    const freePct = Math.round((m.avgFreeRatio || 0) * 100);
+    const teamTag = activeRoomMaxPlayers === 4 ? ` [Eq ${item.team || 'A'}]` : '';
+
+    return `
+      <div class="post-combat-row ${isMe ? 'is-me' : ''}">
+        <div class="post-combat-top">
+          <span class="post-combat-name">${escapeHtml(item.name)}${isMe ? ' (Tú)' : ''}${teamTag}</span>
+          <span class="combat-pill tier-${ev.tier.toLowerCase()} post-combat-grade">${ev.rankName} · ${ev.rating}/100</span>
+        </div>
+        <div class="post-combat-style">${escapeHtml(ev.styleTag)} · ${escapeHtml(ev.summaryLine)}</div>
+        <div class="post-combat-metrics">
+          <div class="post-metric-cell"><div class="post-metric-v">${m.garbageSent}</div><div class="post-metric-l">Basura env.</div></div>
+          <div class="post-metric-cell"><div class="post-metric-v">${m.garbageReceived}</div><div class="post-metric-l">Basura rec.</div></div>
+          <div class="post-metric-cell"><div class="post-metric-v">${m.chains}</div><div class="post-metric-l">Cadenas</div></div>
+          <div class="post-metric-cell"><div class="post-metric-v">${freePct}%</div><div class="post-metric-l">Espacio libre</div></div>
+        </div>
+        <div class="post-combat-bars">
+          <div>Ritmo: <strong>${ev.breakdown.speed}/25</strong> (${m.swaps}c / ${m.drops}b)</div>
+          <div>Ataque: <strong>${ev.breakdown.aggr}/30</strong> · Defensa: <strong>${ev.breakdown.defense}/20</strong></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="post-combat-head">
+      <span>Capacidad de combate · Esta partida</span>
+      <span>${entries.length} jug.</span>
+    </div>
+    ${rowsHtml}
+  `;
+  box.hidden = false;
 }
 
 let isRoomHost = false;
@@ -2319,23 +2529,19 @@ function getRecipientIdsForSender(senderId){
     .map(p => p.id);
 }
 
-/* Cantidad base de basura según cuadrados explotados (sin contar diamante):
-   0..3 -> 0 | 4..5 -> 1 | 6..7 -> 2 | 8..9 -> 3 | 10..11 -> 4 | 12..13 -> 5 | 14+ -> 6 */
+/* Cuadrados explotados (sin contar diamante) -> basura base:
+   0..1 -> 0 | 2..3 -> 1 | 4..5 -> 2 | 6..7 -> 3 | 8..9 -> 4 | 10..11 -> 5 | 12+ -> 6 */
 function getBaseGarbageCountFromSquares(squaresCount){
   const n = Math.max(0, Number(squaresCount) || 0);
-  if (n < 4) return 0;
-  if (n <= 5) return 1;
-  if (n <= 7) return 2;
-  if (n <= 9) return 3;
-  if (n <= 11) return 4;
-  if (n <= 13) return 5;
+  if (n < 2) return 0;
+  if (n <= 3) return 1;
+  if (n <= 5) return 2;
+  if (n <= 7) return 3;
+  if (n <= 9) return 4;
+  if (n <= 11) return 5;
   return MAX_GARBAGE;
 }
 
-/* Normaliza la cantidad de basura según formato:
-   - Base general: máx. 6
-   - 3P: mín. 1 y máx. 3 (si baseCount > 0)
-   - 4P (2v2): mín. 1 y máx. 3 (si baseCount > 0), más +1 extra a rivales en explosiones dobles/múltiples */
 function shapeGarbageForMode(rawBlocks, explosionCount = 1, baseCountOverride = null){
   const palette = (Array.isArray(rawBlocks) && rawBlocks.length ? rawBlocks : [0])
     .map(c => Math.max(0, Number(c) || 0));
@@ -3375,6 +3581,19 @@ async function hostGame(){
   });
 }
 
+function relayMatchStatsToAll(sourceId, report){
+  if (!report || !report.playerId) return;
+  lastMatchReportMap[report.playerId] = report;
+  if (!document.getElementById('overlay').hidden && mode === 'vs'){
+    renderPostMatchCombatBox();
+  }
+  for (const [cid, c] of Object.entries(guestConns)){
+    if (cid !== sourceId && c && c.open){
+      try { c.send({ t: 'match_stats', report }); } catch (e) {}
+    }
+  }
+}
+
 function attachGuestConnToHost(c){
   let boundClientId = null;
 
@@ -3444,6 +3663,9 @@ function attachGuestConnToHost(c){
       if (p) p.alive = false;
       broadcastRoomState();
       evaluateMatchEndCondition();
+    }
+    else if (d.t === 'match_stats' && d.report){
+      relayMatchStatsToAll(boundClientId, d.report);
     }
     else if (d.t === 'rematch_req' && boundClientId){
       rematchVotes.add(boundClientId);
@@ -3605,6 +3827,12 @@ function attachHostConnOnGuest(c){
     }
     else if (d.t === 'match_end'){
       concludeLocalVsMatch(Boolean(d.won));
+    }
+    else if (d.t === 'match_stats' && d.report && d.report.playerId){
+      lastMatchReportMap[d.report.playerId] = d.report;
+      if (!document.getElementById('overlay').hidden && mode === 'vs'){
+        renderPostMatchCombatBox();
+      }
     }
     else if (d.t === 'rematch_req'){
       const who = String(d.requesterName || 'El rival');
@@ -3863,6 +4091,7 @@ function resetGame(){
   clearIncomingWaves();
   if (rematchTimeout) { clearTimeout(rematchTimeout); rematchTimeout = null; }
   document.getElementById('overlay').hidden = true;
+  document.getElementById('postMatchCombatBox').hidden = true;
 
   if (mode === 'tower'){
     const fCfg = getFloorConfig(towerProg.currentFloor);
@@ -3895,6 +4124,7 @@ function resetGame(){
     resetMatchTelemetry();
   } else {
     matchTelemetry = null;
+    lastMatchReportMap = {};
   }
 
   if (mode === 'tower'){
@@ -4015,6 +4245,8 @@ function showOverlay(msg, allowRematch = true, subMsg = ''){
     sub.textContent = '';
     sub.hidden = true;
   }
+
+  renderPostMatchCombatBox();
   document.getElementById('overlay').hidden = false;
 }
 
@@ -4294,6 +4526,7 @@ function goToMenu(targetView = 'main'){
   }
 
   document.getElementById('overlay').hidden = true;
+  document.getElementById('postMatchCombatBox').hidden = true;
   document.getElementById('matchupOverlay').hidden = true;
   document.getElementById('createRoomModal').hidden = true;
   document.getElementById('privateRoomModal').hidden = true;
