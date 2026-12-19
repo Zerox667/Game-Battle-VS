@@ -411,10 +411,13 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         </div>
       </div>
 
-      <div class="account-bar">
-        <button type="button" id="btnOpenBackup" class="acc-mini-btn">Respaldar</button>
-        <button type="button" id="btnOpenRestore" class="acc-mini-btn">Recuperar</button>
-        <button type="button" id="btnOpenDeleteAccount" class="acc-mini-btn danger-txt">Borrar ID</button>
+		<div class="panel-row" id="cloudStatusRow" style="font-size:10.5px;color:#8fa3c8;">
+        <span id="cloudAccountLabel">Nube: sin vincular (modo local)</span>
+      </div>
+      <div class="account-bar" id="cloudActionsBar">
+        <button type="button" id="btnCloudAuth" class="acc-mini-btn">Correo/Google</button>
+        <button type="button" id="btnCloudUpload" class="acc-mini-btn" disabled>Subir nube</button>
+        <button type="button" id="btnCloudDownload" class="acc-mini-btn" disabled>Bajar nube</button>
       </div>
 
       <div class="stats-mini">
@@ -753,6 +756,38 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
     <div class="modal-actions-row" id="dialogButtonsRow">
       <button type="button" id="btnDialogCancel" class="ghost">Cancelar</button>
       <button type="button" id="btnDialogConfirm" class="danger-btn">Aceptar</button>
+    </div>
+  </div>
+</div>
+<!-- Modal Cuenta en la Nube (Firebase Auth) -->
+<div id="cloudAuthModal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="subview-header">
+      <span class="subview-title">Cuenta en la nube</span>
+      <button type="button" id="btnCloseCloudModal" class="ghost mini-back">✕</button>
+    </div>
+    <p class="room-sub" id="cloudModalStatus" style="text-align:left;">
+      Vincula tu correo o Google para respaldar tu progreso en Firebase. El modo offline sigue funcionando igual.
+    </p>
+
+    <div id="cloudAuthForms" style="display:flex;flex-direction:column;gap:8px;">
+      <input id="cloudEmailInput" class="name-input" type="email" placeholder="Correo electrónico" autocomplete="email">
+      <input id="cloudPassInput" class="name-input" type="password" placeholder="Contraseña (mín. 6 caracteres)" autocomplete="current-password">
+      <div class="modal-actions-row">
+        <button type="button" id="btnCloudLoginEmail" class="primary">Entrar</button>
+        <button type="button" id="btnCloudRegisterEmail" class="start-btn">Registrarse</button>
+      </div>
+      <button type="button" id="btnCloudLoginGoogle" class="ghost" style="border-color:#3fa9ff;color:#cfe4ff;">
+        Continuar con Google
+      </button>
+    </div>
+
+    <div id="cloudSignedInBox" hidden style="display:flex;flex-direction:column;gap:8px;">
+      <div class="brief-box">
+        <div><strong>Sesión activa:</strong> <span id="cloudSignedEmail"></span></div>
+        <div style="font-size:10.5px;color:#8fa3c8;">Tu progreso local no se sobrescribe solo; usa <strong>Subir nube</strong> o <strong>Bajar nube</strong>.</div>
+      </div>
+      <button type="button" id="btnCloudLogout" class="danger-btn">Cerrar sesión</button>
     </div>
   </div>
 </div>
@@ -4342,7 +4377,7 @@ window.addEventListener('load', () => {
     document.getElementById('combatInfoModal').hidden = true;
   });
 
-  document.getElementById('btnOpenBackup').addEventListener('click', openBackupModal);
+  document.getElementById('btnOpenBackup')?.addEventListener('click', openBackupModal);
   document.getElementById('btnCloseBackupModal').addEventListener('click', () => {
     document.getElementById('backupModal').hidden = true;
   });
@@ -4356,13 +4391,14 @@ window.addEventListener('load', () => {
     setTimeout(() => { document.getElementById('btnCopyBackupCode').textContent = 'Copiar código de respaldo'; }, 1400);
   });
 
-  document.getElementById('btnOpenRestore').addEventListener('click', openRestoreModal);
+  document.getElementById('btnOpenRestore')?.addEventListener('click', openRestoreModal);
   document.getElementById('btnCloseRestoreModal').addEventListener('click', () => {
     document.getElementById('restoreModal').hidden = true;
   });
   document.getElementById('btnApplyRestoreCode').addEventListener('click', applyRestoreCode);
 
-  document.getElementById('btnOpenDeleteAccount').addEventListener('click', openDeleteAccountModal);
+  document.getElementById('btnOpenDeleteAccount')?.addEventListener('click', openDeleteAccountModal);
+
   document.getElementById('btnCloseDeleteModal').addEventListener('click', () => {
     document.getElementById('deleteAccountModal').hidden = true;
   });
@@ -4542,7 +4578,129 @@ window.addEventListener('load', () => {
     if (mode === 'vs' && playing && !gameOver) recordMatchRetreat();
     if (isRoomHost && activeRoomCode) removePublicRoom(activeRoomCode);
   });
+/* --- Integración Cuenta en la Nube (PrismCloud) --- */
+  function setupCloudUI(cloud){
+    if (!cloud) return;
+    const lbl = document.getElementById('cloudAccountLabel');
+    const btnAuth = document.getElementById('btnCloudAuth');
+    const btnUp = document.getElementById('btnCloudUpload');
+    const btnDown = document.getElementById('btnCloudDownload');
+    const modal = document.getElementById('cloudAuthModal');
+    const modalStatus = document.getElementById('cloudModalStatus');
+    const formsBox = document.getElementById('cloudAuthForms');
+    const signedBox = document.getElementById('cloudSignedInBox');
+    const signedEmail = document.getElementById('cloudSignedEmail');
 
+    const updateCloudState = (user) => {
+      const hasUser = Boolean(user);
+      btnUp.disabled = !hasUser;
+      btnDown.disabled = !hasUser;
+      if (hasUser) {
+        const mail = user.email || 'Cuenta vinculada';
+        lbl.textContent = `Nube: ${mail}`;
+        lbl.style.color = '#3ddc84';
+        btnAuth.textContent = 'Mi cuenta';
+        formsBox.hidden = true;
+        signedBox.hidden = false;
+        signedEmail.textContent = mail;
+      } else {
+        lbl.textContent = 'Nube: sin vincular (modo local)';
+        lbl.style.color = '#8fa3c8';
+        btnAuth.textContent = 'Correo/Google';
+        formsBox.hidden = false;
+        signedBox.hidden = true;
+      }
+    };
+
+    cloud.onAuthChange((user) => updateCloudState(user));
+
+    btnAuth.addEventListener('click', () => {
+      modalStatus.style.color = '#8fa3c8';
+      modalStatus.textContent = cloud.getUser()
+        ? 'Gestiona tu sesión en la nube.'
+        : 'Vincula tu correo o Google para respaldar tu progreso en Firebase.';
+      modal.hidden = false;
+    });
+    document.getElementById('btnCloseCloudModal').addEventListener('click', () => {
+      modal.hidden = true;
+    });
+
+    const runModalAction = async (fn, okMsg) => {
+      try {
+        modalStatus.style.color = '#ffd23f';
+        modalStatus.textContent = 'Procesando...';
+        await fn();
+        modalStatus.style.color = '#3ddc84';
+        modalStatus.textContent = okMsg;
+      } catch (err) {
+        modalStatus.style.color = '#ff6b7a';
+        modalStatus.textContent = err?.message || 'Error de autenticación.';
+      }
+    };
+
+    document.getElementById('btnCloudLoginEmail').addEventListener('click', () => {
+      const email = document.getElementById('cloudEmailInput').value;
+      const pass = document.getElementById('cloudPassInput').value;
+      runModalAction(() => cloud.loginEmail(email, pass), 'Sesión iniciada.');
+    });
+
+    document.getElementById('btnCloudRegisterEmail').addEventListener('click', () => {
+      const email = document.getElementById('cloudEmailInput').value;
+      const pass = document.getElementById('cloudPassInput').value;
+      runModalAction(() => cloud.registerEmail(email, pass), 'Cuenta creada y vinculada.');
+    });
+
+    document.getElementById('btnCloudLoginGoogle').addEventListener('click', () => {
+      runModalAction(() => cloud.loginGoogle(), 'Sesión de Google iniciada.');
+    });
+
+    document.getElementById('btnCloudLogout').addEventListener('click', () => {
+      runModalAction(() => cloud.logout(), 'Sesión cerrada.');
+    });
+
+    btnUp.addEventListener('click', async () => {
+      const st = document.getElementById('status');
+      try {
+        st.style.color = '#ffd23f';
+        st.textContent = 'Subiendo progreso a la nube...';
+        await cloud.uploadSave();
+        st.style.color = '#3ddc84';
+        st.textContent = 'Progreso subido a la nube.';
+      } catch (err) {
+        st.style.color = '#ff6b7a';
+        st.textContent = err?.message || 'No se pudo subir.';
+      }
+    });
+
+    btnDown.addEventListener('click', async () => {
+      const st = document.getElementById('status');
+      try {
+        st.style.color = '#ffd23f';
+        st.textContent = 'Descargando de la nube...';
+        const data = await cloud.downloadSave();
+        if (!data) {
+          st.style.color = '#ffd23f';
+          st.textContent = 'No hay guardado en la nube para esta cuenta.';
+          return;
+        }
+        profile = loadProfile();
+        myClientId = profile.clientId;
+        towerProg = loadTowerProgress();
+        soloScoresByDiff = loadSoloScoresByDiff();
+        soloColorsByDiff = loadSoloColorsByDiff();
+        renderProfileUI();
+        renderTowerUI();
+        st.style.color = '#3ddc84';
+        st.textContent = 'Progreso descargado y aplicado.';
+      } catch (err) {
+        st.style.color = '#ff6b7a';
+        st.textContent = err?.message || 'No se pudo descargar.';
+      }
+    });
+  }
+
+  if (window.PrismCloud) setupCloudUI(window.PrismCloud);
+  else window.addEventListener('prismcloud:ready', (e) => setupCloudUI(e.detail), { once: true });
   if ('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(console.warn);
   }
@@ -4599,5 +4757,92 @@ function goToMenu(targetView = 'main'){
   renderProfileUI();
 }
 </script>
+<script type="module">
+  import {
+    auth,
+    loginGoogle,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    subirProgresoNube,
+    descargarYGuardarLocal,
+    borrarNubeUsuario
+  } from "./cloud-sync.js";
+
+  const META_KEY = "prismclash-cloud-meta";
+  const readMeta = () => {
+    try { return JSON.parse(localStorage.getItem(META_KEY) || "null"); } catch { return null; }
+  };
+  const writeMeta = (user, extra = {}) => {
+    const next = {
+      ...(readMeta() || {}),
+      uid: user ? user.uid : null,
+      email: user ? (user.email || "") : "",
+      ...extra
+    };
+    localStorage.setItem(META_KEY, JSON.stringify(next));
+    return next;
+  };
+  const guardOnline = () => {
+    if (!navigator.onLine) throw new Error("Sin conexión a internet. Tu guardado local sigue activo.");
+  };
+
+  window.PrismCloud = {
+    getUser: () => auth.currentUser,
+    getMeta: readMeta,
+    onAuthChange(cb) {
+      return onAuthStateChanged(auth, (user) => cb(user, writeMeta(user)));
+    },
+    async loginGoogle() {
+      guardOnline();
+      const cred = await loginGoogle();
+      if (cred?.user) writeMeta(cred.user, { lastLoginAt: Date.now() });
+      return cred;
+    },
+    async loginEmail(email, password) {
+      guardOnline();
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+      writeMeta(cred.user, { lastLoginAt: Date.now() });
+      return cred;
+    },
+    async registerEmail(email, password) {
+      guardOnline();
+      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      writeMeta(cred.user, { lastLoginAt: Date.now() });
+      return cred;
+    },
+    async logout() {
+      if (auth.currentUser && navigator.onLine) await signOut(auth);
+      writeMeta(null);
+    },
+    async uploadSave() {
+      guardOnline();
+      const user = auth.currentUser;
+      if (!user) throw new Error("Primero inicia sesión con correo o Google.");
+      const payload = await subirProgresoNube(user.uid);
+      writeMeta(user, { lastUploadAt: payload.updatedAt });
+      return payload;
+    },
+    async downloadSave() {
+      guardOnline();
+      const user = auth.currentUser;
+      if (!user) throw new Error("Primero inicia sesión con correo o Google.");
+      const data = await descargarYGuardarLocal(user.uid);
+      if (data) writeMeta(user, { lastDownloadAt: Date.now() });
+      return data;
+    },
+    async deleteCloudAccount() {
+      guardOnline();
+      const user = auth.currentUser;
+      if (!user) throw new Error("No hay sesión activa en la nube.");
+      await borrarNubeUsuario(user.uid);
+      writeMeta(user, { lastUploadAt: null, cloudDeletedAt: Date.now() });
+    }
+  };
+
+  window.dispatchEvent(new CustomEvent("prismcloud:ready", { detail: window.PrismCloud }));
+</script>
+
 </body>
 </html>
