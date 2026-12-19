@@ -285,8 +285,9 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 #oppBoardsGrid.count-3{grid-template-rows:1fr 1fr 1fr;align-content:stretch;}
 
 .opp-card{background:#0d1526e6;border:1px solid #26385c;border-radius:8px;padding:3px;
-  display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden;}
-.opp-card.ko{opacity:0.45;border-color:#6b2937;}
+  display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden;
+  opacity:0.60;filter:saturate(0.65) brightness(0.86);}
+.opp-card.ko{opacity:0.36;border-color:#6b2937;filter:saturate(0.35) brightness(0.72);}
 .opp-card-label{width:100%;font-size:8px;font-weight:800;color:#dbe6ff;text-align:center;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;margin-bottom:2px;}
 .opp-card canvas{width:100%;flex:1;min-height:0;border-radius:4px;background:#070b14;display:block;}
@@ -808,6 +809,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
   <div id="overlaySub" hidden></div>
   <div class="post-combat-box" id="postMatchCombatBox" hidden></div>
   <div class="btns">
+    <button type="button" id="btnSpectate" hidden>Seguir viendo</button>
     <button type="button" id="btnRematch">Revancha</button>
     <button type="button" id="btnMenu">Menú</button>
   </div>
@@ -2050,6 +2052,9 @@ let lastOverlayBaseSub = '';
 
 let matchTelemetry = null;
 let lastMatchReportMap = {};
+let vsEliminatedSnapshot = null;
+let vsSpectating = false;
+let vsMatchFinished = false;
 
 function getBoardFreeRatio(){
   if (!board) return 0.5;
@@ -2685,6 +2690,8 @@ function concludeLocalVsMatch(won){
   stopBossTimer();
   stopTowerGarbageTimer();
   clearIncomingWaves();
+  vsMatchFinished = true;
+  vsSpectating = false;
   gameOver = true;
   playing = false;
   recordMatchOutcome(won);
@@ -2692,8 +2699,8 @@ function concludeLocalVsMatch(won){
   const canRematch = hasActiveOpponentCounterpart();
   const extra = activeRoomMaxPlayers === 4
     ? (won ? 'Victoria de equipo (2v2)' : 'Tu equipo cayó')
-    : '';
-  showOverlay(won ? '¡Ganaste! 🎉' : '¡Perdiste!', canRematch, extra);
+    : 'Partida finalizada';
+  showOverlay(won ? '¡Ganaste! 🎉' : '¡Perdiste!', canRematch, extra, false);
 }
 
 /* =========================================================
@@ -3501,7 +3508,7 @@ function buildOpponentMiniBoards(){
     const lbl = document.createElement('div');
     lbl.className = 'opp-card-label';
     const teamTag = activeRoomMaxPlayers === 4 ? `[${p.team}] ` : '';
-    lbl.textContent = `${teamTag}${p.name} (${p.roman || 'I'})`;
+    lbl.textContent = `${teamTag}${p.name}`;
     const cnv = document.createElement('canvas');
     card.appendChild(lbl);
     card.appendChild(cnv);
@@ -4192,11 +4199,17 @@ function resetGame(){
   score = 0;
   movesUsed = 0;
 
-  if (mode === 'vs'){
+if (mode === 'vs'){
     resetMatchTelemetry();
+    vsEliminatedSnapshot = null;
+    vsSpectating = false;
+    vsMatchFinished = false;
   } else {
     matchTelemetry = null;
     lastMatchReportMap = {};
+    vsEliminatedSnapshot = null;
+    vsSpectating = false;
+    vsMatchFinished = false;
   }
 
   if (mode === 'tower'){
@@ -4261,6 +4274,9 @@ function doLose(){
   }
 
   recordMatchOutcome(false);
+  vsMatchFinished = false;
+  vsSpectating = false;
+  vsEliminatedSnapshot = buildLocalMatchRecord(false, false);
 
   const me = roomPlayers.find(p => p.id === myClientId);
   if (me) me.alive = false;
@@ -4269,10 +4285,10 @@ function doLose(){
     broadcastRoomState();
     evaluateMatchEndCondition();
     if (!document.getElementById('overlay').hidden) return;
-    showOverlay('¡Perdiste!', hasActiveOpponentCounterpart(), 'Observando el resto de la partida');
+    showOverlay('¡Perdiste!', false, 'Puedes seguir viendo la partida', true);
   } else if (hostConn && hostConn.open){
     try { hostConn.send({ t: 'lose', id: myClientId }); } catch (e) {}
-    showOverlay('¡Perdiste!', hasActiveOpponentCounterpart(), 'Esperando resultado final de la sala…');
+    showOverlay('¡Perdiste!', false, 'Puedes seguir viendo la partida', true);
   }
 }
 
@@ -4299,11 +4315,17 @@ function setOverlayRematchNotice(notice){
   sub.hidden = !combined;
 }
 
-function showOverlay(msg, allowRematch = true, subMsg = ''){
+function showOverlay(msg, allowRematch = true, subMsg = '', allowSpectate = false){
   document.getElementById('overlayTitle').textContent = msg;
   lastOverlayBaseSub = subMsg || '';
+  const btnSpec = document.getElementById('btnSpectate');
+  if (btnSpec){
+    btnSpec.hidden = !(mode === 'vs' && allowSpectate && !vsMatchFinished);
+    btnSpec.disabled = false;
+  }
   const btnRem = document.getElementById('btnRematch');
-  btnRem.hidden = !allowRematch;
+  const rematchAllowed = mode === 'vs' ? (allowRematch && vsMatchFinished) : allowRematch;
+  btnRem.hidden = !rematchAllowed;
   btnRem.disabled = false;
   btnRem.textContent = mode === 'vs' ? 'Revancha' : (mode === 'tower' ? 'Continuar' : 'Jugar de nuevo');
   document.getElementById('btnMenu').hidden = false;
@@ -4542,6 +4564,13 @@ window.addEventListener('load', () => {
 
   document.getElementById('btnLeaveRoom')?.addEventListener('click', () => {
     goToMenu('vs');
+  });
+
+document.getElementById('btnSpectate')?.addEventListener('click', () => {
+    if (vsMatchFinished) return;
+    vsSpectating = true;
+    document.getElementById('overlay').hidden = true;
+    showBackGuardToast('Modo espectador: revancha activa al terminar');
   });
 
   document.getElementById('btnRematch').addEventListener('click', () => {
