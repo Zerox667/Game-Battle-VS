@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Blinster Battle",
-  "short_name": "Prism Crash",
+  "name": "Prism Clash",
+  "short_name": "PrismCrash",
   "description": "Batallas de cuadrados y diamantes",
   "start_url": "./index.html",
   "scope": "./",
