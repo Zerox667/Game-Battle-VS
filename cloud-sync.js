@@ -16,15 +16,14 @@ import {
   remove
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// Pon aquí la config de tu proyecto Firebase (misma app de Prism Clash)
 const firebaseConfig = {
-  apiKey: "TU_API_KEY",
-  authDomain: "prism-clash-default-rtdb.firebaseapp.com",
+  apiKey: "AIzaSyCwM6C-w3-aMwZJ8yR897HQScTKSgCZDAA",
+  authDomain: "prism-clash.firebaseapp.com",
   databaseURL: "https://prism-clash-default-rtdb.firebaseio.com",
   projectId: "prism-clash",
-  storageBucket: "prism-clash.appspot.com",
-  messagingSenderId: "TU_SENDER_ID",
-  appId: "TU_APP_ID"
+  storageBucket: "prism-clash.firebasestorage.app",
+  messagingSenderId: "736456185253",
+  appId: "1:736456185253:web:aa390a9b3ebadcb134c44c"
 };
 
 const app = initializeApp(firebaseConfig);
