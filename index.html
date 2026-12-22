@@ -231,6 +231,8 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 #topbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #chainLabel{color:#ffd23f;font-weight:700;flex:1;text-align:center;}
 #scoreLabel{color:#3ddc84;font-weight:800;}
+.pause-btn{border:0;background:#263554;color:#ffd23f;height:28px;padding:0 9px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;}
+.pause-btn[hidden]{display:none!important;}
 #scoreLabel.boss-timer{color:#ffb86c;}
 .back-btn{border:0;background:#1d2a45;color:#e8eefc;width:36px;height:28px;
   border-radius:10px;font-size:18px;font-weight:700;flex-shrink:0;line-height:1;cursor:pointer;}
@@ -287,6 +289,14 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .opp-card{background:#0d1526e6;border:1px solid #26385c;border-radius:8px;padding:3px;
   display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden;
   opacity:0.60;filter:saturate(0.65) brightness(0.86);}
+  
+  .opp-mini-queue{width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:2px;flex-shrink:0;}
+.opp-qcell{height:7px;border-radius:2px;background:var(--c);}
+.opp-qcell.dia{transform:rotate(45deg) scale(0.72);border-radius:1px;}
+@keyframes oppMovePulse{0%{box-shadow:0 0 0 2px #ffd23f,inset 0 0 10px #ffd23f66;}100%{box-shadow:0 0 0 0 transparent,inset 0 0 0 transparent;}}
+.opp-card.move-pulse{animation:oppMovePulse .35s ease-out;}
+.opp-card.paused-tag::after{content:"PAUSA";position:absolute;font-size:8px;font-weight:900;color:#ffd23f;background:#070b14cc;padding:1px 4px;border-radius:4px;}
+  
 .opp-card.ko{opacity:0.36;border-color:#6b2937;filter:saturate(0.35) brightness(0.72);}
 .opp-card-label{width:100%;font-size:8px;font-weight:800;color:#dbe6ff;text-align:center;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;margin-bottom:2px;}
@@ -374,9 +384,9 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 .countdown-pop{animation:countPop .32s ease-out;}
 
 #lobby[hidden], #game[hidden], #hostRoomBox[hidden], #scoreLabel[hidden],
-#nameEditorBox[hidden], #mainMenuBox[hidden], #freeSoloSetupBox[hidden],
-#towerSetupBox[hidden], #leaderboardBox[hidden], #infoBox[hidden],
-#vsSetupBox[hidden], #oppSideBox[hidden] {
+#nameEditorBox[hidden], #mainMenuBox[hidden], #freeSoloSetupBox[hidden], 
+#aiSetupBox[hidden], #towerSetupBox[hidden], #leaderboardBox[hidden], 
+#infoBox[hidden], #vsSetupBox[hidden], #oppSideBox[hidden] {
   display: none !important;
 }
 </style>
@@ -415,10 +425,10 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
 		<div class="panel-row" id="cloudStatusRow" style="font-size:10.5px;color:#8fa3c8;">
         <span id="cloudAccountLabel">Nube: sin vincular (modo local)</span>
       </div>
-      <div class="account-bar" id="cloudActionsBar">
-        <button type="button" id="btnCloudAuth" class="acc-mini-btn">Correo/Google</button>
-        <button type="button" id="btnCloudUpload" class="acc-mini-btn" disabled>Subir nube</button>
-        <button type="button" id="btnCloudDownload" class="acc-mini-btn" disabled>Bajar nube</button>
+      <div class="account-bar" id="localBackupBar">
+        <button type="button" id="btnOpenBackup" class="acc-mini-btn">Respaldar</button>
+        <button type="button" id="btnOpenRestore" class="acc-mini-btn">Recuperar</button>
+        <button type="button" id="btnOpenDeleteAccount" class="acc-mini-btn danger-txt">Borrar ID</button>
       </div>
 
       <div class="stats-mini">
@@ -432,9 +442,57 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
     <div id="mainMenuBox" style="display:flex;flex-direction:column;gap:9px;width:100%;align-items:center;">
       <button type="button" id="btnOpenFreeSolo" class="free-solo">Partida en Solitario</button>
       <button type="button" id="btnOpenTower" class="solo">Torre en Solitario</button>
+	  <button type="button" id="btnOpenAi" class="free-solo">Batalla vs IA (Experimental)</button>
       <button type="button" id="btnOpenVs" class="primary">Multijugador</button>
       <button type="button" id="btnOpenLeaderboard" class="lb-btn">Tabla de Clasificación</button>
       <button type="button" id="btnOpenInfo" class="ghost">Información y Reglas</button>
+    </div>
+
+
+<!-- Batalla vs IA -->
+    <div id="aiSetupBox" class="subview-card" hidden>
+      <div class="subview-header">
+        <span class="subview-title">Batalla vs IA</span>
+        <button type="button" id="btnBackFromAi" class="ghost mini-back">← Volver</button>
+      </div>
+
+      <div class="tower-banner">
+        <div>
+          <div class="tower-roman-hero" id="aiPreviewRank">D</div>
+        </div>
+        <div class="tower-goal-txt">
+          <div class="tower-floor-sub" id="aiPreviewTitle">Señor · Lv.1/7</div>
+          <div id="aiPreviewSummary">Ritmo lento · Poca presión</div>
+        </div>
+      </div>
+
+      <div class="panel-title">Nivel del rival (1 a 7)</div>
+      <div class="diff-grid" id="aiRankGrid">
+        <button type="button" class="choice-btn ai-rank-btn active" data-ailv="1">Lv.1 Señor</button>
+        <button type="button" class="choice-btn ai-rank-btn" data-ailv="2">Lv.2 Barón</button>
+        <button type="button" class="choice-btn ai-rank-btn" data-ailv="3">Lv.3 Vizconde</button>
+        <button type="button" class="choice-btn ai-rank-btn" data-ailv="4">Lv.4 Conde</button>
+        <button type="button" class="choice-btn ai-rank-btn" data-ailv="5">Lv.5 Marqués</button>
+        <button type="button" class="choice-btn ai-rank-btn" data-ailv="6">Lv.6 Duque</button>
+        <button type="button" class="choice-btn ai-rank-btn" data-ailv="7" style="grid-column:span 2;">Lv.7 Emperador</button>
+      </div>
+
+		<div class="panel-title">Dificultad (cuota del diamante)</div>
+		<div class="diff-grid">
+			<button type="button" class="choice-btn diff-btn" data-diff="easy">Fácil</button>
+			<button type="button" class="choice-btn diff-btn active" data-diff="normal">Moderado</button>
+			<button type="button" class="choice-btn diff-btn" data-diff="hard">Difícil</button>
+			<button type="button" class="choice-btn diff-btn" data-diff="extreme">Extremo</button>
+		</div>
+		<div class="diff-info" id="diffInfoAi">Diamante cada 9 cuadrados · 5 colores</div>
+
+        <div class="panel-title">Cantidad de colores (3 a 4)</div>
+      <div class="colors-grid" style="grid-template-columns:repeat(2,1fr);">
+        <button type="button" class="choice-btn color-btn" data-colors="3">3 col</button>
+        <button type="button" class="choice-btn color-btn active" data-colors="4">4 col</button>
+      </div>
+
+      <button type="button" id="btnStartAiMatch" class="start-btn" style="width:100%;">Iniciar batalla vs IA</button>
     </div>
 
     <!-- Partida en Solitario -->
@@ -582,6 +640,7 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
       <button type="button" id="btnBack" class="back-btn" title="Abandonar">←</button>
       <span id="netLabel">conectado</span>
       <span id="chainLabel"></span>
+	  <button type="button" id="btnPauseAi" class="pause-btn" hidden>Pausa</button>
       <span id="scoreLabel" hidden>0 pts</span>
     </div>
     <div id="playArea">
@@ -852,6 +911,296 @@ const DIFFICULTIES = {
   extreme: { label: 'Extremo',  short: 'EXT', diamondEvery: 16 }
 };
 
+const AI_NOBILITY_RANKS = {
+  1: { lv: 1, title: 'Señor',     combatRank: 'D',   tickMs: 1350, jitterMs: 240, depth: 1, trashAggro: 0.30, swapBudget: 0, noise: 48, topK: 4, summary: 'Ritmo lento · Poca presión' },
+  2: { lv: 2, title: 'Barón',     combatRank: 'C',   tickMs: 1120, jitterMs: 200, depth: 1, trashAggro: 0.45, swapBudget: 1, noise: 34, topK: 3, summary: 'Ritmo suave · Lectura básica' },
+  3: { lv: 3, title: 'Vizconde',  combatRank: 'B',   tickMs: 900,  jitterMs: 160, depth: 2, trashAggro: 0.62, swapBudget: 1, noise: 22, topK: 3, summary: 'Ritmo medio · Busca diamantes' },
+  4: { lv: 4, title: 'Conde',     combatRank: 'A',   tickMs: 710,  jitterMs: 125, depth: 2, trashAggro: 0.76, swapBudget: 2, noise: 13, topK: 2, summary: 'Ritmo firme · Cuida alturas' },
+  5: { lv: 5, title: 'Marqués',   combatRank: 'S',   tickMs: 560,  jitterMs: 95,  depth: 3, trashAggro: 0.88, swapBudget: 2, noise: 7,  topK: 2, summary: 'Ritmo alto · Cadenas y defensa' },
+  6: { lv: 6, title: 'Duque',     combatRank: 'SS',  tickMs: 420,  jitterMs: 70,  depth: 3, trashAggro: 0.96, swapBudget: 3, noise: 3,  topK: 1, summary: 'Muy rápido · Presión constante' },
+  7: { lv: 7, title: 'Emperador', combatRank: 'SSS', tickMs: 290,  jitterMs: 45,  depth: 4, trashAggro: 1.05, swapBudget: 4, noise: 0,  topK: 1, summary: 'Casi tope · Lectura sobrehumana' }
+};
+
+let selectedAiLevel = 1;
+
+function analyzeAiBoard(grid, lanes){
+  const colorExposed = new Map();
+  const colorTotalSq = new Map();
+  const colorDiamondsBoard = new Map();
+  const colHeights = Array(COLS).fill(0);
+  const colTopPiece = Array(COLS).fill(null);
+
+  for (let c = 0; c < COLS; c++){
+    let topRow = ROWS;
+    for (let r = 0; r < ROWS; r++){
+      const p = grid[r][c];
+      if (!p) continue;
+      if (r < topRow){
+        topRow = r;
+        colTopPiece[c] = p;
+      }
+      if (p.t === 'sq'){
+        colorTotalSq.set(p.c, (colorTotalSq.get(p.c) || 0) + 1);
+      } else if (p.t === 'dia'){
+        colorDiamondsBoard.set(p.c, (colorDiamondsBoard.get(p.c) || 0) + 1);
+      }
+    }
+    colHeights[c] = ROWS - topRow;
+    if (colTopPiece[c] && colTopPiece[c].t === 'sq'){
+      colorExposed.set(colTopPiece[c].c, (colorExposed.get(colTopPiece[c].c) || 0) + 1);
+    }
+  }
+
+  const barDiamonds = new Map();
+  for (let c = 0; c < COLS; c++){
+    const p = lanes[c]?.[0];
+    if (p && p.t === 'dia'){
+      barDiamonds.set(p.c, (barDiamonds.get(p.c) || 0) + 1);
+    }
+  }
+
+  const dupDiamondColors = new Set();
+  for (let cIdx = 0; cIdx < activeColors.length; cIdx++){
+    const totalDia = (barDiamonds.get(cIdx) || 0) + (colorDiamondsBoard.get(cIdx) || 0);
+    if (totalDia >= 2 || (barDiamonds.get(cIdx) || 0) >= 2){
+      dupDiamondColors.add(cIdx);
+    }
+  }
+
+  return { colorExposed, colorTotalSq, colorDiamondsBoard, barDiamonds, dupDiamondColors, colHeights, colTopPiece };
+}
+
+function simulateAiChain(grid, maxSteps = 4){
+  const sim = grid.map(row => row.map(cellObj => (cellObj ? { ...cellObj } : null)));
+  let totalCleared = 0;
+  let totalSquares = 0;
+  let totalTrash = 0;
+  let steps = 0;
+  const palette = [];
+
+  let wave = computeWaveOnGrid(sim);
+  while (wave && steps < maxSteps){
+    steps++;
+    totalCleared += wave.remove.size;
+    totalTrash += wave.baseGarbageCount;
+    for (const k of wave.remove){
+      const r = Math.floor(k / COLS), c = k % COLS;
+      if (sim[r][c] && sim[r][c].t === 'sq') totalSquares++;
+      if (palette.length < MAX_GARBAGE && sim[r][c]) palette.push(sim[r][c].c);
+      sim[r][c] = null;
+    }
+    applyGravityToGrid(sim);
+    wave = computeWaveOnGrid(sim);
+  }
+  return { sim, totalCleared, totalSquares, totalTrash, steps, palette };
+}
+
+function scoreAiPlacement(state, col, lanesSnapshot, swapsUsed){
+  const cfg = state.cfg;
+  const targets = findDropTargetsInGrid(state.board, col, col + 1);
+  if (!targets) return null;
+
+  const p1 = lanesSnapshot[col]?.[0] || { c: 0, t: 'sq' };
+  const p2 = lanesSnapshot[col + 1]?.[0] || { c: 0, t: 'sq' };
+  const info = analyzeAiBoard(state.board, lanesSnapshot);
+
+  const gridCopy = state.board.map(row => row.map(cellObj => (cellObj ? { ...cellObj } : null)));
+  gridCopy[targets.t1][col] = { ...p1 };
+  if (targets.t2 >= 0) gridCopy[targets.t2][col + 1] = { ...p2 };
+  applyGravityToGrid(gridCopy);
+
+  const chainRes = simulateAiChain(gridCopy, cfg.depth);
+  const afterInfo = analyzeAiBoard(chainRes.sim, lanesSnapshot);
+
+  const maxH = Math.max(...afterInfo.colHeights);
+  const avgH = afterInfo.colHeights.reduce((a, b) => a + b, 0) / COLS;
+
+  // Escala de escasez según cuota de diamantes (7 Fácil, 9 Mod, 12 Dif, 16 Ext)
+  const scarcity = Math.max(0, Math.min(1, (diamondQuota - 7) / 9)); // 0..1
+  const dangerLine = scarcity >= 0.5 ? ROWS - 5 : ROWS - 3;
+  const danger = maxH >= dangerLine;
+
+  // 1. No tirar diamantes tontamente (se relaja cuando la cuota es alta y hay peligro)
+  let diamondPenalty = 0;
+  for (const [piece] of [[p1, col], [p2, col + 1]]){
+    if (!piece || piece.t !== 'dia') continue;
+    const isDup = info.dupDiamondColors.has(piece.c);
+    const stackSize = info.colorTotalSq.get(piece.c) || 0;
+    const clearsNow = chainRes.totalCleared > 0;
+    if (!clearsNow){
+      const basePen = isDup ? 240 : 390;
+      diamondPenalty += basePen * (danger ? 0.55 : 1 - scarcity * 0.25);
+    } else if (!isDup && !danger){
+      const minGoodStack = scarcity >= 0.5 ? 2 : 4;
+      if (stackSize < minGoodStack) diamondPenalty += 120 * (1 - scarcity * 0.4);
+    }
+  }
+
+  // 2. Diamantes duplicados -> explotar rápido y dejar 1 diamante del color útil
+  let dupBonus = 0;
+  if (chainRes.totalCleared > 0){
+    for (const cIdx of info.dupDiamondColors){
+      const hadSq = info.colorTotalSq.get(cIdx) || 0;
+      if (hadSq >= (scarcity >= 0.5 ? 2 : 3)) dupBonus += 240;
+      const leftDia = afterInfo.colorDiamondsBoard.get(cIdx) || 0;
+      if (leftDia >= 1) dupBonus += 110;
+    }
+  }
+
+  // 3. Pre-armar pilas incluso SIN diamante y mantenerlas sobresaliendo en superficie
+  let stackScore = 0;
+  let coverSameColorBonus = 0;
+  for (let c = 0; c < COLS; c++){
+    const top = afterInfo.colTopPiece[c];
+    if (!top) continue;
+    const barHasDia = (info.barDiamonds.get(top.c) || 0) > 0;
+    const boardHasDia = (info.colorDiamondsBoard.get(top.c) || 0) > 0;
+    const size = afterInfo.colorTotalSq.get(top.c) || 0;
+
+    if (top.t === 'sq'){
+      // Si ya hay diamante de ese color, premiar cubrir/proteger y agrandar la pila
+      if (barHasDia || boardHasDia){
+        stackScore += Math.min(size, 10) * (20 + scarcity * 10);
+      } else {
+        // Aunque NO haya diamante aún, premiar mantener pilas armadas y expuestas
+        stackScore += Math.min(size, 8) * (10 + scarcity * 14);
+      }
+    }
+  }
+
+  // Bonus específico por lanzar el color de un diamante sobre su propia pila existente
+  for (const [piece, cCol] of [[p1, col], [p2, col + 1]]){
+    if (!piece || piece.t !== 'sq') continue;
+    const hasDia = (info.barDiamonds.get(piece.c) || 0) > 0 || (info.colorDiamondsBoard.get(piece.c) || 0) > 0;
+    const prevTop = info.colTopPiece[cCol];
+    if (prevTop && prevTop.t === 'sq' && prevTop.c === piece.c){
+      coverSameColorBonus += hasDia ? (48 + scarcity * 24) : (26 + scarcity * 18);
+    }
+  }
+
+  // Mantener al menos 1 columna expuesta por cada color presente
+  const exposedColorsCount = afterInfo.colorExposed.size;
+  const buriedColors = Math.max(0, afterInfo.colorTotalSq.size - exposedColorsCount);
+  const surfaceScore = exposedColorsCount * (28 + scarcity * 16) - buriedColors * (45 + scarcity * 35);
+
+  // 4. Si no encaja para explotar, premiar caer en la columna más baja (vertedero dinámico)
+  let dumpBonus = 0;
+  if (chainRes.totalCleared === 0){
+    const h1 = info.colHeights[col];
+    const h2 = col + 1 < COLS ? info.colHeights[col + 1] : h1;
+    const minH = Math.min(...info.colHeights);
+    const pairAvgH = (h1 + h2) / 2;
+    dumpBonus += Math.max(0, (avgH - pairAvgH) * 28);
+    if (pairAvgH <= minH + 1) dumpBonus += 50;
+  }
+
+  // 5. Adyacencia y cadenas
+  let adjScore = 0;
+  for (let r = 0; r < ROWS; r++){
+    for (let c = 0; c < COLS; c++){
+      const cellObj = chainRes.sim[r][c];
+      if (!cellObj) continue;
+      for (const [dr, dc] of DIRS){
+        const nr = r + dr, nc = c + dc;
+        if (!inb(nr, nc)) continue;
+        const adj = chainRes.sim[nr][nc];
+        if (!adj || adj.c !== cellObj.c) continue;
+        if (cellObj.t !== adj.t) adjScore += 28;
+        else if (cellObj.t === 'sq') adjScore += 11 + scarcity * 5;
+      }
+    }
+  }
+
+  // En cuotas altas o peligro, no castigar detonaciones pequeñas (necesita oxigenar el tablero)
+  const smallPopPenalty = (!danger && scarcity < 0.5 && chainRes.totalCleared > 0 && chainRes.totalSquares <= 2 && chainRes.steps === 1)
+    ? 120 : 0;
+
+  const emergencyClearBonus = danger ? (chainRes.totalCleared * 85 + chainRes.steps * 110) : 0;
+
+  const offense =
+    chainRes.totalTrash * (90 * cfg.trashAggro) +
+    chainRes.totalCleared * (42 + (danger ? 25 : 0)) +
+    chainRes.steps * 130 +
+    dupBonus +
+    stackScore +
+    coverSameColorBonus +
+    surfaceScore +
+    adjScore * 0.85 +
+    dumpBonus +
+    emergencyClearBonus;
+
+  const heightPenalty = maxH * (danger ? 30 : 11) + swapsUsed * 10;
+  const noise = cfg.noise > 0 ? (state.rng() - 0.5) * cfg.noise : 0;
+  const scoreVal = offense - diamondPenalty - smallPopPenalty - heightPenalty + noise;
+
+  return { col, scoreVal, swapsUsed };
+}
+
+
+function chooseAiPlan(state){
+  const cfg = state.cfg;
+  const candidates = [];
+
+  // Plan 0: sin intercambios
+  for (let col = 0; col < COLS - 1; col++){
+    const res = scoreAiPlacement(state, col, state.lanes, 0);
+    if (res) candidates.push({ ...res, swaps: [] });
+  }
+
+  // Plan 1..swapBudget: intercambios adyacentes en la barra
+  if (cfg.swapBudget > 0){
+    const beam = [{ lanes: state.lanes.map(l => l.slice()), swaps: [] }];
+    for (let step = 1; step <= Math.min(2, cfg.swapBudget); step++){
+      const nextBeam = [];
+      for (const node of beam){
+        for (let i = 0; i < COLS - 1; i++){
+          const a = node.lanes[i][0], b = node.lanes[i + 1][0];
+          if (!a || !b || (a.c === b.c && a.t === b.t)) continue;
+          const nl = node.lanes.map(l => l.slice());
+          nl[i][0] = b;
+          nl[i + 1][0] = a;
+          const swaps = [...node.swaps, i];
+          nextBeam.push({ lanes: nl, swaps });
+
+          for (let col = 0; col < COLS - 1; col++){
+            const res = scoreAiPlacement(state, col, nl, swaps.length);
+            if (res) candidates.push({ ...res, swaps });
+          }
+        }
+      }
+      // Podar haz para mantener rapidez en móviles
+      beam.length = 0;
+      nextBeam.sort((x, y) => y.swaps.length - x.swaps.length);
+      for (let k = 0; k < Math.min(nextBeam.length, 6); k++) beam.push(nextBeam[k]);
+    }
+  }
+
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => b.scoreVal - a.scoreVal);
+
+  const pool = candidates.slice(0, Math.min(candidates.length, cfg.topK));
+  return pool[Math.floor(state.rng() * pool.length)];
+}
+
+function getAiRankConfig(lv = selectedAiLevel){
+  const n = Math.max(1, Math.min(7, parseInt(lv, 10) || 1));
+  return AI_NOBILITY_RANKS[n] || AI_NOBILITY_RANKS[1];
+}
+
+function applyAiLevel(lv){
+  const cfg = getAiRankConfig(lv);
+  selectedAiLevel = cfg.lv;
+  document.querySelectorAll('.ai-rank-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.ailv, 10) === selectedAiLevel);
+  });
+  const rankEl = document.getElementById('aiPreviewRank');
+  const titleEl = document.getElementById('aiPreviewTitle');
+  const sumEl = document.getElementById('aiPreviewSummary');
+  if (rankEl) rankEl.textContent = cfg.combatRank;
+  if (titleEl) titleEl.textContent = `${cfg.title} · Lv.${cfg.lv}/7`;
+  if (sumEl) sumEl.textContent = cfg.summary;
+}
+
 let currentDiff = 'normal';
 let currentColorCount = 5;
 let targetPlayers = 2;
@@ -910,7 +1259,7 @@ function clearMatchSeed(){
 }
 
 function nextRand(){
-  if ((mode === 'vs' || mode === 'tower') && matchRng){
+  if ((mode === 'vs' || mode === 'vs_ai' || mode === 'tower') && matchRng){
     return matchRng();
   }
   return Math.random();
@@ -1940,8 +2289,10 @@ function refreshDifficultyInfoLabels(){
   const infoText = `Diamante cada ${cfg.diamondEvery} cuadrados · ${currentColorCount} colores`;
   const fEl = document.getElementById('diffInfoFree');
   const vEl = document.getElementById('diffInfoVs');
+  const aEl = document.getElementById('diffInfoAi');
   if (fEl) fEl.textContent = infoText;
   if (vEl) vEl.textContent = infoText;
+  if (aEl) aEl.textContent = infoText;
 }
 
 function applyPlayerMode(count){
@@ -1973,18 +2324,16 @@ function updateRoomCreationButtons(){
 
 function showLobbySubmenu(view){
   document.getElementById('mainMenuBox').hidden = (view !== 'main');
+  document.getElementById('aiSetupBox').hidden = (view !== 'ai');
   document.getElementById('freeSoloSetupBox').hidden = (view !== 'free_solo');
   document.getElementById('towerSetupBox').hidden = (view !== 'tower');
   document.getElementById('vsSetupBox').hidden = (view !== 'vs');
   document.getElementById('leaderboardBox').hidden = (view !== 'leaderboard');
   document.getElementById('infoBox').hidden = (view !== 'info');
 
-  if (view === 'tower') {
-    renderTowerUI();
-  }
-  if (view === 'leaderboard') {
-    fetchAndRenderLeaderboard(currentLbTab);
-  }
+  if (view === 'ai') applyAiLevel(selectedAiLevel);
+  if (view === 'tower') renderTowerUI();
+  if (view === 'leaderboard') fetchAndRenderLeaderboard(currentLbTab);
   if (view === 'vs') {
     startPublicRoomPolling();
     updateRoomCreationButtons();
@@ -2165,9 +2514,51 @@ function commitMatchTelemetry(won, retreated = false){
 function renderPostMatchCombatBox(){
   const box = document.getElementById('postMatchCombatBox');
   if (!box) return;
-  if (mode !== 'vs'){
+  if (mode !== 'vs' && mode !== 'vs_ai'){
     box.hidden = true;
     box.innerHTML = '';
+    return;
+  }
+
+  if (mode === 'vs_ai'){
+    const myRec = buildLocalMatchRecord(false, false);
+    const myEv = evaluateSingleMatchPerformance(myRec);
+    const cfg = getAiRankConfig(selectedAiLevel);
+    const aiMetrics = (aiMatch && aiMatch.stats) || lastAiStatsSnapshot || { garbageSent: 0, garbageReceived: 0, chains: 0, moves: 0 };
+
+    box.innerHTML = `
+      <div class="post-combat-head">
+        <span>Comparativa · Tú vs IA</span>
+        <span>Aislado</span>
+      </div>
+      <div class="post-combat-row is-me">
+        <div class="post-combat-top">
+          <span class="post-combat-name">${escapeHtml(profile.name)} (Tú)</span>
+          <span class="combat-pill tier-${myEv.tier.toLowerCase()} post-combat-grade">${myEv.rankName} · ${myEv.rating}/100</span>
+        </div>
+        <div class="post-combat-style">${escapeHtml(myEv.styleTag)}</div>
+        <div class="post-combat-metrics">
+          <div class="post-metric-cell"><div class="post-metric-v">${myRec.garbageSent}</div><div class="post-metric-l">Basura env.</div></div>
+          <div class="post-metric-cell"><div class="post-metric-v">${myRec.garbageReceived}</div><div class="post-metric-l">Basura rec.</div></div>
+          <div class="post-metric-cell"><div class="post-metric-v">${myRec.chains}</div><div class="post-metric-l">Cadenas</div></div>
+          <div class="post-metric-cell"><div class="post-metric-v">${Math.round((myRec.avgFreeRatio || 0) * 100)}%</div><div class="post-metric-l">Espacio libre</div></div>
+        </div>
+      </div>
+      <div class="post-combat-row">
+        <div class="post-combat-top">
+          <span class="post-combat-name">${escapeHtml(cfg.title)} · Lv.${cfg.lv}/7</span>
+          <span class="combat-pill tier-${cfg.combatRank.toLowerCase()} post-combat-grade">Rango ${cfg.combatRank}</span>
+        </div>
+        <div class="post-combat-style">${escapeHtml(cfg.summary)}</div>
+        <div class="post-combat-metrics">
+          <div class="post-metric-cell"><div class="post-metric-v">${aiMetrics.garbageSent || 0}</div><div class="post-metric-l">Basura env.</div></div>
+          <div class="post-metric-cell"><div class="post-metric-v">${aiMetrics.garbageReceived || 0}</div><div class="post-metric-l">Basura rec.</div></div>
+          <div class="post-metric-cell"><div class="post-metric-v">${aiMetrics.chains || 0}</div><div class="post-metric-l">Cadenas</div></div>
+          <div class="post-metric-cell"><div class="post-metric-v">${aiMetrics.moves || 0}</div><div class="post-metric-l">Jugadas</div></div>
+        </div>
+      </div>
+    `;
+    box.hidden = false;
     return;
   }
 
@@ -2254,6 +2645,35 @@ function renderPostMatchCombatBox(){
     ${rowsHtml}
   `;
   box.hidden = false;
+}
+
+function showOverlay(msg, allowRematch = true, subMsg = '', allowSpectate = false){
+  document.getElementById('overlayTitle').textContent = msg;
+  lastOverlayBaseSub = subMsg || '';
+  const btnSpec = document.getElementById('btnSpectate');
+  if (btnSpec){
+    btnSpec.hidden = !(mode === 'vs' && allowSpectate && !vsMatchFinished);
+    btnSpec.disabled = false;
+  }
+  const btnRem = document.getElementById('btnRematch');
+  const rematchAllowed = mode === 'vs' ? (allowRematch && vsMatchFinished) : allowRematch;
+  btnRem.hidden = !rematchAllowed;
+  btnRem.disabled = false;
+  btnRem.textContent = (mode === 'vs' || mode === 'vs_ai') ? 'Revancha' : (mode === 'tower' ? 'Continuar' : 'Jugar de nuevo');
+  document.getElementById('btnMenu').hidden = false;
+  document.getElementById('btnMenu').disabled = false;
+
+  const sub = document.getElementById('overlaySub');
+  if (subMsg) {
+    sub.textContent = subMsg;
+    sub.hidden = false;
+  } else {
+    sub.textContent = '';
+    sub.hidden = true;
+  }
+
+  renderPostMatchCombatBox();
+  document.getElementById('overlay').hidden = false;
 }
 
 let isRoomHost = false;
@@ -2667,17 +3087,18 @@ function evaluateMatchEndCondition(){
   } else {
     if (alivePlayers.length <= 1){
       const winner = alivePlayers[0] || null;
+      const isDraw = alivePlayers.length === 0;
       for (const p of roomPlayers){
         const won = Boolean(winner && p.id === winner.id);
         if (p.id === myClientId){
-          concludeLocalVsMatch(won);
+          concludeLocalVsMatch(won, isDraw);
         } else if (guestConns[p.id] && guestConns[p.id].open){
-          try { guestConns[p.id].send({ t: 'match_end', won }); } catch (e) {}
+          try { guestConns[p.id].send({ t: 'match_end', won, draw: isDraw }); } catch (e) {}
         }
       }
     }
   }
-}
+  }
 
 function hasActiveOpponentCounterpart(){
   if (isRoomHost){
@@ -2686,7 +3107,7 @@ function hasActiveOpponentCounterpart(){
   return Boolean(hostConn && hostConn.open);
 }
 
-function concludeLocalVsMatch(won){
+function concludeLocalVsMatch(won, isDraw = false){
   stopBossTimer();
   stopTowerGarbageTimer();
   clearIncomingWaves();
@@ -2694,13 +3115,14 @@ function concludeLocalVsMatch(won){
   vsSpectating = false;
   gameOver = true;
   playing = false;
-  recordMatchOutcome(won);
+  recordMatchOutcome(isDraw ? false : won);
 
   const canRematch = hasActiveOpponentCounterpart();
   const extra = activeRoomMaxPlayers === 4
     ? (won ? 'Victoria de equipo (2v2)' : 'Tu equipo cayó')
-    : 'Partida finalizada';
-  showOverlay(won ? '¡Ganaste! 🎉' : '¡Perdiste!', canRematch, extra, false);
+    : (isDraw ? 'Doble KO · Empate' : 'Partida finalizada');
+  const title = isDraw ? '¡Empate!' : (won ? '¡Ganaste! 🎉' : '¡Perdiste!');
+  showOverlay(title, canRematch, extra, false);
 }
 
 /* =========================================================
@@ -2836,7 +3258,7 @@ async function resolveChains(){
     const wave = computeWave();
     if (!wave) break;
     chain++;
-    if (mode === 'vs' && matchTelemetry) matchTelemetry.chains += 1;
+    if ((mode === 'vs' || mode === 'vs_ai') && matchTelemetry) matchTelemetry.chains += 1;
 
     const chainLabel = document.getElementById('chainLabel');
     if (chainLabel) chainLabel.textContent = chain > 1 ? ('CADENA x'+chain) : '';
@@ -2870,9 +3292,14 @@ async function resolveChains(){
 }
 
 function emitBurstGarbage(blocks, explosionsCount = 1, baseGarbageCount = null){
-  if (mode !== 'vs' || !Array.isArray(blocks) || !blocks.length) return;
+  if ((mode !== 'vs' && mode !== 'vs_ai') || !Array.isArray(blocks) || !blocks.length) return;
   const shaped = shapeGarbageForMode(blocks, explosionsCount, baseGarbageCount);
   if (!shaped.length) return;
+  if (mode === 'vs_ai'){
+  if (matchTelemetry) matchTelemetry.garbageSent += shaped.length;
+  enqueueAiIncomingWave(shaped);
+  return;
+  }
   if (matchTelemetry) matchTelemetry.garbageSent += shaped.length;
   if (isRoomHost){
     routeGarbageBurstFromSender(myClientId, shaped, explosionsCount, shaped.length);
@@ -2912,9 +3339,9 @@ function enqueueIncomingWave(blocks, leadMs = GARBAGE_LEAD_MS){
     .map(c => Math.max(0, Number(c) || 0));
   if (!cleanBlocks.length) return;
 
-  if (mode === 'vs' && matchTelemetry){
-    matchTelemetry.garbageReceived += cleanBlocks.length;
-  }
+  if ((mode === 'vs' || mode === 'vs_ai') && matchTelemetry){
+  matchTelemetry.garbageReceived += cleanBlocks.length;
+}
 
   const wave = {
     id: 'w_' + Math.random().toString(36).slice(2, 8),
@@ -2930,7 +3357,7 @@ function enqueueIncomingWave(blocks, leadMs = GARBAGE_LEAD_MS){
   }, leadMs);
 
   incomingWaves.push(wave);
-  if (mode === 'vs') renderIncomingWavesUI();
+  if (mode === 'vs' || mode === 'vs_ai') renderIncomingWavesUI();
 }
 
 function clearIncomingWaves(){
@@ -2991,7 +3418,7 @@ async function processReadyIncomingWaves(){
       if (idx < 0) break;
 
       const [wave] = incomingWaves.splice(idx, 1);
-      if (mode === 'vs') renderIncomingWavesUI();
+      if (mode === 'vs' || mode === 'vs_ai') renderIncomingWavesUI();
 
       const slots = pickGarbageSlotsBatch(wave.blocks.length);
       if (slots.length < wave.blocks.length){
@@ -3041,7 +3468,7 @@ async function processReadyIncomingWaves(){
     }
   } finally {
     drainingGarbage = false;
-    if (mode === 'vs') renderIncomingWavesUI();
+    if (mode === 'vs' || mode === 'vs_ai') renderIncomingWavesUI();
     if (incomingWaves.some(w => w.ready) && !droppingPiece && playing && !gameOver){
       setTimeout(processReadyIncomingWaves, 20);
     }
@@ -3246,19 +3673,19 @@ function resize(){
   cv.style.height = h+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
 
-  const isVs = mode === 'vs';
-  const oppWidth = isVs ? 104 : 0;
+  const isSidePanelMode = (mode === 'vs' || mode === 'vs_ai');
+  const oppWidth = isSidePanelMode ? 104 : 0;
   const bottomPad = 4;
   const qHeight = 44;
   const gapBetween = 3;
 
-  const usableW = Math.max(120, w - oppWidth - (isVs ? 8 : 16));
+  const usableW = Math.max(120, w - oppWidth - (isSidePanelMode ? 8 : 16));
   const usableH = Math.max(160, h - qHeight - gapBetween - bottomPad - 4);
   cell   = Math.floor(Math.min(usableW / COLS, usableH / ROWS));
   boardW = cell * COLS;
   boardH = cell * ROWS;
 
-  offX = isVs ? 4 : Math.floor((w - boardW) / 2);
+  offX = isSidePanelMode ? 4 : Math.floor((w - boardW) / 2);
   offY = h - boardH - bottomPad;
   const topLine = offY - qHeight - gapBetween;
 
@@ -3269,7 +3696,7 @@ function resize(){
   q.style.width = boardW + 'px';
   q.style.height = qHeight + 'px';
 
-  if (isVs && oppSide) {
+  if (isSidePanelMode && oppSide) {
     oppSide.style.top = topLine + 'px';
     oppSide.style.bottom = bottomPad + 'px';
   }
@@ -3511,15 +3938,40 @@ function buildOpponentMiniBoards(){
     lbl.textContent = `${teamTag}${p.name}`;
     const cnv = document.createElement('canvas');
     card.appendChild(lbl);
+	const qEl = document.createElement('div');
+    qEl.className = 'opp-mini-queue';
+    card.appendChild(qEl);
     card.appendChild(cnv);
     grid.appendChild(card);
 
     p.cardEl = card;
+	p.queueEl = qEl;
+    renderMiniQueue(p, p.queueData);
     p.labelEl = lbl;
     p.canvas = cnv;
     p.ctx = cnv.getContext('2d');
     drawSingleMiniBoard(p);
   }
+}
+
+function renderMiniQueue(p, queueArr){
+  if (!p || !p.queueEl) return;
+  const items = Array.isArray(queueArr) ? queueArr.slice(0, 6) : [];
+  p.queueEl.innerHTML = '';
+  for (let i = 0; i < 6; i++){
+    const item = items[i];
+    const cellEl = document.createElement('div');
+    cellEl.className = 'opp-qcell' + (item && item.t === 'dia' ? ' dia' : '');
+    cellEl.style.setProperty('--c', item ? getColor(item.c) : '#1a263f');
+    p.queueEl.appendChild(cellEl);
+  }
+}
+
+function triggerMiniPulse(p){
+  if (!p || !p.cardEl) return;
+  p.cardEl.classList.remove('move-pulse');
+  void p.cardEl.offsetWidth;
+  p.cardEl.classList.add('move-pulse');
 }
 
 function drawSingleMiniBoard(p){
@@ -3584,6 +4036,13 @@ function drawSingleMiniBoard(p){
 
         p.ctx.fillStyle = fillCol;
         p.ctx.fillRect(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0));
+		if (p.garbageCells && p.garbageCells.has(`${r},${c}`)){
+          p.ctx.save();
+          p.ctx.strokeStyle = '#ffffff';
+          p.ctx.lineWidth = 2;
+          p.ctx.strokeRect(x + 1, y + 1, Math.max(1, cellW - 2), Math.max(1, cellH - 2));
+          p.ctx.restore();
+        }
       }
     }
   }
@@ -3730,13 +4189,24 @@ function attachGuestConnToHost(c){
     }
     else if (d.t === 'board' && boundClientId){
       const p = roomPlayers.find(x => x.id === boundClientId);
-      if (p) p.boardData = d.board;
-      relayBoardToAll(boundClientId, d.board);
+      if (p){
+        p.boardData = d.board;
+        if (Array.isArray(d.queue)){
+          p.queueData = d.queue;
+          renderMiniQueue(p, p.queueData);
+        }
+        if (d.seq !== undefined && d.seq !== p._lastSeq){
+          p._lastSeq = d.seq;
+          triggerMiniPulse(p);
+        }
+      }
+      relayBoardToAll(boundClientId, d.board, d.queue || null, d.seq || 0);
       drawAllMiniBoards();
     }
     else if (d.t === 'garbage_burst' && boundClientId){
       routeGarbageBurstFromSender(boundClientId, d.blocks, d.explosionsCount || 1, d.baseGarbageCount ?? null);
     }
+	
     else if (d.t === 'lose' && boundClientId){
       const p = roomPlayers.find(x => x.id === boundClientId);
       if (p) p.alive = false;
@@ -3778,10 +4248,12 @@ function removeGuestFromHost(cid){
   }
 }
 
-function relayBoardToAll(sourceId, boardData){
+function relayBoardToAll(sourceId, boardData, queueData = null, seq = 0){
   for (const [cid, c] of Object.entries(guestConns)){
     if (cid !== sourceId && c && c.open){
-      try { c.send({ t: 'peer_board', id: sourceId, board: boardData }); } catch (e) {}
+      try {
+        c.send({ t: 'peer_board', id: sourceId, board: boardData, queue: queueData, seq });
+      } catch (e) {}
     }
   }
 }
@@ -3876,10 +4348,18 @@ function attachHostConnOnGuest(c){
         updateOppSideMeta();
       }
     }
-    else if (d.t === 'peer_board'){
+	else if (d.t === 'peer_board'){
       const p = roomPlayers.find(x => x.id === d.id);
       if (p){
         p.boardData = d.board;
+        if (Array.isArray(d.queue)){
+          p.queueData = d.queue;
+          renderMiniQueue(p, p.queueData);
+        }
+        if (d.seq !== undefined && d.seq !== p._lastSeq){
+          p._lastSeq = d.seq;
+          triggerMiniPulse(p);
+        }
         drawSingleMiniBoard(p);
       }
     }
@@ -3905,7 +4385,7 @@ function attachHostConnOnGuest(c){
       showMatchupAndStart();
     }
     else if (d.t === 'match_end'){
-      concludeLocalVsMatch(Boolean(d.won));
+      concludeLocalVsMatch(Boolean(d.won), Boolean(d.draw));
     }
     else if (d.t === 'match_stats' && d.report && d.report.playerId){
       lastMatchReportMap[d.report.playerId] = d.report;
@@ -4107,14 +4587,433 @@ function sendBoardState(force = false) {
       if (p) data.push([r, c, p.c, p.t === 'dia' ? 1 : 0]);
     }
   }
+  const qSlice = Array.isArray(queue) ? queue.slice(0, 6) : [];
+  const seq = matchTelemetry ? matchTelemetry.drops : 0;
 
   if (isRoomHost){
     const me = roomPlayers.find(p => p.id === myClientId);
-    if (me) me.boardData = data;
-    relayBoardToAll(myClientId, data);
+    if (me){ me.boardData = data; me.queueData = qSlice; }
+    relayBoardToAll(myClientId, data, qSlice, seq);
   } else if (hostConn && hostConn.open){
-    try { hostConn.send({ t: 'board', board: data }); } catch(e) {}
+    try { hostConn.send({ t: 'board', board: data, queue: qSlice, seq }); } catch(e) {}
   }
+}
+
+/* =========================================================
+   Motor completo de la IA (basura real, pausa, salida y rangos)
+   ========================================================= */
+
+let aiMatch = null;
+let lastAiStatsSnapshot = null;
+
+function createAiState(level, seed){
+  const cfg = getAiRankConfig(level);
+  const rng = createSeededRng((Number(seed) >>> 0) || 1);
+  const lanes = Array.from({ length: COLS }, () => []);
+  const counters = Array(activeColors.length).fill(0);
+
+  const nextPiece = () => {
+    const n = activeColors.length;
+    const c = Math.floor(rng() * n);
+    counters[c] = (counters[c] || 0) + 1;
+    if (counters[c] >= diamondQuota){
+      counters[c] = 0;
+      return { c, t: 'dia' };
+    }
+    return { c, t: 'sq' };
+  };
+
+  for (let c = 0; c < COLS; c++){
+    while (lanes[c].length < 8) lanes[c].push(nextPiece());
+  }
+
+  return {
+    level: cfg.lv,
+    cfg,
+    rng,
+    nextPiece,
+    board: emptyBoard(),
+    lanes,
+    incoming: [],
+    timer: null,
+    finished: false,
+    paused: false,
+    pauseStartedAt: 0,
+    pausedTotalMs: 0,
+    stats: {
+      moves: 0,
+      garbageSent: 0,
+      garbageReceived: 0,
+      lastGarbageIn: 0,
+      chains: 0,
+      startedAt: Date.now(),
+      lastSeq: 0,
+      lastCols: null
+    }
+  };
+}
+
+function stopAiMatch(){
+  if (!aiMatch) return;
+  aiMatch.finished = true;
+  if (aiMatch.timer) { clearTimeout(aiMatch.timer); aiMatch.timer = null; }
+  for (const w of aiMatch.incoming){
+    if (w.timer) clearTimeout(w.timer);
+  }
+  aiMatch.incoming = [];
+  aiMatch = null;
+}
+
+function setAiPaused(paused){
+  if (!aiMatch || aiMatch.finished || mode !== 'vs_ai') return;
+  const wantPause = Boolean(paused);
+  if (wantPause === aiMatch.paused) return;
+
+  if (wantPause){
+    aiMatch.paused = true;
+    aiMatch.pauseStartedAt = Date.now();
+    if (aiMatch.timer) { clearTimeout(aiMatch.timer); aiMatch.timer = null; }
+  } else {
+    aiMatch.paused = false;
+    if (aiMatch.pauseStartedAt){
+      aiMatch.pausedTotalMs += Math.max(0, Date.now() - aiMatch.pauseStartedAt);
+      aiMatch.pauseStartedAt = 0;
+    }
+    scheduleAiStep(220);
+  }
+
+  const btn = document.getElementById('btnPauseAi');
+  if (btn) btn.textContent = aiMatch.paused ? 'Reanudar' : 'Pausa';
+  syncAiMiniPanel();
+}
+
+function enqueueAiIncomingWave(blocks, leadMs = GARBAGE_LEAD_MS){
+  if (!aiMatch || aiMatch.finished || mode !== 'vs_ai') return;
+  const clean = (Array.isArray(blocks) ? blocks : [0])
+    .slice(0, MAX_GARBAGE)
+    .map(c => Math.max(0, Number(c) || 0));
+  if (!clean.length) return;
+
+  aiMatch.stats.garbageReceived += clean.length;
+  const wave = { blocks: clean, ready: false, timer: null };
+  wave.timer = setTimeout(() => {
+    wave.timer = null;
+    wave.ready = true;
+    if (aiMatch && !aiMatch.finished && !aiMatch.paused) scheduleAiStep(80);
+  }, leadMs);
+  aiMatch.incoming.push(wave);
+}
+
+function applyGarbageToAiGrid(state, blocks){
+  const colHeights = [];
+  for (let c = 0; c < COLS; c++){
+    let topEmpty = -1;
+    for (let r = ROWS - 1; r >= 0; r--){
+      if (!state.board[r][c]){ topEmpty = r; break; }
+    }
+    colHeights.push({ c, nextRow: topEmpty });
+  }
+
+  const markers = [];
+  let offset = Math.floor(state.rng() * COLS);
+  for (let i = 0; i < blocks.length; i++){
+    let best = null, bestRow = -1;
+    for (let s = 0; s < COLS; s++){
+      const c = (offset + s) % COLS;
+      if (colHeights[c].nextRow > bestRow){
+        bestRow = colHeights[c].nextRow;
+        best = colHeights[c];
+      }
+    }
+    if (!best || bestRow < 0) break;
+    const colorIdx = blocks[i] % activeColors.length;
+    const marker = { col: best.c, color: colorIdx, rem: 1 };
+    state.board[bestRow][best.c] = { c: colorIdx, t: 'sq', _gMark: marker };
+    markers.push(marker);
+    best.nextRow -= 1;
+    offset = (best.c + 1) % COLS;
+  }
+
+  applyGravityToGrid(state.board);
+
+  const coords = new Set();
+  for (let r = 0; r < ROWS; r++){
+    for (let c = 0; c < COLS; c++){
+      const cellObj = state.board[r][c];
+      if (cellObj && cellObj._gMark){
+        coords.add(`${r},${c}`);
+        delete cellObj._gMark;
+      }
+    }
+  }
+  state.lastGarbageCells = coords;
+}
+
+function chooseAiColumn(state){
+  const candidates = [];
+  const cfg = state.cfg;
+  // Reservamos columnas 4 y 5 como zona de descarga vertical para basura
+  const dumpCols = new Set([COLS - 2, COLS - 1]);
+
+  for (let col = 0; col < COLS - 1; col++){
+    const targets = findDropTargetsInGrid(state.board, col, col + 1);
+    if (!targets) continue;
+
+    const p1 = state.lanes[col][0] || { c: 0, t: 'sq' };
+    const p2 = state.lanes[col + 1][0] || { c: 0, t: 'sq' };
+    const sim = state.board.map(row => row.map(cellObj => (cellObj ? { ...cellObj } : null)));
+    sim[targets.t1][col] = { ...p1 };
+    if (targets.t2 >= 0) sim[targets.t2][col + 1] = { ...p2 };
+    applyGravityToGrid(sim);
+
+    let totalCleared = 0;
+    let totalTrash = 0;
+    let chainBonus = 0;
+    let steps = 0;
+    let stepWave = computeWaveOnGrid(sim);
+    while (stepWave && steps < 4){
+      steps++;
+      totalCleared += stepWave.remove.size;
+      totalTrash += stepWave.baseGarbageCount;
+      chainBonus += steps * 65;
+      for (const k of stepWave.remove){
+        sim[Math.floor(k / COLS)][k % COLS] = null;
+      }
+      applyGravityToGrid(sim);
+      stepWave = computeWaveOnGrid(sim);
+    }
+
+    let adjScore = 0;
+    let maxH = 0;
+    let colHeights = [];
+    let blockedTopCols = 0;
+    for (let c = 0; c < COLS; c++){
+      let colTop = ROWS;
+      for (let r = 0; r < ROWS; r++){
+        const cellObj = sim[r][c];
+        if (!cellObj) continue;
+        if (r < colTop) colTop = r;
+        for (const [dr, dc] of DIRS){
+          const nr = r + dr, nc = c + dc;
+          if (!inb(nr, nc)) continue;
+          const adj = sim[nr][nc];
+          if (!adj || adj.c !== cellObj.c) continue;
+          if (cellObj.t !== adj.t) adjScore += 22;
+          else if (cellObj.t === 'sq') adjScore += 7;
+        }
+      }
+      const h = ROWS - colTop;
+      colHeights.push(h);
+      if (h > maxH) maxH = h;
+      if (colTop <= 1) blockedTopCols++;
+    }
+
+    // Castigar detonaciones pequeñas sin cadena para que guarde bloques y diamantes
+	const inDanger = maxH >= ROWS - 4;
+
+    // En peligro, priorizar cualquier limpieza (incluso 1-2 piezas) en vez de guardar
+    const smallPopPenalty = (!inDanger && totalCleared > 0 && totalCleared <= 3 && steps <= 1) ? 95 : 0;
+
+    // Liberar las columnas de descarga cuando hay altura alta
+    let dumpPenalty = 0;
+    if (maxH < ROWS - 3 && (dumpCols.has(col) || dumpCols.has(col + 1))){
+      dumpPenalty = 70;
+    }
+
+    const emergencyClearBonus = inDanger ? totalCleared * 75 + steps * 90 : 0;
+    const heightPenalty = maxH * (inDanger ? 12 : 8.5) + blockedTopCols * 95;
+    const offenseScore =
+      totalCleared * 34 +
+      totalTrash * (45 * cfg.trashAggro) +
+      chainBonus +
+      emergencyClearBonus +
+      adjScore * 0.75 -
+      smallPopPenalty -
+      dumpPenalty;
+
+    // Diferencia principal entre niveles: precisión de ejecución (velocidad/reacción van en AI_NOBILITY_RANKS)
+    const precisionNoise = Math.max(4, 34 - cfg.lv * 4);
+    const scoreVal = offenseScore - heightPenalty + (state.rng() - 0.5) * precisionNoise;
+
+    candidates.push({ col, scoreVal });
+  }
+
+  if (!candidates.length) return null;
+  candidates.sort((a, b) => b.scoreVal - a.scoreVal);
+
+  const topK = cfg.lv >= 6 ? 1 : (cfg.lv >= 4 ? 2 : 3);
+  const pool = candidates.slice(0, Math.min(candidates.length, topK));
+  return pool[Math.floor(state.rng() * pool.length)].col;
+}
+
+function syncAiMiniPanel(){
+  if (!aiMatch) return;
+  const p = roomPlayers[0];
+  if (!p) return;
+
+  const data = [];
+  for (let r = 0; r < ROWS; r++){
+    for (let c = 0; c < COLS; c++){
+      const cellObj = aiMatch.board[r][c];
+      if (cellObj) data.push([r, c, cellObj.c, cellObj.t === 'dia' ? 1 : 0]);
+    }
+  }
+  p.boardData = data;
+  p.garbageCells = aiMatch.lastGarbageCells || null;
+  p.queueData = Array.from({ length: 6 }, (_, c) => aiMatch.lanes[c]?.[0] || { c: 0, t: 'sq' });
+  p.alive = !aiMatch.finished;
+
+  if (p.cardEl){
+    p.cardEl.classList.toggle('ko', aiMatch.finished);
+    p.cardEl.classList.toggle('paused-tag', aiMatch.paused);
+  }
+  drawSingleMiniBoard(p);
+  renderMiniQueue(p, p.queueData);
+  if (aiMatch.stats.lastSeq !== p._lastSeq){
+    p._lastSeq = aiMatch.stats.lastSeq;
+    triggerMiniPulse(p);
+  }
+}
+
+function scheduleAiStep(overrideMs = null){
+  if (!aiMatch || aiMatch.finished || aiMatch.paused || !playing || gameOver) return;
+  if (aiMatch.timer) clearTimeout(aiMatch.timer);
+  const cfg = aiMatch.cfg;
+  const jitter = (aiMatch.rng() * 2 - 1) * cfg.jitterMs;
+  const delay = overrideMs != null ? overrideMs : Math.max(180, cfg.tickMs + jitter);
+  aiMatch.timer = setTimeout(() => aiStep(), delay);
+}
+
+function evaluateGridDanger(grid){
+  let maxH = 0;
+  for (let c = 0; c < COLS; c++){
+    for (let r = 0; r < ROWS; r++){
+      if (grid[r][c]){
+        maxH = Math.max(maxH, ROWS - r);
+        break;
+      }
+    }
+  }
+  return maxH;
+}
+
+function aiStep(){
+  if (!aiMatch || aiMatch.finished || aiMatch.paused || !playing || gameOver) return;
+
+  const readyBlocks = [];
+  aiMatch.incoming = aiMatch.incoming.filter(w => {
+    if (w.ready){ readyBlocks.push(...w.blocks); return false; }
+    return true;
+  });
+  if (readyBlocks.length){
+    const capped = readyBlocks.slice(0, MAX_GARBAGE);
+    aiMatch.stats.lastGarbageIn = capped.length;
+    applyGarbageToAiGrid(aiMatch, capped);
+    aiMatch.lastGarbageUntil = Date.now() + 1800;
+    const pCard = roomPlayers[0];
+    if (pCard) triggerMiniPulse(pCard);
+    const pingEl = document.getElementById('oppSidePing');
+    if (pingEl){
+      pingEl.textContent = `BASURA +${capped.length} (Σ${aiMatch.stats.garbageReceived})`;
+    }
+  } else if (aiMatch.lastGarbageUntil && Date.now() > aiMatch.lastGarbageUntil){
+    aiMatch.lastGarbageCells = null;
+    aiMatch.lastGarbageUntil = 0;
+  }
+
+  const plan = chooseAiPlan(aiMatch);
+  if (!plan){
+    finishAiMatch(true);
+    return;
+  }
+  for (const idx of plan.swaps){
+    const a = aiMatch.lanes[idx][0], b = aiMatch.lanes[idx + 1][0];
+    aiMatch.lanes[idx][0] = b;
+    aiMatch.lanes[idx + 1][0] = a;
+  }
+  const col = plan.col;
+
+  const targets = findDropTargetsInGrid(aiMatch.board, col, col + 1);
+  if (!targets){
+    finishAiMatch(true);
+    return;
+  }
+
+  const p1 = aiMatch.lanes[col].shift() || aiMatch.nextPiece();
+  const p2 = aiMatch.lanes[col + 1].shift() || aiMatch.nextPiece();
+  while (aiMatch.lanes[col].length < 8) aiMatch.lanes[col].push(aiMatch.nextPiece());
+  while (aiMatch.lanes[col + 1].length < 8) aiMatch.lanes[col + 1].push(aiMatch.nextPiece());
+
+  aiMatch.board[targets.t1][col] = p1;
+  if (targets.t2 >= 0) aiMatch.board[targets.t2][col + 1] = p2;
+  applyGravityToGrid(aiMatch.board);
+
+  aiMatch.stats.moves += 1;
+  aiMatch.stats.lastSeq += 1;
+  aiMatch.stats.lastCols = [col, col + 1];
+
+  let wave = computeWaveOnGrid(aiMatch.board);
+  let chainGuard = 0;
+  while (wave && chainGuard < 6){
+    chainGuard++;
+    aiMatch.stats.chains += 1;
+    for (const k of wave.remove){
+      aiMatch.board[Math.floor(k / COLS)][k % COLS] = null;
+    }
+    applyGravityToGrid(aiMatch.board);
+    const outCount = Math.max(0, Math.round(wave.baseGarbageCount * aiMatch.cfg.trashAggro));
+    if (outCount > 0){
+      aiMatch.stats.garbageSent += outCount;
+      enqueueIncomingWave(wave.blocks.slice(0, outCount), GARBAGE_LEAD_MS);
+    }
+    wave = computeWaveOnGrid(aiMatch.board);
+  }
+
+  syncAiMiniPanel();
+  scheduleAiStep();
+}
+
+function finishAiMatch(playerWon){
+  if (!aiMatch || aiMatch.finished) return;
+  lastAiStatsSnapshot = { ...aiMatch.stats };
+  stopAiMatch();
+  stopBossTimer();
+  stopTowerGarbageTimer();
+  clearIncomingWaves();
+  playing = false;
+  gameOver = true;
+  const btnPause = document.getElementById('btnPauseAi');
+  if (btnPause) btnPause.hidden = true;
+  showOverlay(playerWon ? '¡Ganaste a la IA!' : 'La IA te superó', true, 'Aislado del ranking online');
+}
+
+function startAiMatch(level, seed){
+  stopAiMatch();
+  aiMatch = createAiState(level, seed);
+  const cfg = aiMatch.cfg;
+
+  roomPlayers = [{
+    id: 'ai_rival',
+    name: `${cfg.title} Lv.${cfg.lv}`,
+    team: 'FFA',
+    alive: true,
+    boardData: null,
+    queueData: null,
+    _lastSeq: 0
+  }];
+
+  document.getElementById('oppSideTitle').textContent = `${cfg.title} · Lv.${cfg.lv}`;
+  document.getElementById('oppSideRecord').textContent = `Rango ${cfg.combatRank} · Local`;
+  document.getElementById('oppSideDiff').textContent = `${(DIFFICULTIES[currentDiff] || DIFFICULTIES.normal).short} · ${activeColors.length} col`;
+  document.getElementById('oppSidePing').textContent = 'MODO IA';
+  document.getElementById('oppGarbageQueue').innerHTML = '';
+
+  const btnPause = document.getElementById('btnPauseAi');
+  if (btnPause) { btnPause.hidden = false; btnPause.textContent = 'Pausa'; }
+
+  buildOpponentMiniBoards();
+  syncAiMiniPanel();
+  scheduleAiStep();
 }
 
 /* =========================================================
@@ -4132,7 +5031,13 @@ function startGame(newMode){
     clearMatchSeed();
     applyDifficulty(currentDiff);
     applyColorCount(currentColorCount);
-  } else if (mode === 'vs') {
+} else if (mode === 'vs_ai') {
+  applyDifficulty(currentDiff);
+  applyColorCount(Math.min(4, Math.max(3, currentColorCount)));
+  if (!matchRng) setMatchSeed(generateMatchSeed());
+}
+
+   else if (mode === 'vs') {
     applyDifficulty(activeRoomDiff || currentDiff);
     applyColorCount(activeRoomColors || currentColorCount);
     if (!matchRng) setMatchSeed(generateMatchSeed());
@@ -4143,8 +5048,10 @@ function startGame(newMode){
   document.getElementById('game').hidden  = false;
   document.getElementById('netLabel').textContent = mode === 'tower'
     ? `${toRoman(towerProg.currentFloor)} · Piso ${towerProg.currentFloor}`
-    : (mode === 'free_solo' ? 'solitario' : `sala ${activeRoomCode}`);
-  document.getElementById('oppSideBox').hidden = (mode !== 'vs');
+    : (mode === 'free_solo' ? 'solitario' : (mode === 'vs_ai' ? 'vs IA' : `sala ${activeRoomCode}`));
+  document.getElementById('oppSideBox').hidden = (mode !== 'vs' && mode !== 'vs_ai');
+  const btnPause = document.getElementById('btnPauseAi');
+  if (btnPause) btnPause.hidden = (mode !== 'vs_ai');
   updateScoreUI();
 
   if (mode === 'vs'){
@@ -4177,7 +5084,7 @@ function resetGame(){
     applyDifficulty('normal');
     applyColorCount(fCfg.colorCount);
     setMatchSeed(getTowerFloorSeed(towerProg.currentFloor));
-  } else if (mode === 'vs'){
+  } else if (mode === 'vs' || mode === 'vs_ai'){
     if (currentMatchSeed != null){
       matchRng = createSeededRng(currentMatchSeed);
     } else {
@@ -4199,12 +5106,17 @@ function resetGame(){
   score = 0;
   movesUsed = 0;
 
-if (mode === 'vs'){
+  if (mode === 'vs' || mode === 'vs_ai'){
     resetMatchTelemetry();
     vsEliminatedSnapshot = null;
     vsSpectating = false;
     vsMatchFinished = false;
+    if (mode === 'vs_ai'){
+      lastAiStatsSnapshot = null;
+      startAiMatch(selectedAiLevel, currentMatchSeed);
+    }
   } else {
+    stopAiMatch();
     matchTelemetry = null;
     lastMatchReportMap = {};
     vsEliminatedSnapshot = null;
@@ -4254,6 +5166,11 @@ function doLose(){
   stopTowerGarbageTimer();
   clearIncomingWaves();
   gameOver = true; playing = false; droppingPiece = false;
+
+  if (mode === 'vs_ai'){
+    finishAiMatch(false);
+    return;
+  }
 
   if (mode === 'free_solo'){
     const prevBest = getSoloHighScore();
@@ -4313,35 +5230,6 @@ function setOverlayRematchNotice(notice){
   const combined = lastOverlayBaseSub ? `${lastOverlayBaseSub} · ${notice}` : notice;
   sub.textContent = combined;
   sub.hidden = !combined;
-}
-
-function showOverlay(msg, allowRematch = true, subMsg = '', allowSpectate = false){
-  document.getElementById('overlayTitle').textContent = msg;
-  lastOverlayBaseSub = subMsg || '';
-  const btnSpec = document.getElementById('btnSpectate');
-  if (btnSpec){
-    btnSpec.hidden = !(mode === 'vs' && allowSpectate && !vsMatchFinished);
-    btnSpec.disabled = false;
-  }
-  const btnRem = document.getElementById('btnRematch');
-  const rematchAllowed = mode === 'vs' ? (allowRematch && vsMatchFinished) : allowRematch;
-  btnRem.hidden = !rematchAllowed;
-  btnRem.disabled = false;
-  btnRem.textContent = mode === 'vs' ? 'Revancha' : (mode === 'tower' ? 'Continuar' : 'Jugar de nuevo');
-  document.getElementById('btnMenu').hidden = false;
-  document.getElementById('btnMenu').disabled = false;
-
-  const sub = document.getElementById('overlaySub');
-  if (subMsg) {
-    sub.textContent = subMsg;
-    sub.hidden = false;
-  } else {
-    sub.textContent = '';
-    sub.hidden = true;
-  }
-
-  renderPostMatchCombatBox();
-  document.getElementById('overlay').hidden = false;
 }
 
 /* =========================================================
@@ -4431,6 +5319,20 @@ window.addEventListener('load', () => {
   document.getElementById('btnDialogConfirm').addEventListener('click', () => closeCustomDialog(true));
   document.getElementById('btnDialogCancel').addEventListener('click', () => closeCustomDialog(false));
   document.getElementById('btnCloseDialogModal').addEventListener('click', () => closeCustomDialog(false));
+
+  document.getElementById('btnOpenAi')?.addEventListener('click', () => showLobbySubmenu('ai'));
+  document.getElementById('btnBackFromAi')?.addEventListener('click', () => showLobbySubmenu('main'));
+  document.querySelectorAll('.ai-rank-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyAiLevel(parseInt(btn.dataset.ailv, 10)));
+  });
+  document.getElementById('btnStartAiMatch')?.addEventListener('click', () => {
+    setMatchSeed(generateMatchSeed());
+    startGame('vs_ai');
+  });
+  document.getElementById('btnPauseAi')?.addEventListener('click', () => {
+    if (!aiMatch || aiMatch.finished) return;
+    setAiPaused(!aiMatch.paused);
+  });
 
   document.getElementById('btnOpenFreeSolo').addEventListener('click', () => showLobbySubmenu('free_solo'));
   document.getElementById('btnOpenTower').addEventListener('click', () => showLobbySubmenu('tower'));
@@ -4537,15 +5439,19 @@ window.addEventListener('load', () => {
   document.getElementById('btnBack').addEventListener('click', () => {
     if (!playing && !gameOver) return;
     const isActiveVs = (mode === 'vs' && playing && !gameOver);
+    const wasAiPaused = Boolean(aiMatch && aiMatch.paused);
+    if (mode === 'vs_ai' && aiMatch && !aiMatch.finished) setAiPaused(true);
+
     openCustomDialog({
       title: isActiveVs ? 'Retirarse de la batalla' : 'Salir de la partida',
       message: isActiveVs
         ? 'Si abandonas ahora se contará como retirada y el rival ganará.'
-        : '¿Quieres volver al menú principal?',
+        : (mode === 'vs_ai' ? '¿Quieres abandonar la batalla vs IA?' : '¿Quieres volver al menú principal?'),
       confirmText: isActiveVs ? 'Retirarme' : 'Salir',
       cancelText: 'Seguir jugando',
       danger: true,
       onConfirm: () => {
+        if (mode === 'vs_ai') stopAiMatch();
         if (isActiveVs) {
           recordMatchRetreat();
           if (isRoomHost) {
@@ -4560,6 +5466,14 @@ window.addEventListener('load', () => {
         goToMenu('main');
       }
     });
+
+    const btnCancel = document.getElementById('btnDialogCancel');
+    const btnClose = document.getElementById('btnCloseDialogModal');
+    const resumeIfAi = () => {
+      if (mode === 'vs_ai' && aiMatch && !aiMatch.finished && !wasAiPaused) setAiPaused(false);
+    };
+    btnCancel?.addEventListener('click', resumeIfAi, { once: true });
+    btnClose?.addEventListener('click', resumeIfAi, { once: true });
   });
 
   document.getElementById('btnLeaveRoom')?.addEventListener('click', () => {
@@ -4574,7 +5488,7 @@ document.getElementById('btnSpectate')?.addEventListener('click', () => {
   });
 
   document.getElementById('btnRematch').addEventListener('click', () => {
-    if (mode === 'free_solo' || mode === 'tower'){ resetGame(); return; }
+    if (mode === 'free_solo' || mode === 'tower' || mode === 'vs_ai'){ resetGame(); return; }
     if (!hasActiveOpponentCounterpart()){
       goToMenu('vs');
       document.getElementById('status').textContent = 'La contraparte ya no está conectada.';
@@ -4736,6 +5650,10 @@ document.getElementById('btnSpectate')?.addEventListener('click', () => {
 });
 
 function goToMenu(targetView = 'main'){
+  stopAiMatch();
+  const btnPause = document.getElementById('btnPauseAi');
+  if (btnPause) { btnPause.hidden = true; btnPause.textContent = 'Pausa'; }
+
   disarmBackGuard();
   clearMatchSeed();
   stopBossTimer();
@@ -4767,6 +5685,9 @@ function goToMenu(targetView = 'main'){
   document.getElementById('hostRoomBox').hidden = true;
 
   playing = false; gameOver = false; droppingPiece = false; drainingGarbage = false;
+  fallingPieces = []; flash = null;
+  vsSpectating = false; vsMatchFinished = false; vsEliminatedSnapshot = null;
+  lastAiStatsSnapshot = null; lastMatchReportMap = {};
   lastPingMs = null; myRematchWanted = false; lastOverlayBaseSub = '';
   rematchVotes.clear();
   isRoomHost = false; activeRoomCode = ''; roomPlayers = [];
