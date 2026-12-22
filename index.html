@@ -422,14 +422,15 @@ html,body{height:100%;height:100dvh;margin:0;overflow:hidden;background:#070b14;
         </div>
       </div>
 
-		<div class="panel-row" id="cloudStatusRow" style="font-size:10.5px;color:#8fa3c8;">
-        <span id="cloudAccountLabel">Nube: sin vincular (modo local)</span>
-      </div>
-      <div class="account-bar" id="localBackupBar">
-        <button type="button" id="btnOpenBackup" class="acc-mini-btn">Respaldar</button>
-        <button type="button" id="btnOpenRestore" class="acc-mini-btn">Recuperar</button>
-        <button type="button" id="btnOpenDeleteAccount" class="acc-mini-btn danger-txt">Borrar ID</button>
-      </div>
+<div class="panel-row" id="cloudStatusRow" style="font-size:10.5px;color:#8fa3c8;">
+  <span id="cloudAccountLabel">Nube: sin vincular (modo local)</span>
+</div>
+<div class="account-bar" id="cloudActionsBar" style="margin-top:2px;">
+  <button type="button" id="btnCloudAuth" class="acc-mini-btn">Correo/Google</button>
+  <button type="button" id="btnCloudUpload" class="acc-mini-btn" disabled>Subir nube</button>
+  <button type="button" id="btnCloudDownload" class="acc-mini-btn" disabled>Bajar nube</button>
+</div>
+      
 
       <div class="stats-mini">
         <div class="stat-box"><div class="stat-num" id="statWins">0</div><div class="stat-lbl">Victorias</div></div>
