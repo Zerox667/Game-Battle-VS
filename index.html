@@ -1016,83 +1016,96 @@ function scoreAiPlacement(state, col, lanesSnapshot, swapsUsed){
   const maxH = Math.max(...afterInfo.colHeights);
   const avgH = afterInfo.colHeights.reduce((a, b) => a + b, 0) / COLS;
 
-  // Escala de escasez según cuota de diamantes (7 Fácil, 9 Mod, 12 Dif, 16 Ext)
-  const scarcity = Math.max(0, Math.min(1, (diamondQuota - 7) / 9)); // 0..1
-  const dangerLine = scarcity >= 0.5 ? ROWS - 5 : ROWS - 3;
+  // Escala de escasez según cuota (7 Fácil, 9 Mod, 12 Dif, 16 Ext) + ajuste por cantidad de colores
+  const quotaScarcity = Math.max(0, Math.min(1, (diamondQuota - 7) / 9));
+  const colorFactor = activeColors.length >= 4 ? 0.18 : 0;
+  const scarcity = Math.min(1, quotaScarcity + colorFactor);
+
+  const criticalDanger = maxH >= ROWS - 2;
+  const dangerLine = scarcity >= 0.65 ? ROWS - 4 : ROWS - 3;
   const danger = maxH >= dangerLine;
 
-  // 1. No tirar diamantes tontamente (se relaja cuando la cuota es alta y hay peligro)
+  // 1. Blindaje de diamantes: no desperdiciarlos en pilas chicas ni para "abrir espacio"
   let diamondPenalty = 0;
   for (const [piece] of [[p1, col], [p2, col + 1]]){
     if (!piece || piece.t !== 'dia') continue;
     const isDup = info.dupDiamondColors.has(piece.c);
     const stackSize = info.colorTotalSq.get(piece.c) || 0;
     const clearsNow = chainRes.totalCleared > 0;
+    const minStackNeeded = scarcity >= 0.65 ? 5 : 4;
+
     if (!clearsNow){
-      const basePen = isDup ? 240 : 390;
-      diamondPenalty += basePen * (danger ? 0.55 : 1 - scarcity * 0.25);
-    } else if (!isDup && !danger){
-      const minGoodStack = scarcity >= 0.5 ? 2 : 4;
-      if (stackSize < minGoodStack) diamondPenalty += 120 * (1 - scarcity * 0.4);
-    }
-  }
-
-  // 2. Diamantes duplicados -> explotar rápido y dejar 1 diamante del color útil
-  let dupBonus = 0;
-  if (chainRes.totalCleared > 0){
-    for (const cIdx of info.dupDiamondColors){
-      const hadSq = info.colorTotalSq.get(cIdx) || 0;
-      if (hadSq >= (scarcity >= 0.5 ? 2 : 3)) dupBonus += 240;
-      const leftDia = afterInfo.colorDiamondsBoard.get(cIdx) || 0;
-      if (leftDia >= 1) dupBonus += 110;
-    }
-  }
-
-  // 3. Pre-armar pilas incluso SIN diamante y mantenerlas sobresaliendo en superficie
-  let stackScore = 0;
-  let coverSameColorBonus = 0;
-  for (let c = 0; c < COLS; c++){
-    const top = afterInfo.colTopPiece[c];
-    if (!top) continue;
-    const barHasDia = (info.barDiamonds.get(top.c) || 0) > 0;
-    const boardHasDia = (info.colorDiamondsBoard.get(top.c) || 0) > 0;
-    const size = afterInfo.colorTotalSq.get(top.c) || 0;
-
-    if (top.t === 'sq'){
-      // Si ya hay diamante de ese color, premiar cubrir/proteger y agrandar la pila
-      if (barHasDia || boardHasDia){
-        stackScore += Math.min(size, 10) * (20 + scarcity * 10);
-      } else {
-        // Aunque NO haya diamante aún, premiar mantener pilas armadas y expuestas
-        stackScore += Math.min(size, 8) * (10 + scarcity * 14);
+      const basePen = isDup ? 320 : 560;
+      diamondPenalty += criticalDanger ? basePen * 0.45 : basePen * (1.15 - scarcity * 0.2);
+    } else if (!isDup && !criticalDanger){
+      if (stackSize < minStackNeeded){
+        diamondPenalty += (minStackNeeded - stackSize) * 140;
+      }
+      if (chainRes.totalSquares <= 2 && chainRes.steps === 1){
+        diamondPenalty += 240;
       }
     }
   }
 
-  // Bonus específico por lanzar el color de un diamante sobre su propia pila existente
-  for (const [piece, cCol] of [[p1, col], [p2, col + 1]]){
-    if (!piece || piece.t !== 'sq') continue;
-    const hasDia = (info.barDiamonds.get(piece.c) || 0) > 0 || (info.colorDiamondsBoard.get(piece.c) || 0) > 0;
-    const prevTop = info.colTopPiece[cCol];
-    if (prevTop && prevTop.t === 'sq' && prevTop.c === piece.c){
-      coverSameColorBonus += hasDia ? (48 + scarcity * 24) : (26 + scarcity * 18);
+  // 2. Diamantes duplicados: explotar solo si hay masa útil, conservando 1 detonador
+  let dupBonus = 0;
+  if (chainRes.totalCleared > 0){
+    for (const cIdx of info.dupDiamondColors){
+      const hadSq = info.colorTotalSq.get(cIdx) || 0;
+      const leftDia = afterInfo.colorDiamondsBoard.get(cIdx) || 0;
+      if (hadSq >= 4) dupBonus += 260;
+      if (leftDia >= 1) dupBonus += 140;
     }
   }
 
-  // Mantener al menos 1 columna expuesta por cada color presente
+  // 3. Subir pilas antes de detonar + castigo duro por enterrar pilas con colores sin diamante
+  let stackScore = 0;
+  let coverSameColorBonus = 0;
+  let buryPenalty = 0;
+
+  for (let c = 0; c < COLS; c++){
+    const top = afterInfo.colTopPiece[c];
+    if (!top) continue;
+    const color = top.c;
+    const hasDia = (info.barDiamonds.get(color) || 0) > 0 || (info.colorDiamondsBoard.get(color) || 0) > 0;
+    const size = afterInfo.colorTotalSq.get(color) || 0;
+
+    if (top.t === 'sq'){
+      stackScore += hasDia
+        ? Math.min(size, 12) * (24 + scarcity * 12)
+        : Math.min(size, 8) * (12 + scarcity * 10);
+    }
+  }
+
+  for (const [piece, cCol] of [[p1, col], [p2, col + 1]]){
+    if (!piece || piece.t !== 'sq') continue;
+    const prevTop = info.colTopPiece[cCol];
+    if (!prevTop || prevTop.t !== 'sq') continue;
+
+    const prevHasDia = (info.barDiamonds.get(prevTop.c) || 0) > 0 || (info.colorDiamondsBoard.get(prevTop.c) || 0) > 0;
+    const prevSize = info.colorTotalSq.get(prevTop.c) || 0;
+
+    if (prevTop.c === piece.c){
+      coverSameColorBonus += prevHasDia ? (65 + scarcity * 30) : (24 + scarcity * 12);
+    } else if (chainRes.totalCleared === 0 && prevHasDia && prevSize >= 3){
+      // Tapar una pila con diamante usando otro color sale muy caro
+      buryPenalty += (130 + prevSize * 28) * (1 + scarcity * 0.4);
+    }
+  }
+
   const exposedColorsCount = afterInfo.colorExposed.size;
   const buriedColors = Math.max(0, afterInfo.colorTotalSq.size - exposedColorsCount);
-  const surfaceScore = exposedColorsCount * (28 + scarcity * 16) - buriedColors * (45 + scarcity * 35);
+  const surfaceScore = exposedColorsCount * 30 - buriedColors * (65 + scarcity * 40);
 
-  // 4. Si no encaja para explotar, premiar caer en la columna más baja (vertedero dinámico)
+  // 4. Vertedero dinámico: bajar altura sin enterrar colores con diamante
   let dumpBonus = 0;
   if (chainRes.totalCleared === 0){
     const h1 = info.colHeights[col];
     const h2 = col + 1 < COLS ? info.colHeights[col + 1] : h1;
     const minH = Math.min(...info.colHeights);
     const pairAvgH = (h1 + h2) / 2;
-    dumpBonus += Math.max(0, (avgH - pairAvgH) * 28);
-    if (pairAvgH <= minH + 1) dumpBonus += 50;
+    dumpBonus += Math.max(0, (avgH - pairAvgH) * 26);
+    if (pairAvgH <= minH + 1) dumpBonus += 45;
   }
 
   // 5. Adyacencia y cadenas
@@ -1106,33 +1119,32 @@ function scoreAiPlacement(state, col, lanesSnapshot, swapsUsed){
         if (!inb(nr, nc)) continue;
         const adj = chainRes.sim[nr][nc];
         if (!adj || adj.c !== cellObj.c) continue;
-        if (cellObj.t !== adj.t) adjScore += 28;
-        else if (cellObj.t === 'sq') adjScore += 11 + scarcity * 5;
+        if (cellObj.t !== adj.t) adjScore += 24;
+        else if (cellObj.t === 'sq') adjScore += 14 + scarcity * 6;
       }
     }
   }
 
-  // En cuotas altas o peligro, no castigar detonaciones pequeñas (necesita oxigenar el tablero)
-  const smallPopPenalty = (!danger && scarcity < 0.5 && chainRes.totalCleared > 0 && chainRes.totalSquares <= 2 && chainRes.steps === 1)
-    ? 120 : 0;
+  const prematurePopPenalty = (!criticalDanger && chainRes.totalCleared > 0 && chainRes.totalSquares < 3 && chainRes.steps === 1)
+    ? 220 : 0;
 
-  const emergencyClearBonus = danger ? (chainRes.totalCleared * 85 + chainRes.steps * 110) : 0;
+  const emergencyClearBonus = criticalDanger ? (chainRes.totalCleared * 90 + chainRes.steps * 120) : 0;
 
   const offense =
-    chainRes.totalTrash * (90 * cfg.trashAggro) +
-    chainRes.totalCleared * (42 + (danger ? 25 : 0)) +
-    chainRes.steps * 130 +
+    chainRes.totalTrash * (92 * cfg.trashAggro) +
+    chainRes.totalCleared * (36 + (criticalDanger ? 30 : 0)) +
+    chainRes.steps * 145 +
     dupBonus +
     stackScore +
     coverSameColorBonus +
     surfaceScore +
-    adjScore * 0.85 +
+    adjScore * 0.9 +
     dumpBonus +
     emergencyClearBonus;
 
-  const heightPenalty = maxH * (danger ? 30 : 11) + swapsUsed * 10;
+  const heightPenalty = maxH * (criticalDanger ? 34 : danger ? 20 : 11) + swapsUsed * 10;
   const noise = cfg.noise > 0 ? (state.rng() - 0.5) * cfg.noise : 0;
-  const scoreVal = offense - diamondPenalty - smallPopPenalty - heightPenalty + noise;
+  const scoreVal = offense - diamondPenalty - buryPenalty - prematurePopPenalty - heightPenalty + noise;
 
   return { col, scoreVal, swapsUsed };
 }
@@ -3254,43 +3266,53 @@ function computeWave(){
 }
 
 async function resolveChains(){
-  let chain = 0;
-  while (true){
-    const wave = computeWave();
-    if (!wave) break;
-    chain++;
-    if ((mode === 'vs' || mode === 'vs_ai') && matchTelemetry) matchTelemetry.chains += 1;
-
-    const chainLabel = document.getElementById('chainLabel');
-    if (chainLabel) chainLabel.textContent = chain > 1 ? ('CADENA x'+chain) : '';
-
-    flash = { cells: wave.remove, t0: performance.now() };
-    await sleep(190);
-    flash = null;
-
-    for (const k of wave.remove){
-      board[Math.floor(k/COLS)][k%COLS] = null;
-    }
-    sendBoardState(true);
-
-    if (mode !== 'vs'){
-      score += wave.remove.size * 10 * chain;
-      updateScoreUI();
-      if (mode === 'tower' && towerFloorCfg && !towerFloorCfg.isBoss && score >= towerFloorCfg.targetScore){
-        completeTowerFloor();
-        return;
-      }
-    } else if (wave.baseGarbageCount > 0){
-      emitBurstGarbage(wave.blocks, wave.explosionsCount, wave.baseGarbageCount);
-    }
-
-    applyGravity();
-    sendBoardState(true);
-    await sleep(110);
-  }
   const chainLabel = document.getElementById('chainLabel');
-  if (chainLabel) chainLabel.textContent = '';
+  let chain = 0;
+
+  try {
+    while (true){
+      const wave = computeWave();
+      if (!wave) break;
+
+      chain++;
+      if ((mode === 'vs' || mode === 'vs_ai') && matchTelemetry){
+        matchTelemetry.chains += 1;
+      }
+
+      if (chainLabel){
+        chainLabel.textContent = chain > 1 ? ('CADENA x' + chain) : '';
+      }
+
+      flash = { cells: wave.remove, t0: performance.now() };
+      await sleep(190);
+      flash = null;
+
+      for (const k of wave.remove){
+        board[Math.floor(k / COLS)][k % COLS] = null;
+      }
+      sendBoardState(true);
+
+      if (mode === 'free_solo' || mode === 'tower'){
+        score += wave.remove.size * 10 * chain;
+        updateScoreUI();
+        if (mode === 'tower' && towerFloorCfg && !towerFloorCfg.isBoss && score >= towerFloorCfg.targetScore){
+          completeTowerFloor();
+          return;
+        }
+      } else if ((mode === 'vs' || mode === 'vs_ai') && wave.baseGarbageCount > 0){
+        emitBurstGarbage(wave.blocks, wave.explosionsCount, wave.baseGarbageCount);
+      }
+
+      applyGravity();
+      sendBoardState(true);
+      await sleep(110);
+    }
+  } finally {
+    flash = null;
+    if (chainLabel) chainLabel.textContent = '';
+  }
 }
+
 
 function emitBurstGarbage(blocks, explosionsCount = 1, baseGarbageCount = null){
   if ((mode !== 'vs' && mode !== 'vs_ai') || !Array.isArray(blocks) || !blocks.length) return;
